@@ -1,0 +1,323 @@
+{
+    "note":  "Voz sintetica en espanol generada en local con Windows SpeechSynthesis (Microsoft Sabina). La transcripcion es titulo + texto de visor de Resources/Guide/GuideSteps.json; el juego solo reproduce un clip si coincide exactamente.",
+    "lines":  [
+                  {
+                      "id":  "d-approach",
+                      "text":  "Acércate a Daniel. Camina hacia él con el stick izquierdo. Sigue las flechas del suelo.",
+                      "resource":  "Audio/Guide/d-approach",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-greet",
+                      "text":  "Preséntate. Mira a Daniel. Elige con el gatillo la burbuja del saludo, junto a su cabeza.",
+                      "resource":  "Audio/Guide/d-greet",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-responsive",
+                      "text":  "¿Responde?. Pon la mano en su hombro y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/d-responsive",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-breathing",
+                      "text":  "Mira cómo respira. Pon la mano en su pecho y mantén el gatillo apretado.",
+                      "resource":  "Audio/Guide/d-breathing",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-history",
+                      "text":  "Pregunta qué le pasa. Elige las burbujas junto a su cabeza: qué le pasa y cuándo empezó.",
+                      "resource":  "Audio/Guide/d-history",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-redflags",
+                      "text":  "Busca señales de alarma. Elige las burbujas: si se ha desmayado, si le duele el pecho y si le falta el aire.",
+                      "resource":  "Audio/Guide/d-redflags",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-call",
+                      "text":  "Llama al 112. Saca el móvil: mano al bolsillo y grip. Elige la burbuja «Llamar al 112».",
+                      "resource":  "Audio/Guide/d-call",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-calltalk",
+                      "text":  "Habla con la operadora. Elige la burbuja iluminada para responder a la operadora.",
+                      "resource":  "Audio/Guide/d-calltalk",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-consent",
+                      "text":  "Pide permiso. Elige la burbuja: «¿Puedo ayudarte?».",
+                      "resource":  "Audio/Guide/d-consent",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-liedown",
+                      "text":  "Ayúdale a tumbarse. Mantén el gatillo sobre la burbuja «Ayudarle a tumbarse» hasta llegar al cien por cien.",
+                      "resource":  "Audio/Guide/d-liedown",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-reassess",
+                      "text":  "Vuelve a valorarle. Elige la burbuja «¿Cómo te encuentras ahora?» y toca su hombro con el gatillo.",
+                      "resource":  "Audio/Guide/d-reassess",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-wait",
+                      "text":  "Espera a la ambulancia. Quédate a su lado. Vigila cómo está hasta que lleguen.",
+                      "resource":  "Audio/Guide/d-wait",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-handover",
+                      "text":  "Entrega el relevo. Con el móvil en la mano, elige las burbujas para contar lo que has comprobado.",
+                      "resource":  "Audio/Guide/d-handover",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-prevent",
+                      "text":  "¡Intenta levantarse!. Elige la burbuja: pídele que espere con apoyo.",
+                      "resource":  "Audio/Guide/d-prevent",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "d-finish",
+                      "text":  "Práctica completada. Gira la muñeca izquierda y pulsa «Finalizar» para ver tu resultado.",
+                      "resource":  "Audio/Guide/d-finish",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-scene",
+                      "text":  "Escena segura. Mira a tu alrededor y elige la burbuja «Seguridad de escena», junto a la persona.",
+                      "resource":  "Audio/Guide/a-scene",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-respond",
+                      "text":  "¿Responde?. Pon la mano en su hombro y aprieta el gatillo. Sacúdele con suavidad.",
+                      "resource":  "Audio/Guide/a-respond",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-call",
+                      "text":  "Llama al 112. Agarra el teléfono con el grip y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-call",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-airway",
+                      "text":  "Abre la vía aérea. Pon la mano en su frente y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-airway",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-breath",
+                      "text":  "Mira si respira. Acerca tu cara a la suya, a menos de cincuenta centímetros, y quédate quieto.",
+                      "resource":  "Audio/Guide/a-breath",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-askaed",
+                      "text":  "Pide el DEA. Mira al testigo y elige con el gatillo la burbuja «¡Trae el DEA!».",
+                      "resource":  "Audio/Guide/a-askaed",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-cpr",
+                      "text":  "Treinta compresiones. Pon las dos manos en el centro de su pecho. Agarra con los dos grips y empuja hacia abajo.",
+                      "resource":  "Audio/Guide/a-cpr",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-cpr-wait",
+                      "text":  "Sigue con las compresiones. Sigue empujando con los dos grips hasta que llegue el DEA.",
+                      "resource":  "Audio/Guide/a-cpr-wait",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-aed-lid",
+                      "text":  "Abre el DEA. Toca la tapa del DEA y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-aed-lid",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-aed-power",
+                      "text":  "Enciende el DEA. Toca el botón de encendido del DEA y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-aed-power",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-pad-peel",
+                      "text":  "Prepara el parche. Toca el parche y aprieta el gatillo para quitarle el plástico.",
+                      "resource":  "Audio/Guide/a-pad-peel",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-pad-place",
+                      "text":  "Coloca el parche. Agarra el parche con el grip, llévalo al dibujo del pecho y suéltalo.",
+                      "resource":  "Audio/Guide/a-pad-place",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-analyze",
+                      "text":  "Analiza el ritmo. Que nadie toque al paciente. Toca el botón del DEA y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-analyze",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-shock",
+                      "text":  "Descarga. Comprueba que nadie le toca. Toca el botón naranja del DEA y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-shock",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-cpr2",
+                      "text":  "Sigue con la RCP. Vuelve a su pecho: agarra con los dos grips y empuja hacia abajo.",
+                      "resource":  "Audio/Guide/a-cpr2",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-cpr-aed",
+                      "text":  "Sigue con la RCP. Sigue empujando. El DEA analizará solo cuando se lo pida.",
+                      "resource":  "Audio/Guide/a-cpr-aed",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-hands-off",
+                      "text":  "Manos fuera. Aparta las manos del paciente. El DEA va a analizar.",
+                      "resource":  "Audio/Guide/a-hands-off",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-reassess",
+                      "text":  "Vuelve a valorarle. Pon la mano en su hombro y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/a-reassess",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-recovery",
+                      "text":  "Posición lateral. Pon la mano en su hombro y mantén el gatillo para ponerle de lado.",
+                      "resource":  "Audio/Guide/a-recovery",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-handover",
+                      "text":  "Relevo a los sanitarios. Mira a los sanitarios y elige la burbuja «Comunicar el relevo» para contarles lo ocurrido.",
+                      "resource":  "Audio/Guide/a-handover",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-handover-wait",
+                      "text":  "Espera a los sanitarios. Vigila su respiración mientras llegan los sanitarios.",
+                      "resource":  "Audio/Guide/a-handover-wait",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "a-finish",
+                      "text":  "Práctica completada. Gira la muñeca izquierda y pulsa «Finalizar» para ver tu resultado.",
+                      "resource":  "Audio/Guide/a-finish",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-scene",
+                      "text":  "Escena segura. Mira a tu alrededor y elige la burbuja «Seguridad de escena», junto a la persona.",
+                      "resource":  "Audio/Guide/c-scene",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-respond",
+                      "text":  "¿Se está atragantando?. Pon la mano en su hombro y aprieta el gatillo. Pregúntale si se atraganta.",
+                      "resource":  "Audio/Guide/c-respond",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-call",
+                      "text":  "Llama al 112. Agarra el teléfono con el grip y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/c-call",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-cough",
+                      "text":  "Anímale a toser. Acerca la mano a su cabeza y aprieta el gatillo: anímale a seguir tosiendo.",
+                      "resource":  "Audio/Guide/c-cough",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-breath",
+                      "text":  "¿Puede toser o respirar?. Acerca tu cara a la suya, a menos de cincuenta centímetros, y quédate quieto.",
+                      "resource":  "Audio/Guide/c-breath",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-back",
+                      "text":  "Cinco golpes en la espalda. Colócate detrás. Agarra con los dos grips y da cinco golpes entre los omóplatos.",
+                      "resource":  "Audio/Guide/c-back",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-abd",
+                      "text":  "Cinco compresiones abdominales. Rodéale con los brazos. Agarra con los dos grips y empuja hacia dentro y arriba, cinco veces.",
+                      "resource":  "Audio/Guide/c-abd",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-reassess",
+                      "text":  "Reevalúa. Ponte delante. Pon la mano en su hombro y aprieta el gatillo para ver cómo está.",
+                      "resource":  "Audio/Guide/c-reassess",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-wait",
+                      "text":  "Observa. Espera unos segundos y vigila cómo respira.",
+                      "resource":  "Audio/Guide/c-wait",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-monitor",
+                      "text":  "Vigila hasta el relevo. Elige la burbuja «Vigilar continuamente» para seguir pendiente de su respiración.",
+                      "resource":  "Audio/Guide/c-monitor",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-handover",
+                      "text":  "Entrega el relevo. Elige la burbuja «Comunicar hallazgos» y cuenta lo ocurrido.",
+                      "resource":  "Audio/Guide/c-handover",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "c-finish",
+                      "text":  "Práctica completada. Gira la muñeca izquierda y pulsa «Finalizar» para ver tu resultado.",
+                      "resource":  "Audio/Guide/c-finish",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "t-controls",
+                      "text":  "Tus mandos. Gatillo para tocar y usar. Grip para agarrar. La barra de abajo te dice qué hacer; con Y la ocultas. Gira la muñeca izquierda para ver tus acciones.",
+                      "resource":  "Audio/Guide/t-controls",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "t-trigger",
+                      "text":  "Toca y aprieta. Pon la mano sobre la esfera verde y aprieta el gatillo.",
+                      "resource":  "Audio/Guide/t-trigger",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "t-grips",
+                      "text":  "Agarra y empuja. Pon las dos manos sobre la almohadilla. Agarra con los dos grips y empuja hacia abajo.",
+                      "resource":  "Audio/Guide/t-grips",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "id":  "t-done",
+                      "text":  "Listo. Ya sabes cómo se usa. Elige tu entrenamiento.",
+                      "resource":  "Audio/Guide/t-done",
+                      "voice":  "Microsoft Sabina"
+                  }
+              ]
+}

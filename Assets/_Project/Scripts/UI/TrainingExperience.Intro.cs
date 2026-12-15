@@ -108,43 +108,47 @@ namespace EmergencyVR.UI
             tutorial.Changed += TutorialChanged;
             tutorial.Finished += TutorialFinished;
             tutorial.Initialize(FindFirstObjectByType<XROrigin>(), viewer);
-            SpeakIntro("POINT");
+            SpeakGuide("t-controls");
         }
 
         void TutorialChanged()
         {
             redraw = true;
             if (tutorial == null) return;
-            if (tutorial.Step == XRIntroStep.Grab) SpeakIntro("GRAB");
-            else if (tutorial.Step == XRIntroStep.Teleport) { } // Recorded line describes teleporting; walking uses the subtitle only.
-            else if (tutorial.Step == XRIntroStep.Recenter) SpeakIntro("RECENTER");
+            if (tutorial.Step == XRIntroStep.Touch) SpeakGuide("t-trigger");
+            else if (tutorial.Step == XRIntroStep.Push) SpeakGuide("t-grips");
+            else if (tutorial.Step == XRIntroStep.Complete && !tutorial.Skipped && !tutorial.TimedOut) SpeakGuide("t-done");
+        }
+
+        /// <summary>Voz del tutorial del visor (Resources/Audio/Guide, misma voz sintetica que la guia).</summary>
+        void SpeakGuide(string key)
+        {
+            if (introVoice == null) return;
+            var clip = GuideTexts.Clip(key, "");
+            introVoice.Stop();
+            if (clip != null) { introVoice.clip = clip; introVoice.Play(); }
         }
 
         void TutorialFinished()
         {
             if (tutorial == null) return;
-            notice = tutorial.Skipped ? "Puedes volver al tutorial cuando quieras." : tutorial.TimedOut ? "La orientación de 30 segundos ha terminado. Puedes repetirla cuando quieras." : "Controles practicados. Elige tu entrenamiento.";
+            notice = tutorial.Skipped ? "Puedes volver al tutorial cuando quieras." : tutorial.TimedOut ? "La orientación de un minuto ha terminado. Puedes repetirla cuando quieras." : "Controles practicados. Elige tu entrenamiento.";
             // Keep the tutorial's observed flags for inspection until the next tutorial or scene unload.
             RunInterfaceAction("Finish tutorial", () => Navigate(ExperiencePage.Welcome));
         }
 
         void DrawIntroTutorial()
         {
+            var step = tutorial?.Step ?? XRIntroStep.Controls;
             Box(content, "Tutorial card", 426, 76, 588, 332, Background, true, true);
-            Label(content, "Tutorial title", "TUS PRIMEROS 30 SEGUNDOS", 450, 98, 540, 35, 24, Ink, true);
+            Label(content, "Tutorial title", "TUS MANDOS · 1 MINUTO", 450, 98, 540, 35, 24, Ink, true);
             var remaining = Label(content, "Tutorial clock", "", 450, 143, 540, 29, 19, Accent);
-            Bind(remaining, () => "Orientación de controles · " + Mathf.CeilToInt(tutorial?.RemainingSeconds ?? 0) + " s");
-            var step = tutorial?.Step ?? XRIntroStep.Point;
-            string instruction = step == XRIntroStep.Point ? "Apunta con un mando al botón y pulsa el gatillo." :
-                step == XRIntroStep.Grab ? "Coge el cubo verde con Grip, el botón lateral del mando. Después suéltalo." :
-                step == XRIntroStep.Teleport ? "Camina con el stick izquierdo hasta el cuadrado verde. El stick derecho gira." :
-                "Pulsa B o Y para traer el menú delante de ti. Puedes usar cualquiera de los dos mandos.";
-            Label(content, "Tutorial instruction", instruction, 450, 189, 540, 128, 27, Ink);
-            if (step == XRIntroStep.Point)
-                Button(content, "Tutorial target", "Pulsa aquí con el gatillo", 450, 327, 540, 58, () => tutorial?.ConfirmPointing(), true);
-            else Label(content, "Tutorial step", "Paso " + ((int)step + 1) + " de 4", 450, 335, 540, 36, 21, Accent);
+            Bind(remaining, () => "Paso " + Mathf.Min(3, (int)(tutorial?.Step ?? XRIntroStep.Controls) + 1) + " de 3 · quedan " + Mathf.CeilToInt(tutorial?.RemainingSeconds ?? 0) + " s");
+            Label(content, "Tutorial instruction", TutorialInstruction(step), 450, 189, 540, 128, 25, Ink);
+            if (step == XRIntroStep.Controls)
+                Button(content, "Tutorial target", "Entendido: aprieta aquí con el gatillo", 450, 327, 540, 58, () => tutorial?.ConfirmPointing(), true);
             Button(content, "Skip tutorial", "Saltar tutorial", 525, 447, 390, 58, () => tutorial?.Skip());
-            Label(content, "Tutorial synthetic voice", "Voz sintética · orientación opcional", 426, 527, 588, 28, 18, Soft);
+            Label(content, "Tutorial synthetic voice", "Puedes saltarlo cuando quieras · voz sintética", 426, 527, 588, 28, 18, Soft);
         }
 
         void SpeakIntro(string id)

@@ -51,41 +51,53 @@ namespace EmergencyVR.Tests
         {
             yield return Select("Learn controls");
             Assert.That(flow.Page, Is.EqualTo(ExperiencePage.Tutorial));
-            Assert.That(flow.Tutorial.RemainingSeconds, Is.InRange(28, 30));
+            Assert.That(flow.Tutorial.RemainingSeconds, Is.InRange(58, 60));
             Assert.That(flow.WorldVisible, Is.True);
             Assert.That(flow.Review.Manager.IsRunning, Is.False);
             yield return Select("Skip tutorial");
             Assert.That(flow.Page, Is.EqualTo(ExperiencePage.Welcome));
             Assert.That(flow.Tutorial.Skipped, Is.True);
-            Assert.That(flow.Tutorial.Pointed || flow.Tutorial.Grabbed || flow.Tutorial.Teleported || flow.Tutorial.Recentered, Is.False);
+            Assert.That(flow.Tutorial.Pointed || flow.Tutorial.Touched || flow.Tutorial.Pushed, Is.False);
             Assert.That(flow.Review.Manager.IsRunning, Is.False);
             LogAssert.NoUnexpectedReceived();
         }
 
         [UnityTest]
-        public IEnumerator TutorialTracksActualTriggerAndGripReleaseBeforeSkip()
+        public IEnumerator TutorialTracksTouchTriggerAndTwoGripPushBeforeSkip()
         {
             yield return Select("Learn controls");
+            Assert.That(flow.Tutorial.Step, Is.EqualTo(XRIntroStep.Controls));
+            Assert.That(flow.Tutorial.Diagram.LabelCount, Is.GreaterThanOrEqualTo(9), "Each control of both controllers is labelled in 3D.");
             yield return Select("Tutorial target");
             Assert.That(flow.Tutorial.Pointed, Is.True);
-            Assert.That(flow.Tutorial.Step, Is.EqualTo(XRIntroStep.Grab));
-            var cube = flow.Tutorial.PracticeObject;
-            var forward = simulation.View.transform.forward;
-            simulation.SetControllerPose(XRNode.RightHand, cube.transform.position - forward * .3f, Quaternion.LookRotation(forward));
+            Assert.That(flow.Tutorial.Step, Is.EqualTo(XRIntroStep.Touch));
+            // A trigger pull far from the target must not count.
+            simulation.SetControllerPose(XRNode.RightHand, flow.Tutorial.TouchTarget.position + Vector3.up * .8f, Quaternion.identity);
+            simulation.SetTrigger(XRNode.RightHand, true);
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(flow.Tutorial.Touched, Is.False);
+            simulation.SetTrigger(XRNode.RightHand, false);
+            simulation.SetControllerPose(XRNode.RightHand, flow.Tutorial.TouchTarget.position, Quaternion.identity);
             yield return new WaitForSecondsRealtime(.15f);
-            simulation.SetGrip(XRNode.RightHand, true);
+            simulation.SetTrigger(XRNode.RightHand, true);
+            yield return new WaitForSecondsRealtime(.2f);
+            simulation.SetTrigger(XRNode.RightHand, false);
+            Assert.That(flow.Tutorial.Touched, Is.True);
+            Assert.That(flow.Tutorial.Step, Is.EqualTo(XRIntroStep.Push));
+            var pad = flow.Tutorial.PushTarget.position;
+            simulation.SetControllerPose(XRNode.LeftHand, pad + new Vector3(-.06f, .1f, 0), Quaternion.identity);
+            simulation.SetControllerPose(XRNode.RightHand, pad + new Vector3(.06f, .1f, 0), Quaternion.identity);
             yield return new WaitForSecondsRealtime(.15f);
-            Assert.That(cube.isSelected, Is.True, "The authored XR interactor must actually select the practice object.");
-            simulation.SetGrip(XRNode.RightHand, false);
+            simulation.SetGrip(XRNode.LeftHand, true); simulation.SetGrip(XRNode.RightHand, true);
             yield return new WaitForSecondsRealtime(.15f);
-            Assert.That(flow.Tutorial.Grabbed, Is.True);
-            Assert.That(flow.Tutorial.Step, Is.EqualTo(XRIntroStep.Teleport));
-            yield return Select("Skip tutorial");
-            Assert.That(flow.Tutorial.Skipped, Is.True);
-            Assert.That(flow.Tutorial.Teleported || flow.Tutorial.Recentered, Is.False);
+            simulation.SetControllerPose(XRNode.LeftHand, pad + new Vector3(-.06f, .03f, 0), Quaternion.identity);
+            simulation.SetControllerPose(XRNode.RightHand, pad + new Vector3(.06f, .03f, 0), Quaternion.identity);
+            yield return new WaitForSecondsRealtime(.2f);
+            simulation.SetGrip(XRNode.LeftHand, false); simulation.SetGrip(XRNode.RightHand, false);
+            Assert.That(flow.Tutorial.Pushed, Is.True);
+            Assert.That(flow.Tutorial.Skipped, Is.False);
             LogAssert.NoUnexpectedReceived();
         }
-
         [UnityTest]
         public IEnumerator RecommendedDemoContinuesFromDanielDebriefToAndresBriefing()
         {

@@ -17,8 +17,9 @@ namespace EmergencyVR.Tests
             var release = scope.ScenarioIds.Select(id => library.scenarios.Single(s => s.id == id)).ToArray();
             Assert.That(release.Length, Is.EqualTo(9));
             Assert.That(release.All(s => s.patientIdentity != null), Is.True);
-            Assert.That(release.Select(s => s.patientIdentity.id).Distinct().Count(), Is.EqualTo(3));
-            Assert.That(release.Select(s => s.patientIdentity.appearanceResource).Distinct().Count(), Is.EqualTo(3));
+            // Reparto del 16/11: cada caso tiene su paciente; solo Daniel (mareo, clinicalV2) repite en los tres entornos.
+            Assert.That(release.Select(s => s.patientIdentity.id).Distinct().Count(), Is.EqualTo(7));
+            Assert.That(release.Select(s => s.patientIdentity.appearanceResource).Distinct().Count(), Is.EqualTo(7));
             Assert.That(release.Select(s => s.patientIdentity.sex).Distinct().Count(), Is.EqualTo(2));
             Assert.That(library.scenarios.Where(s => !scope.ScenarioIds.Contains(s.id)).All(s => s.patientIdentity == null), Is.True);
             foreach (var scenario in release)

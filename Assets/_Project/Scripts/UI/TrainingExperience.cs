@@ -169,9 +169,14 @@ namespace EmergencyVR.UI
             if (!IsDesktop)
             {
                 bool pressed = false;
+                // En la partida la Y del mando izquierdo muestra u oculta la barra de la guia (GuideWorldCard); solo B pausa.
+                bool inSession = Page == ExperiencePage.Training || Page == ExperiencePage.Pause;
                 foreach (var hand in new[] { XRNode.LeftHand, XRNode.RightHand })
+                {
+                    if (inSession && hand == XRNode.LeftHand) continue;
                     pressed |= (QuestLookSimulation.TryGetSecondaryButton(hand, out var value) ||
                         InputDevices.GetDeviceAtXRNode(hand).TryGetFeatureValue(CommonUsages.secondaryButton, out value)) && value;
+                }
                 if (pressed && !secondaryHeld) { Recenter(); if (Page == ExperiencePage.Tutorial) tutorial?.ConfirmRecenter(); else if (Page == ExperiencePage.Training || Page == ExperiencePage.Pause) TogglePause(); }
                 secondaryHeld = pressed;
             }
@@ -182,8 +187,10 @@ namespace EmergencyVR.UI
             UpdateAssistKey();
             UpdateWorldKeys();
             UpdateHeadsetLifecycle();
+            UpdateBubbles();
             UpdateVrSubtitles();
             UpdateWristMenu();
+            UpdateInterfaceRayMask();
         }
 
         public void Navigate(ExperiencePage page)

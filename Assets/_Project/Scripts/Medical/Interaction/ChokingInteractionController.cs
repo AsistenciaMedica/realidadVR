@@ -21,6 +21,9 @@ namespace EmergencyVR.Medical.Interaction
         bool sawObstruction;
         double expelledAt;
         Vector3 expelledFrom, expelledDirection;
+        ArticulatedPatient body;
+        /// <summary>The patient's articulated body, for the visible reactions (hands at the throat, rocking, cough).</summary>
+        ArticulatedPatient Body => body != null ? body : body = visuals?.Rig != null ? visuals.Rig.GetComponent<ArticulatedPatient>() : null;
         public bool WindowsEngaged { get; private set; }
         public bool HasContact { get; private set; }
         public int GesturesInBlock { get; private set; }
@@ -125,6 +128,7 @@ namespace EmergencyVR.Medical.Interaction
             if (back) BackBlowGestures++; else AbdominalGestures++;
             GesturesInBlock++;
             rig.Audio.Pulse(.035f, 160); MedicalHaptics.Pulse(.15f, .035f, "ChokingGesture");
+            Body?.Jolt(1f, true);
             rig.Hint = $"{(back ? "Gesto dorsal" : "Gesto abdominal")} simulado {GesturesInBlock}/{ScriptedBlockGestures}.";
             // This authored branch persists through the dorsal block and resolves on its existing timeline.
             // Stop immediately if the clinical state changes; this count does not prescribe a real treatment.
@@ -150,10 +154,20 @@ namespace EmergencyVR.Medical.Interaction
             if (targetGuide != null) targetGuide.gameObject.SetActive(false);
             if (supportGuide != null) supportGuide.gameObject.SetActive(false);
             if (label != null) label.gameObject.SetActive(false);
+            var patientBody = Body;
+            if (patientBody != null) { patientBody.SetChoking(false); patientBody.ResetReactions(); }
         }
         void LateUpdate()
         {
             if (rig == null) return;
+            var patientBody = Body;
+            if (patientBody != null)
+            {
+                // While the airway is blocked the patient shows the universal sign: both hands at the throat, in distress.
+                bool blocked = IsChokingCase && Obstructed && rig.Manager.IsRunning;
+                patientBody.SetChoking(blocked);
+                if (blocked && HasContact && contactTravel > .03f) patientBody.Jolt(.6f, false);
+            }
             if (!CanAct) { CancelContact(); WindowsEngaged = false; }
             bool show = CanAct && rig.TrainingMode;
             targetGuide.gameObject.SetActive(show); supportGuide.gameObject.SetActive(show); label.gameObject.SetActive(show);
@@ -181,7 +195,7 @@ namespace EmergencyVR.Medical.Interaction
                 ObjectExpelled = true; expelledAt = rig.Manager.SimulationClock;
                 expelledFrom = visuals.ChinAnchor.position; expelledDirection = Anterior;
                 expelledObject.gameObject.SetActive(true);
-                visuals.Rig.GetComponent<ArticulatedPatient>()?.React("EncourageCough");
+                Body?.Cough(4.5f, true);   // visible cough, then a few relieved breaths
                 rig.Hint = "Objeto expulsado en la simulación. Reevalúa respuesta y respiración; solicita revisión.";
             }
             if (ObjectExpelled)

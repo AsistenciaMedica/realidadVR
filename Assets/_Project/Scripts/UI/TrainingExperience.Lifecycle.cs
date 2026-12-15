@@ -18,8 +18,12 @@ namespace EmergencyVR.UI
             else if (!applicationFocusLost) ReturnFromApplication();
         }
 
+        /// <summary>Solo para el piloto automatico y las grabaciones: ignora la perdida de foco de la ventana de escritorio (otra ventana puede robarlo).</summary>
+        public static bool IgnoreFocusLoss;
+
         void OnApplicationFocus(bool focused)
         {
+            if (IgnoreFocusLoss && !focused) return;
             if (!ready || IsDesktop || !Review.Manager.IsRunning && !applicationInterrupted) return;
             applicationFocusLost = !focused;
             if (!focused) SuspendForApplication();

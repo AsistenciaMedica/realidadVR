@@ -6,7 +6,7 @@ namespace EmergencyVR.Patient.Presentation
 {
     // Drives the imported skin and skeleton from the existing medical presentation state.
     [DefaultExecutionOrder(90)]
-    public sealed class ArticulatedPatient : MonoBehaviour
+    public sealed partial class ArticulatedPatient : MonoBehaviour
     {
         public Transform skeleton, pelvis, spine, neck;
         public Transform[] upperArms, forearms, hands, thighs, calves, ankles;
@@ -41,6 +41,7 @@ namespace EmergencyVR.Patient.Presentation
             visual = GetComponentInParent<PatientVisualController>();
             rig = GetComponent<PatientRigAdapter>();
             rootPosition = skeleton.localPosition; rootRotation = skeleton.localRotation;
+            FindFingerBones();
             foreach (var bone in skeleton.GetComponentsInChildren<Transform>())
             {
                 if(bone!=skeleton){rest[bone]=bone.localRotation;positions[bone]=bone.localPosition;}
@@ -55,13 +56,14 @@ namespace EmergencyVR.Patient.Presentation
         public void React(string action)
         {
             if (action == "CheckResponsiveness") response = 1;
-            if (action == "EncourageCough" || action == "AssessCough") cough = 1;
+            if (action == "EncourageCough" || action == "AssessCough") { cough = 1; Cough(3.5f, false); }
         }
-        public void ResetReactions(){response=0;cough=0;}
+        public void ResetReactions(){response=0;cough=0;ResetChoking();}
         void LateUpdate()
         {
             if (visual == null || rig == null || visual.ExternalBodyPresentation) return;
             phase += Time.deltaTime;
+            UpdateGestureWeights(Time.deltaTime);
             response = Mathf.MoveTowards(response, 0, Time.deltaTime * .65f);
             cough = Mathf.MoveTowards(cough, 0, Time.deltaTime * .5f);
             var state = visual.VisualState;
@@ -69,7 +71,7 @@ namespace EmergencyVR.Patient.Presentation
             foreach(var pair in rest)pair.Key.localRotation=pair.Value;
             foreach(var pair in positions)pair.Key.localPosition=pair.Value;
             bool useClip=posture==PatientPosture.Standing&&state.Consciousness!=PatientConsciousness.Unresponsive&&!state.Seizure;
-            var clip=cough>0?standingCough:standingBreath;
+            var clip=standingBreath;   // the cough itself is posed in ApplyGestures, identical for every character
             if(useClip&&clip!=null)CharacterAnimationLibrary.Sample(clip,skeleton.GetChild(0).gameObject,Mathf.Repeat(phase,clip.length));
             float blend = 1 - Mathf.Exp(-Time.deltaTime * 5);
             var rotation = posture == PatientPosture.Recovery ? Quaternion.Euler(0,0,LateralRoll) :
@@ -140,6 +142,7 @@ namespace EmergencyVR.Patient.Presentation
                     Aim(calves[side], ankles[side], frame.TransformDirection(calfDirection));
                 }
             }
+            if (!state.Seizure && state.Consciousness != PatientConsciousness.Unresponsive && (posture == PatientPosture.Standing || posture == PatientPosture.Seated)) ApplyGestures();
             // Head tilted back to keep the airway open while the cheek rests on the floor.
             if (lateralWeight > .001f && neck != null)
             {
@@ -150,7 +153,7 @@ namespace EmergencyVR.Patient.Presentation
             if(cough>0 && !useClip && state.Consciousness!=PatientConsciousness.Unresponsive)
                 spine.rotation=Quaternion.AngleAxis(Mathf.Sin(phase*16)*cough*4,frame.right)*spine.rotation;
             if (posture == PatientPosture.Seated && state.Consciousness != PatientConsciousness.Unresponsive && !state.Seizure &&
-                visual.CompressionDepthMetres <= .001f && cough <= .01f && response <= .01f)
+                visual.CompressionDepthMetres <= .001f && cough <= .01f && response <= .01f && GestureWeight <= .01f)
             {
                 PoseRestingHand(0);
                 PoseRestingHand(1);

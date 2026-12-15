@@ -37,10 +37,12 @@ namespace EmergencyVR.Tests
             flow.BeginTraining(); yield return null; yield return null;
             var view = Camera.main;
             Assert.That(view, Is.Not.Null);
+            // La calle usa el cielo HDRI de Poly Haven cuando existe; si no, el color liso de exterior.
+            var expected = EmergencyVR.Environment.ScenarioEnvironmentPresenter.StreetSky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             for (int step = 0; step < 3; step++)
             {
                 Assert.That(view.backgroundColor, Is.EqualTo(EmergencyVR.Environment.ScenarioEnvironmentPresenter.OutdoorBackground));
-                Assert.That(view.clearFlags, Is.EqualTo(CameraClearFlags.SolidColor));
+                Assert.That(view.clearFlags, Is.EqualTo(expected));
                 if (step < 2) { flow.TogglePause(); yield return null; }
             }
         }

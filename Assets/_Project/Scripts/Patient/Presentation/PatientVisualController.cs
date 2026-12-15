@@ -291,11 +291,11 @@ namespace EmergencyVR.Patient.Presentation
             if (lookTarget != null && awareness > .001f && visual.Consciousness != PatientConsciousness.Unresponsive && !visual.Seizure)
             {
                 var direction = lookTarget.position - rig.head.position;
-                if (direction.sqrMagnitude > .01f && direction.sqrMagnitude < 4)
+                if (direction.sqrMagnitude > .01f && direction.sqrMagnitude < 6.25f)
                 {
                     var forward = rig.head.TransformDirection(importedHeadForward);
                     correction = Quaternion.RotateTowards(Quaternion.identity,
-                        Quaternion.FromToRotation(forward, direction.normalized), 60 * awareness);
+                        Quaternion.FromToRotation(forward, direction.normalized), 45 * awareness);
                 }
             }
             if (airwayTilt > .001f)
@@ -309,8 +309,11 @@ namespace EmergencyVR.Patient.Presentation
         void AnimateFace(float blend)
         {
             // A bounded, continuous phase modulation avoids a perfectly metronomic blink.
-            var phase=Mathf.Repeat(elapsed + Mathf.Sin(elapsed * .17f) * .8f,4.7f);
-            var blink=phase<.19f?Mathf.Sin(phase/.19f*Mathf.PI):0;
+            // Random interval of 2 to 6 s between blinks.
+            if(nextBlinkAt<0) nextBlinkAt=elapsed+Random.Range(1.5f,4f);
+            if(blinkStartedAt<0 && elapsed>=nextBlinkAt){blinkStartedAt=elapsed;nextBlinkAt=elapsed+Random.Range(2f,6f);}
+            float blink=0;
+            if(blinkStartedAt>=0){var phase=elapsed-blinkStartedAt;if(phase<.19f)blink=Mathf.Sin(phase/.19f*Mathf.PI);else blinkStartedAt=-1;}
             float closure=visual.Consciousness==PatientConsciousness.Unresponsive?1:visual.Consciousness==PatientConsciousness.Drowsy?.7f:blink;
             eyeClosure=Mathf.Lerp(eyeClosure,closure,1-Mathf.Exp(-Time.deltaTime*22));
             rig.SetBlendShape(rig.blinkLeft,eyeClosure*100);rig.SetBlendShape(rig.blinkRight,eyeClosure*100);
@@ -337,6 +340,7 @@ namespace EmergencyVR.Patient.Presentation
             Lid(rig.leftLid,leftLidRest);Lid(rig.rightLid,rightLidRest);
             if(rig.jaw!=null) rig.jaw.localPosition=jawRestPosition+Vector3.back*(effort?excursion*.35f:0);
         }
+        float nextBlinkAt=-1,blinkStartedAt=-1;
         Color displayedSkin;
         void AnimateSkin()
         {

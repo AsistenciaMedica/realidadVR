@@ -137,15 +137,34 @@ namespace EmergencyVR.Tests
             simulation.FocusPatient(flow.Review.Procedures.Visuals.ChestAnchor.position);
             yield return null; yield return null;
             flow.Recenter(); yield return null;
+            // Durante la partida no hay panel de consulta: solo la muñeca (4 botones) y la barra de la guia.
             Assert.That(flow.UsesSidePanel, Is.True);
-            Assert.That(rect.rect.width * rect.lossyScale.x, Is.EqualTo(.68f).Within(.001f));
-            var patientScreen = simulation.View.WorldToScreenPoint(flow.Review.Procedures.Visuals.ChestAnchor.position);
-            Assert.That(RectTransformUtility.RectangleContainsScreenPoint(rect, patientScreen, simulation.View), Is.False,
-                "The patient's chest must remain outside the consultation panel's projected rectangle.");
+            Assert.That(flow.UsesWristPanel, Is.True);
+            Assert.That(rect.rect.width * rect.lossyScale.x, Is.EqualTo(.26f).Within(.001f));
+            Assert.That(flow.GetComponentsInChildren<Text>().Any(label => label.name == "Session status" || label.name == "Consultation guidance"), Is.False);
+            Assert.That(flow.UiComfortProblems(), Is.Empty);
             Assert.That(flow.GetComponentsInChildren<Text>().Any(label => label.name == "Value spo2" || label.name == "Value bp"), Is.False);
             flow.TogglePause(); yield return null;
             AssertCentered();
             Assert.That(rect.rect.width * rect.lossyScale.x, Is.EqualTo(1.3f).Within(.001f));
+        }
+
+        [UnityTest] public IEnumerator YHidesAndShowsTheGuideBarWithoutRecenteringOrPausing()
+        {
+            Begin(); yield return null; yield return null;
+            var card = flow.Review.Procedures == null ? null : UnityEngine.Object.FindFirstObjectByType<GuideWorldCard>();
+            Assert.That(card, Is.Not.Null);
+            for (int i = 0; i < 20 && !card.Placed; i++) yield return null;
+            Assert.That(card.Placed, Is.True);
+            Assert.That(card.Hidden, Is.False);
+            simulation.SetSecondaryButton(XRNode.LeftHand, true); yield return null; yield return null; simulation.SetSecondaryButton(XRNode.LeftHand, false);
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(card.Hidden, Is.True, "Y oculta la barra.");
+            Assert.That(card.Visible, Is.False);
+            Assert.That(flow.Review.Manager.IsPaused, Is.False);
+            simulation.SetSecondaryButton(XRNode.LeftHand, true); yield return null; yield return null; simulation.SetSecondaryButton(XRNode.LeftHand, false);
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(card.Hidden, Is.False, "Y vuelve a mostrar la barra.");
         }
 
         [UnityTest] public IEnumerator MenuFeedbackUsesOnlyThePointingHandWithoutStartingClinicalActions()

@@ -12,12 +12,12 @@ namespace EmergencyVR.UI
     {
         public const float VrMenuWidth = 1.3f, VrMenuDistance = 1.6f;
         public bool UsesSidePanel => !IsDesktop && Page == ExperiencePage.Training;
-        Vector2 VrPageSize => UsesSidePanel ? new Vector2(600, 900) : new Vector2(1000, 900);
+        Vector2 VrPageSize => UsesSidePanel ? new Vector2(420, 300) : new Vector2(1000, 900);
 
         void PositionVrInterface()
         {
             surface.sizeDelta = VrPageSize;
-            surface.localScale = Vector3.one * ((UsesSidePanel ? .68f : VrMenuWidth) / surface.sizeDelta.x);
+            surface.localScale = Vector3.one * ((UsesSidePanel ? .26f : VrMenuWidth) / surface.sizeDelta.x);
             var forward = Vector3.ProjectOnPlane(viewer.transform.forward, Vector3.up).normalized;
             if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
             if (!UsesSidePanel)
@@ -68,7 +68,7 @@ namespace EmergencyVR.UI
             Bind(controllerCheck, ControllerCheckSummary);
             Button(content, "Recommended demo", "Demo recomendada  →", 36, 335, 928, 82, StartRecommendedDemo, true);
             Button(content, "Start learning", "Elegir entrenamiento", 36, 435, 928, 76, () => Navigate(ExperiencePage.Environments));
-            Button(content, "Learn controls", "Practicar los controles · 30 s", 36, 529, 928, 76, StartIntroTutorial);
+            Button(content, "Learn controls", "Practicar los controles · 1 min", 36, 529, 928, 76, StartIntroTutorial);
             Label(content, "Collection title", environments.Length + " ENTORNOS · " + Review.Scope.ScenarioIds.Length + " ENTRENAMIENTOS", 36, 639, 928, 36, 25, Accent, true);
             for (int i = 0; i < environments.Length; i++)
             {

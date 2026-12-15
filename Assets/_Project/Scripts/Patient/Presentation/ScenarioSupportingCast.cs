@@ -41,7 +41,8 @@ namespace EmergencyVR.Patient.Presentation
             switch (definition.environment)
             {
                 case "gym":
-                    Witness = Add(patient == "Sara" ? "Lucia" : "Sara", true, new Vector3(1.5f, 0, 3.25f), point);
+                    // Gym patients are Daniel, Sara and Lucia; Beatriz is the patient of no case, so the witness never repeats a name.
+                    Witness = Add("Beatriz", true, new Vector3(1.5f, 0, 3.25f), point);
                     Add(patient == "Mateo" ? "Daniel" : "Mateo", false, new Vector3(-.7f, 0, -.8f), point);
                     break;
                 case "mall":
@@ -166,10 +167,12 @@ namespace EmergencyVR.Patient.Presentation
             if (head == null || patientHead == null) return;
             if (learner == null && Camera.main != null) learner = Camera.main.transform;
             bool patientSpeaking = review.Manager.Dialogue != null && review.Manager.Dialogue.IsSpeaking;
-            bool learnerNear = learner != null && (learner.position - head.position).sqrMagnitude < 12.25f;
-            // Speakers address the learner; quiet witnesses mostly watch the patient.
+            float distanceSquared = learner != null ? (learner.position - head.position).sqrMagnitude : float.MaxValue;
+            bool learnerNear = distanceSquared < 12.25f;
+            // Within about 2.5 m, or when this witness speaks, the face follows the learner's; farther away
+            // a quiet witness mostly watches the patient and glances at the learner now and then.
             bool glanceToLearner = learnerNear && !patientSpeaking &&
-                (actor.Voice.isPlaying || Mathf.Repeat(clock + attentionPhase, 10.7f) < 3.1f);
+                (actor.Voice.isPlaying || distanceSquared < 6.25f || Mathf.Repeat(clock + attentionPhase, 10.7f) < 3.1f);
             var target = glanceToLearner ? learner.position : patientHead.position;
             var direction = target - head.position;
             if (direction.sqrMagnitude < .01f) return;
@@ -254,13 +257,16 @@ namespace EmergencyVR.Patient.Presentation
             return source;
         }
 
-        float mouthWeight;
+        float mouthWeight, nextBlink = -1, blinkStart = -1;
         void LateUpdate()
         {
             if (Time.deltaTime <= 0 || AudioListener.pause) return;
             phase += Time.deltaTime;
-            float time = Mathf.Repeat(phase, 4.3f);
-            float blink = time < .18f ? Mathf.Sin(time / .18f * Mathf.PI) * 100 : 0;
+            // Random blink every 2 to 6 s (each character has its own rhythm).
+            if (nextBlink < 0) nextBlink = phase + UnityEngine.Random.Range(1f, 4f);
+            if (blinkStart < 0 && phase >= nextBlink) { blinkStart = phase; nextBlink = phase + UnityEngine.Random.Range(2f, 6f); }
+            float blink = 0;
+            if (blinkStart >= 0) { float time = phase - blinkStart; if (time < .18f) blink = Mathf.Sin(time / .18f * Mathf.PI) * 100; else blinkStart = -1; }
             if (blinkLeft >= 0) skin.SetBlendShapeWeight(blinkLeft, blink);
             if (blinkRight >= 0) skin.SetBlendShapeWeight(blinkRight, blink);
             mouthWeight = Mathf.Lerp(mouthWeight, SpeechWeight(Voice, speech), 1 - Mathf.Exp(-Time.deltaTime * 24));

@@ -1,144 +1,153 @@
 using System;
 using Unity.XR.CoreUtils;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
-using UnityEngine.XR.Interaction.Toolkit.Locomotion;
-using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+using UnityEngine.XR;
 using EmergencyVR.Medical.Interaction;
 
 namespace EmergencyVR.UI
 {
-    public enum XRIntroStep { Point, Grab, Teleport, Recenter, Complete }
+    public enum XRIntroStep { Controls, Touch, Push, Complete }
 
-    /// <summary>Control familiarization only. Evidence comes from actual UI, grab and locomotion events.</summary>
+    /// <summary>
+    /// Tutorial de entrada de un minuto para el visor. Primero ensena los mandos (diagrama 3D con una etiqueta en cada
+    /// control) y despues practica dos gestos reales que se usan en las pruebas: tocar un objetivo y apretar el gatillo,
+    /// y agarrar con los dos grips y empujar hacia abajo. Cada paso se da por hecho solo con la lectura real de los mandos.
+    /// Se puede saltar en cualquier momento y nunca da por practicado lo que el alumno no hizo.
+    /// </summary>
     public sealed class XRIntroTutorial : MonoBehaviour
     {
-        public const float DurationSeconds = 30;
+        public const float DurationSeconds = 60;
+        public const float TouchRadius = .12f, PushRadius = .22f, PushDepth = .045f;
         public XRIntroStep Step { get; private set; }
         public float RemainingSeconds => Mathf.Max(0, DurationSeconds - (Time.unscaledTime - started));
+        /// <summary>El alumno vio los mandos y confirmo con el gatillo sobre el boton.</summary>
         public bool Pointed { get; private set; }
-        public bool Grabbed { get; private set; }
-        public bool Teleported { get; private set; }
+        public bool Touched { get; private set; }
+        public bool Pushed { get; private set; }
+        /// <summary>Se pulso B o Y durante el tutorial (recolocar el panel).</summary>
         public bool Recentered { get; private set; }
         public bool Skipped { get; private set; }
         public bool TimedOut { get; private set; }
-        public XRGrabInteractable PracticeObject { get; private set; }
-        public Transform TeleportTarget { get; private set; }
+        public Transform TouchTarget { get; private set; }
+        public Transform PushTarget { get; private set; }
+        public ControllerDiagram Diagram { get; private set; }
         public event Action Changed;
         public event Action Finished;
         XROrigin origin;
-        TeleportationProvider teleport;
         GameObject props;
-        Material material, standMaterial;
-        Vector3 teleportStart;
-        float started;
-        bool ready, held;
+        Material touchMaterial, padMaterial;
+        float started, pushStartY;
+        bool ready, pushing;
 
         public void Initialize(XROrigin rig, Camera view)
         {
             if (rig == null || view == null) throw new ArgumentNullException(nameof(rig));
             origin = rig;
-            teleport = rig.GetComponentInChildren<TeleportationProvider>(true);
-            if (teleport == null) throw new InvalidOperationException("The tutorial requires the authored teleportation provider.");
             started = Time.unscaledTime;
             var forward = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
             if (forward.sqrMagnitude < .1f) forward = Vector3.forward;
             var right = Vector3.Cross(Vector3.up, forward);
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            material.SetColor("_BaseColor", new Color(.1f, .75f, .65f));
-            standMaterial = new Material(material); standMaterial.SetColor("_BaseColor", new Color(.05f, .12f, .16f));
+            var eye = view.transform.position;
             props = new GameObject("VITAL control tutorial objects"); props.transform.SetParent(transform, false);
-            var surface = view.transform.position + forward * .55f - right * .43f - Vector3.up * .45f;
-            var stand = Cube("Tutorial practice stand", surface - Vector3.up * .05f, new Vector3(.4f, .055f, .32f), standMaterial);
-            var cube = Cube("Tutorial grip object", surface + Vector3.up * .06f, Vector3.one * .11f, material);
-            var body = cube.AddComponent<Rigidbody>(); body.mass = .15f; body.isKinematic = true; body.useGravity = false;
-            PracticeObject = cube.AddComponent<XRGrabInteractable>();
-            PracticeObject.throwOnDetach = false; PracticeObject.movementType = XRBaseInteractable.MovementType.Kinematic;
-            PracticeObject.selectEntered.AddListener(OnGrab);
-            PracticeObject.selectExited.AddListener(OnRelease);
-            var floor = origin.transform.position.y;
-            var destination = new Vector3(view.transform.position.x, floor + .025f, view.transform.position.z) + forward * 1.45f + right * .7f;
-            var pad = Cube("Tutorial teleport destination", destination, new Vector3(.8f, .035f, .8f), material);
-            var area = pad.AddComponent<TeleportationArea>();
-            area.interactionLayers = unchecked((int)0x80000000); // Authored Starter Assets teleport interaction layer.
-            area.teleportationProvider = teleport;
-            area.teleportTrigger = BaseTeleportationInteractable.TeleportTrigger.OnSelectExited;
-            TeleportTarget = pad.transform;
-            teleport.locomotionStarted += TeleportStarted;
-            teleport.locomotionEnded += TeleportEnded;
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            touchMaterial = new Material(shader); touchMaterial.SetColor("_BaseColor", new Color(.1f, .75f, .65f));
+            padMaterial = new Material(shader); padMaterial.SetColor("_BaseColor", new Color(.08f, .16f, .2f));
+            TouchTarget = Primitive("Tutorial touch target", PrimitiveType.Sphere, eye + forward * .62f + right * .16f - Vector3.up * .36f, Vector3.one * .11f, touchMaterial);
+            PushTarget = Primitive("Tutorial push pad", PrimitiveType.Cylinder, eye + forward * .55f - Vector3.up * .55f, new Vector3(.34f, .03f, .34f), padMaterial);
+            TouchTarget.gameObject.SetActive(false); PushTarget.gameObject.SetActive(false);
+            Diagram = ControllerDiagram.Create(props.transform, view, eye + forward * 1.2f - Vector3.up * .08f, -forward);
             ready = true; Changed?.Invoke();
         }
 
-        GameObject Cube(string name, Vector3 position, Vector3 scale, Material surface)
+        Transform Primitive(string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name;
+            var go = GameObject.CreatePrimitive(type); go.name = name;
+            Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(props.transform, true); go.transform.position = position; go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = surface;
-            return go;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go.transform;
         }
 
+        /// <summary>El boton del paso de los mandos: se acciona con el gatillo.</summary>
         public void ConfirmPointing()
         {
-            if (!ready || Step != XRIntroStep.Point) return;
-            Pointed = true; Step = XRIntroStep.Grab; MedicalHaptics.Pulse(.1f, .025f); Changed?.Invoke();
+            if (!ready || Step != XRIntroStep.Controls) return;
+            Pointed = true; Advance(XRIntroStep.Touch);
         }
 
-        void OnGrab(SelectEnterEventArgs args)
-        {
-            if (!ready || Step != XRIntroStep.Grab) return;
-            held = true; MedicalHaptics.Pulse(.1f, .035f);
-        }
-
-        void OnRelease(SelectExitEventArgs args)
-        {
-            if (!ready || Step != XRIntroStep.Grab || !held || args.isCanceled) return;
-            Grabbed = true; held = false; Step = XRIntroStep.Teleport; MedicalHaptics.Pulse(.08f, .025f); Changed?.Invoke();
-        }
-
-        void TeleportStarted(LocomotionProvider source) { teleportStart = origin.transform.position; }
-        void TeleportEnded(LocomotionProvider source)
-        {
-            if (!ready || Step != XRIntroStep.Teleport || Vector3.Distance(teleportStart, origin.transform.position) < .25f) return;
-            Teleported = true; Step = XRIntroStep.Recenter; Changed?.Invoke();
-        }
-
+        /// <summary>B o Y: el panel se recoloca delante del alumno. Solo se anota; no avanza ningun paso.</summary>
         public void ConfirmRecenter()
         {
-            if (!ready || Step != XRIntroStep.Recenter) return;
-            Recentered = true; Finish(false, false);
+            if (!ready) return;
+            Recentered = true;
         }
 
         public void Skip() => Finish(true, false);
-        Vector3 walkStart; bool walkStep;
+
+        void Advance(XRIntroStep next)
+        {
+            Step = next; pushing = false;
+            MedicalHaptics.Pulse(.35f, .09f, "TutorialStep");
+            if (Diagram != null) Diagram.gameObject.SetActive(next == XRIntroStep.Controls);
+            TouchTarget.gameObject.SetActive(next == XRIntroStep.Touch);
+            PushTarget.gameObject.SetActive(next == XRIntroStep.Push);
+            Changed?.Invoke();
+            if (next == XRIntroStep.Complete) Finish(false, false);
+        }
+
         void Update()
         {
-            if (ready && RemainingSeconds <= 0) { Finish(false, true); return; }
-            // Movement step: teleporting is disabled, so walking with the left stick onto the green square
-            // (or at least 0.8 m) completes it.
-            if (!ready || Step != XRIntroStep.Teleport) { walkStep = false; return; }
-            var here = origin.Camera != null ? origin.Camera.transform.position : origin.transform.position;
-            if (!walkStep) { walkStep = true; walkStart = here; return; }
-            var flat = here - walkStart; flat.y = 0;
-            var toPad = TeleportTarget == null ? Vector3.one * 9 : TeleportTarget.position - here; toPad.y = 0;
-            if (flat.magnitude > .8f || toPad.magnitude < .45f) { Teleported = true; Step = XRIntroStep.Recenter; MedicalHaptics.Pulse(.08f, .025f); Changed?.Invoke(); }
+            if (!ready) return;
+            if (RemainingSeconds <= 0) { Finish(false, true); return; }
+            float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5f);
+            if (Step == XRIntroStep.Touch)
+            {
+                TouchTarget.localScale = Vector3.one * (.11f + .02f * pulse);
+                touchMaterial.SetColor("_BaseColor", Color.Lerp(new Color(.1f, .6f, .55f), new Color(.5f, 1f, .9f), pulse));
+                foreach (var node in new[] { XRNode.LeftHand, XRNode.RightHand })
+                {
+                    if (!GuideInput.TryHand(origin, node, out var hand)) continue;
+                    GuideInput.TriggerGrip(node, out var trigger, out _);
+                    if (trigger > .6f && Vector3.Distance(hand, TouchTarget.position) < TouchRadius)
+                    { Touched = true; Advance(XRIntroStep.Push); return; }
+                }
+            }
+            else if (Step == XRIntroStep.Push)
+            {
+                padMaterial.SetColor("_BaseColor", Color.Lerp(new Color(.08f, .16f, .2f), new Color(.1f, .6f, .55f), pulse * .6f));
+                UpdatePush();
+            }
+        }
+
+        void UpdatePush()
+        {
+            bool both = GuideInput.TryHand(origin, XRNode.LeftHand, out var left) & GuideInput.TryHand(origin, XRNode.RightHand, out var right);
+            GuideInput.TriggerGrip(XRNode.LeftHand, out _, out var leftGrip);
+            GuideInput.TriggerGrip(XRNode.RightHand, out _, out var rightGrip);
+            var centre = PushTarget.position;
+            var middle = (left + right) * .5f;
+            var flat = middle - centre; float dy = flat.y; flat.y = 0;
+            bool placed = both && leftGrip > .5f && rightGrip > .5f && flat.magnitude < PushRadius && dy > -.06f && dy < .3f;
+            if (!placed) { pushing = false; return; }
+            if (!pushing) { pushing = true; pushStartY = middle.y; return; }
+            pushStartY = Mathf.Max(pushStartY, middle.y);
+            if (pushStartY - middle.y >= PushDepth) { Pushed = true; Advance(XRIntroStep.Complete); }
         }
 
         void Finish(bool skipped, bool timeout)
         {
             if (!ready) return;
             Skipped = skipped; TimedOut = timeout; Step = XRIntroStep.Complete; ready = false;
-            // Timeout/skip never invent completion of controls the learner did not demonstrate.
+            // Skip or timeout never invent completion of gestures the learner did not demonstrate.
             if (props != null) props.SetActive(false);
             Changed?.Invoke(); Finished?.Invoke();
         }
 
         void OnDestroy()
         {
-            if (teleport != null) { teleport.locomotionStarted -= TeleportStarted; teleport.locomotionEnded -= TeleportEnded; }
             if (props != null) Destroy(props);
-            if (material != null) Destroy(material);
-            if (standMaterial != null) Destroy(standMaterial);
+            if (touchMaterial != null) Destroy(touchMaterial);
+            if (padMaterial != null) Destroy(padMaterial);
         }
     }
 }

@@ -97,6 +97,51 @@ namespace EmergencyVR.Medical.Interaction
         /// <summary>Zone actions completed in this run (used by the first-steps coach).</summary>
         public int PerformedCount { get; private set; }
         public IReadOnlyList<Zone> Zones => zones;
+
+        /// <summary>Guided practice: where a zone is right now (null position = not available) and how big it is.
+        /// Read-only: it never changes which action a zone submits.</summary>
+        public bool TryGetZonePoint(string id, out Vector3 point, out float radius)
+        {
+            point = default; radius = .1f;
+            foreach (var zone in zones)
+            {
+                if (zone.Id != id) continue;
+                var position = zone.Position();
+                if (position == null) return false;
+                point = position.Value; radius = zone.Radius;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Label of the action a zone offers now (null when it offers none): used for the speech bubbles of the headset.</summary>
+        public string ZoneLabel(string id)
+        {
+            foreach (var zone in zones) if (zone.Id == id) return zone.Current()?.Label;
+            return null;
+        }
+
+        /// <summary>Performs the action a zone offers now: exactly the same <see cref="ZoneAction.Perform"/> the touch gesture runs.</summary>
+        public bool TryPerformZone(string id)
+        {
+            foreach (var zone in zones)
+            {
+                if (zone.Id != id) continue;
+                var perform = zone.Current()?.Perform;
+                if (perform == null) return false;
+                perform(); PerformedCount++;
+                foreach (var other in zones) other.Invalidate();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Guided practice: true when the zone currently offers an action (for example the paramedics have arrived).</summary>
+        public bool ZoneActionable(string id)
+        {
+            foreach (var zone in zones) if (zone.Id == id) return zone.Current() != null;
+            return false;
+        }
         /// <summary>The body zone being acted on right now (a held click or trigger), so the doctor's hand can be
         /// there while the action lasts instead of only once it is accepted.</summary>
         public bool ActiveContact(out string zone, out Vector3 point)

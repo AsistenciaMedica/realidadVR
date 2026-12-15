@@ -7,7 +7,7 @@ namespace EmergencyVR.Dialogue
     {
         public static string PatientPlace(string environment) => environment == "football"
             ? "En la cancha… acababa de terminar el entrenamiento."
-            : environment == "street" ? "En la calle… iba andando al gimnasio y me senté aquí."
+            : environment == "street" ? "En la calle… iba andando a entrenar y me senté aquí."
             : "En el gimnasio… estaba en la cinta.";
 
         public static string ShortLocation(string environment) => environment == "football"

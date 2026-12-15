@@ -113,19 +113,23 @@ namespace EmergencyVR.Tests
             Assert.That(flow.Review.Manager.MedicalDefinition.id, Is.EqualTo(scenarioId));
             var firstAttempt = flow.Review.Manager.MedicalSession;
 
-            // Inspect each information drawer through the same XR pointer, without submitting a
-            // clinical action. This catches clipping hidden behind the compact training tabs.
-            string[] drawers = definition.clinicalV2?.capabilities.usesObjectiveBasedEvaluation == true
-                ? new[] { "Open actions", "Open dialogue", "Open help conversation", "Toggle observations" }
-                : new[] { "Open actions", "Open patient" };
-            foreach (string drawer in drawers)
+            // Diseño de la partida: sin panel lateral ni pestañas. La muñeca izquierda tiene 4 botones y las preguntas son burbujas.
+            // El mando izquierdo queda sin localizar: la muñeca se muestra quieta junto al alumno y el rayo derecho la alcanza.
+            UseHand(XRNode.RightHand);
+            yield return null;
+            Assert.That(flow.UsesWristPanel, Is.True);
+            Assert.That(flow.GetComponentsInChildren<Button>().Count(b => b.gameObject.activeInHierarchy &&
+                new[] { "Pause training", "Finish training", "Toggle guide", "Repeat instruction" }.Contains(b.name)), Is.EqualTo(4));
+            foreach (string old in new[] { "Open actions", "Open dialogue", "Open help conversation", "Toggle observations", "Open patient" })
+                Assert.That(flow.GetComponentsInChildren<Button>().Any(b => b.gameObject.activeInHierarchy && b.name == old), Is.False, "Panel antiguo: " + old);
+            simulation.FocusPatient(flow.Review.Procedures.Visuals.ChestAnchor.position);
+            for (int i = 0; i < 40; i++) yield return null;
+            if (definition.clinicalV2?.capabilities.usesObjectiveBasedEvaluation == true)
             {
-                yield return Select(drawer);
-                CheckPage(ExperiencePage.Training, drawer, "Pause training", "Finish training");
-                visited.Add("Drawer:" + drawer);
-                yield return Select(drawer);
-                CheckPage(ExperiencePage.Training, drawer, "Pause training", "Finish training");
+                Assert.That(flow.BubbleNames.Count, Is.InRange(1, 3), "Burbujas de conversación junto al paciente.");
+                visited.Add("Bubbles:" + string.Join(",", flow.BubbleNames));
             }
+            Assert.That(flow.UiComfortProblems(), Is.Empty, "Cada lienzo visible a 0,7 m o más y menos de 40 grados.");
 
             yield return Select("Pause training");
             CheckPage(ExperiencePage.Pause, "Resume training", "Request finish");
@@ -175,6 +179,37 @@ namespace EmergencyVR.Tests
             Assert.That(errors, Is.Empty);
             LogAssert.NoUnexpectedReceived();
             Debug.Log("XR_WALKTHROUGH_PASS " + scenarioId + " hand=" + activeHand + " actualTriggerClicks=" + clicks + " pages=" + string.Join(",", visited) + " verification=simulation-only");
+        }
+
+        void UseHand(XRNode hand)
+        {
+            activeHand = hand;
+            var other = hand == XRNode.LeftHand ? XRNode.RightHand : XRNode.LeftHand;
+            simulation.SetControllerPose(other, Vector3.zero, Quaternion.identity, false);
+            simulation.SetControllerPose(hand, simulation.View.transform.position + simulation.View.transform.forward * .4f, Quaternion.identity);
+        }
+
+        /// <summary>La muñeca izquierda aparece al girarla hacia la cara como un reloj y se oculta al bajarla.</summary>
+        [UnityTest] public IEnumerator Wrist_AppearsWhenTurnedAndHidesWhenLowered()
+        {
+            flow.Prepare(Array.FindIndex(flow.Review.Catalog.entries, entry => entry.medical?.id == "gym-arrest"));
+            flow.BeginTraining();
+            simulation.SetControllerPose(XRNode.RightHand, Vector3.zero, Quaternion.identity, false);
+            var head = simulation.View.transform; var yaw = Quaternion.Euler(0, head.eulerAngles.y, 0);
+            // Mano baja (junto a la cadera): tras el aviso inicial de unos segundos la muñeca no se ve.
+            simulation.SetControllerPose(XRNode.LeftHand, head.position + yaw * new Vector3(-.24f, -.38f, .35f), yaw * Quaternion.Euler(25, 0, 0));
+            yield return new WaitForSecondsRealtime(4.6f);
+            Assert.That(flow.WristPanelActive, Is.True);
+            Assert.That(flow.WristPanelShown, Is.False, "Con la muñeca abajo el menú no se ve.");
+            // Muñeca girada hacia la cara.
+            var position = head.position + yaw * new Vector3(-.15f, -.32f, .40f);
+            var up = (head.position - position).normalized;
+            simulation.SetControllerPose(XRNode.LeftHand, position, Quaternion.LookRotation(Vector3.ProjectOnPlane(yaw * Vector3.forward, up), up));
+            yield return new WaitForSecondsRealtime(.8f);
+            Assert.That(flow.WristPanelShown, Is.True, "Al girar la muñeca aparecen los cuatro botones.");
+            simulation.SetControllerPose(XRNode.LeftHand, head.position + yaw * new Vector3(-.24f, -.38f, .35f), yaw * Quaternion.Euler(25, 0, 0));
+            yield return new WaitForSecondsRealtime(2f);
+            Assert.That(flow.WristPanelShown, Is.False, "Al bajar la muñeca desaparece.");
         }
 
         Button FindButton(string name)

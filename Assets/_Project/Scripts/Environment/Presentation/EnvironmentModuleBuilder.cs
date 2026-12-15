@@ -400,7 +400,8 @@ namespace EmergencyVR.Environment.Presentation
             g.Cluster("Near training equipment");
             for (int i = 0; i < 4; i++)
             {
-                var c = new Vector3(-.5f + i * .58f, 0, -.5f);
+                // A drill line off to one side: the learner starts near the origin and must not stand among the cones.
+                var c = new Vector3(-7.4f + i * 1.1f, 0, -3.2f);
                 Soft(c + Vector3.up * .017f, new Vector3(.25f, .035f, .25f), "accent");
                 g.Shape("cone", c + Vector3.up * .16f, new Vector3(.15f, .29f, .15f), "accent");
                 R(c + Vector3.up * .17f, new Vector3(.088f, .045f, .088f), "white");

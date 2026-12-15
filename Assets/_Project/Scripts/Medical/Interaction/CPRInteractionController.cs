@@ -13,8 +13,42 @@ namespace EmergencyVR.Medical.Interaction
         float lastError,lastAngle;
         bool manualContact,proximityContact,lastBothHands,hasSample;
         string lastSource="NONE";
+        // Live rhythm feedback (presentation only: it reads what the evaluator already produces and never submits actions).
+        readonly double[] beatTimes=new double[6];int beatCount;
+        double lastBeatClock=double.NegativeInfinity;
+        float cyclePeak,lastPeak,lastContactAt=-100;
+        int cycleCount;
+        public const int CompressionsPerCycle=30;
+        public const float MetronomeRate=110;
+        /// <summary>The rhythm panel is shown while the patient needs CPR and the learner has hands on or near the chest (and for 8 s after).</summary>
+        public bool FeedbackVisible => CanCompress&&(manualContact||proximityContact||Time.unscaledTime-lastContactAt<8f);
         public bool Touching => manualContact||proximityContact;
         public bool HasManualContact => manualContact;
+        public string LastSource => lastSource;
+        /// <summary>Current virtual travel of the hands (metres); 0 when released.</summary>
+        public float ShownDepth => shownDepth;
+        /// <summary>Peak travel of the last completed compression (metres).</summary>
+        public float LastPeakDepth => lastPeak;
+        /// <summary>The depth comes from controller travel, not from a mouse drag, so it is shown to the learner as a measure.</summary>
+        public bool DepthIsMeasured => lastSource!="WINDOWS_POINTER"&&lastSource!="NONE";
+        // Real time, like the metronome the learner follows (the simulation clock can be accelerated by the scenario).
+        double Clock => Time.unscaledTimeAsDouble;
+        /// <summary>Compressions per minute over the last compressions; 0 while there is no recent rhythm.</summary>
+        public float LiveRate
+        {
+            get {
+                if(beatCount<2||Clock-lastBeatClock>2.5)return 0;
+                int n=Mathf.Min(beatCount,beatTimes.Length);
+                double newest=beatTimes[(beatCount-1)%beatTimes.Length],oldest=beatTimes[(beatCount-n)%beatTimes.Length];
+                return newest>oldest?(float)(60*(n-1)/(newest-oldest)):0;
+            }
+        }
+        /// <summary>Compressions in the current series (0..30); a pause of more than 3 s starts a new series.</summary>
+        public int CycleCount => beatCount>0&&Clock-lastBeatClock<=3?cycleCount:0;
+        /// <summary>The learner has hands on the chest and is allowed to compress: the metronome sounds. It stops in the pauses
+        /// (hands lifted for more than 1.2 s, AED analysis or shock, patient no longer needing CPR, paused session).</summary>
+        public bool CompressionActive =>
+            rig!=null&&CanCompress&&!DeviceRequiresNoContact&&!rig.Manager.IsPaused&&(manualContact||Time.unscaledTime-lastContactAt<1.2f);
         public bool WindowsEngaged {get;private set;}
         public CPRMetrics Metrics => evaluator.Metrics;
         public Transform ChestAnchor => visuals.ChestAnchor;
@@ -26,6 +60,7 @@ namespace EmergencyVR.Medical.Interaction
             leftHand=Hand("CPR left hand");rightHand=Hand("CPR right hand");
             gameObject.AddComponent<WindowsCPRInput>().Initialize(this);
             gameObject.AddComponent<VRCPRInput>().Initialize(this);
+            gameObject.AddComponent<CPRRhythmFeedback>().Initialize(this,rig);
         }
         Transform Hand(string name)
         {
@@ -34,7 +69,7 @@ namespace EmergencyVR.Medical.Interaction
             for(int i=0;i<4;i++){var finger=GameObject.CreatePrimitive(PrimitiveType.Capsule);finger.transform.SetParent(root,false);finger.transform.localPosition=new Vector3((i-1.5f)*.016f,0,.06f);finger.transform.localRotation=Quaternion.Euler(90,0,0);finger.transform.localScale=new Vector3(.016f,.035f,.016f);Destroy(finger.GetComponent<Collider>());finger.GetComponent<Renderer>().sharedMaterial=rig.GloveMaterial;}
             root.gameObject.SetActive(false);return root;
         }
-        public void ResetAttempt() {lastCompressionAt=-10;hasSample=false;manualContact=false;proximityContact=false;WindowsEngaged=false;evaluator=new CPRSampleEvaluator(rig.Settings);ReleaseContact();}
+        public void ResetAttempt() {beatCount=0;cycleCount=0;lastBeatClock=double.NegativeInfinity;cyclePeak=lastPeak=0;lastContactAt=-100;lastCompressionAt=-10;hasSample=false;manualContact=false;proximityContact=false;WindowsEngaged=false;evaluator=new CPRSampleEvaluator(rig.Settings);ReleaseContact();}
         public bool CanCompress
         {
             get {
@@ -60,6 +95,7 @@ namespace EmergencyVR.Medical.Interaction
                 rig.Hint="Retira las manos durante el análisis y antes de una descarga.";return;
             }
             shownDepth=Mathf.Clamp(depth,0,.075f);visuals.SetCompressionDepth(shownDepth);
+            lastContactAt=Time.unscaledTime;cyclePeak=Mathf.Max(cyclePeak,shownDepth);
             lastError=error;lastAngle=angle;lastBothHands=bothHands;lastSource=source;hasSample=true;
             if(evaluator.Sample(rig.Manager.SimulationClock,shownDepth,error,angle,bothHands,source))CompletedCycle();
             if(rig.TrainingMode)rig.Hint=error>rig.Settings.maximumHandError?"Centra ambas manos sobre el tórax.":$"Compresiones: {Metrics.compressions} · recorrido virtual {shownDepth*100:0.0} cm";
@@ -82,8 +118,18 @@ namespace EmergencyVR.Medical.Interaction
             // Evaluator emits once per cycle, so a Feed(0) followed by ReleaseContact cannot double-count.
             if(!CanCompress||DeviceRequiresNoContact)return;
             lastCompressionAt=Time.unscaledTime;
+            RegisterBeat();
             rig.SubmitNext("StartCPR");rig.SubmitNext("ChestCompression");rig.SubmitNext("ContinueCPR");
             rig.Audio.Pulse(.045f,180);MedicalHaptics.Pulse(.2f,.035f);
+        }
+        void RegisterBeat()
+        {
+            double now=Clock;
+            if(beatCount>0&&now-lastBeatClock>3){beatCount=0;cycleCount=0;}
+            cycleCount=cycleCount>=CompressionsPerCycle?1:cycleCount+1;
+            if(beatCount>0&&(beatCount<=8||cycleCount%10==0))Debug.Log("[CPR-BEAT] n="+cycleCount+" interval="+(now-lastBeatClock).ToString("0.000")+" s ("+(60/System.Math.Max(.001,now-lastBeatClock)).ToString("0")+"/min) depth peak="+(cyclePeak*100).ToString("0.0")+" cm");
+            beatTimes[beatCount%beatTimes.Length]=now;beatCount++;lastBeatClock=now;
+            lastPeak=cyclePeak;cyclePeak=0;
         }
         void ShowHands(bool visible)
         {

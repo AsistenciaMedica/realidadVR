@@ -18,7 +18,7 @@ namespace EmergencyVR.UI
             Label(content, "Welcome description", "Un espacio para entrenar decisiones, practicar procedimientos y revisar tu actuación.", 64, 501, 560, 90, 25, Soft);
             Button(content, "Recommended demo", "Demo recomendada  →", 64, 606, 405, 66, StartRecommendedDemo, true);
             Button(content, "Start learning", "Elegir entrenamiento  →", 64, 684, 405, 56, () => Navigate(ExperiencePage.Environments));
-            Button(content, "Learn controls", IsDesktop ? "Conocer los controles" : "Practicar controles · 30 s", 64, 752, 405, 56, StartIntroTutorial);
+            Button(content, "Learn controls", IsDesktop ? "Conocer los controles" : "Practicar controles · 1 min", 64, 752, 405, 56, StartIntroTutorial);
             Label(content, "Welcome voice notice", "Voz sintética · tutorial opcional", 65, 815, 625, 23, 16, Soft);
             Box(content, "Welcome collection", 739, 149, 637, 629, CardColor);
             Label(content, "Collection title", "TU PRÓXIMO ENTRENAMIENTO", 767, 178, 570, 32, 19, Accent, true);

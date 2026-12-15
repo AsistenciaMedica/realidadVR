@@ -61,7 +61,8 @@ namespace EmergencyVR.Medical
         public bool IsFinished { get { return result!=null; } }
         public double Elapsed { get { return elapsed; } }
         public PatientSnapshot Patient { get { return patient.Copy(); } }
-        public string LastFeedback { get; private set; }="Caso iniciado. Valores de simulación.";
+        public const string InitialFeedback="Caso iniciado. Valores de simulación.";
+        public string LastFeedback { get; private set; }=InitialFeedback;
         public string[] Completed { get { return accepted.Keys.ToArray(); } }
         public string[] ActionIds { get { return definition.actions.Select(a=>a.id).ToArray(); } }
         public MedicalScenarioRuntime(MedicalScenarioDefinition data,MedicalLibrary catalog,int seed,string buildVersion="",TrainingProfileId? profile=null)

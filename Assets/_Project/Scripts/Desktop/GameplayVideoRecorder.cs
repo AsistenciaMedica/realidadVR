@@ -33,7 +33,7 @@ namespace EmergencyVR.Desktop
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = System.Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, Flag);
             if (index < 0 || index + 1 >= args.Length || args[index + 1].StartsWith("-")) return;
             var go = new GameObject("VITAL gameplay video recorder");
