@@ -8,13 +8,13 @@
       "age": 40,
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Daniel",
-      "role": "Deportista en la cancha",
-      "context": "Daniel está sentado con apoyo en la cancha, junto a la línea lateral. Su acompañante explica que dejó de jugar y después comenzó a encontrarse mareado.",
+      "role": "Jugador en el entrenamiento",
+      "context": "Daniel está sentado con apoyo en la cancha, junto a la línea lateral. Su compañero de equipo explica que dejó de entrenar y después comenzó a encontrarse mareado.",
       "presentingComplaint": "Mareo y malestar",
       "patientOpeningLine": "Me encuentro mareado... necesito sentarme.",
-      "historyReply": "Acabo de dejar de jugar. Antes me encontraba bien.",
+      "historyReply": "Acabo de dejar de entrenar. Antes me encontraba bien.",
       "witnessLines": [
-        "Daniel dejó de jugar y después me dijo que se encontraba mal.",
+        "Daniel dejó de entrenar y después me dijo que se encontraba mal.",
         "No le he visto caerse ni golpearse. Me he quedado con él."
       ],
       "clothingDescription": "Camiseta y pantalón deportivos de Daniel."
@@ -26,13 +26,13 @@
       "age": 38,
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Andres",
-      "role": "Deportista en la cancha",
-      "context": "Andrés se ha desplomado en la cancha, junto a la línea lateral. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "role": "Jugador en el entrenamiento",
+      "context": "Andrés se ha desplomado en la cancha, junto a la línea lateral, durante el entrenamiento. No responde ni respira normalmente. Un compañero de equipo permanece cerca para pedir ayuda y buscar el DEA.",
       "presentingComplaint": "Colapso sin respuesta ni respiración normal",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Andrés. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+        "Es Andrés. Se ha desplomado hace un momento, durante el entrenamiento, sin golpearse con nadie. No me contesta.",
         "Puedo pedir ayuda y buscar el DEA mientras te quedas con él."
       ],
       "clothingDescription": "Equipación deportiva de Andrés."
@@ -44,13 +44,13 @@
       "age": 31,
       "sex": "female",
       "appearanceResource": "Visual/Appearances/Camila",
-      "role": "Deportista en la cancha",
-      "context": "Camila estaba comiendo en la cancha, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "role": "Espectadora en la banda",
+      "context": "Camila había venido a ver el entrenamiento de su pareja y estaba comiendo algo en la banda, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Camila. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+        "Es Camila, la pareja de un compañero. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
         "No le hemos metido nada en la boca. Puedo pedir ayuda."
       ],
       "clothingDescription": "Camisa rosa y vaqueros."
@@ -63,7 +63,7 @@
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Daniel",
       "role": "Usuario del gimnasio",
-      "context": "Daniel está sentado con apoyo en el gimnasio, en la zona de entrenamiento. Su acompañante explica que paró la cinta y después comenzó a encontrarse mareado.",
+      "context": "Daniel está sentado con apoyo en el gimnasio, en la zona de cardio. Su compañero de entrenamiento explica que paró la cinta y después comenzó a encontrarse mareado.",
       "presentingComplaint": "Mareo y malestar",
       "patientOpeningLine": "Me encuentro mareado... necesito sentarme.",
       "historyReply": "Acabo de parar la cinta. Antes de entrenar me encontraba bien.",
@@ -81,7 +81,7 @@
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Andres",
       "role": "Usuario del gimnasio",
-      "context": "Andrés se ha desplomado en el gimnasio, en la zona de entrenamiento. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "context": "Andrés se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
       "presentingComplaint": "Colapso sin respuesta ni respiración normal",
       "patientOpeningLine": "",
       "historyReply": "",
@@ -98,13 +98,13 @@
       "age": 31,
       "sex": "female",
       "appearanceResource": "Visual/Appearances/Camila",
-      "role": "Usuario del gimnasio",
-      "context": "Camila estaba comiendo en el gimnasio, en la zona de entrenamiento. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "role": "Acompañante en el gimnasio",
+      "context": "Camila había venido al gimnasio a esperar a un amigo y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Camila. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+        "Es Camila, ha venido a esperar a un amigo. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
         "No le hemos metido nada en la boca. Puedo pedir ayuda."
       ],
       "clothingDescription": "Camisa rosa y vaqueros."
@@ -116,11 +116,11 @@
       "age": 40,
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Daniel",
-      "role": "Peatón",
-      "context": "Daniel está sentado con apoyo en la calle, en una zona despejada de la acera. Su acompañante explica que dejó de caminar y después comenzó a encontrarse mareado.",
+      "role": "Peatón de camino al gimnasio",
+      "context": "Daniel iba andando al gimnasio con su ropa de deporte y está sentado con apoyo en la calle, en una zona despejada de la acera. Un transeúnte que se ha parado a ayudarle explica que dejó de caminar y después comenzó a encontrarse mareado.",
       "presentingComplaint": "Mareo y malestar",
       "patientOpeningLine": "Me encuentro mareado... necesito sentarme.",
-      "historyReply": "Estaba caminando. Antes me encontraba bien.",
+      "historyReply": "Iba andando al gimnasio. Antes me encontraba bien.",
       "witnessLines": [
         "Daniel dejó de caminar y después me dijo que se encontraba mal.",
         "No le he visto caerse ni golpearse. Me he quedado con él."
@@ -134,13 +134,13 @@
       "age": 38,
       "sex": "male",
       "appearanceResource": "Visual/Appearances/Andres",
-      "role": "Peatón",
-      "context": "Andrés se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "role": "Corredor en la calle",
+      "context": "Andrés salió a correr y se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
       "presentingComplaint": "Colapso sin respuesta ni respiración normal",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Andrés. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+        "Es Andrés. Estaba corriendo por aquí y se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
         "Puedo pedir ayuda y buscar el DEA mientras te quedas con él."
       ],
       "clothingDescription": "Equipación deportiva de Andrés."
@@ -152,8 +152,8 @@
       "age": 31,
       "sex": "female",
       "appearanceResource": "Visual/Appearances/Camila",
-      "role": "Peatón",
-      "context": "Camila estaba comiendo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "role": "Peatona",
+      "context": "Camila iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",

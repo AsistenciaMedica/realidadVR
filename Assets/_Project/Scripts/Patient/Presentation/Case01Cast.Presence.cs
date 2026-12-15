@@ -10,6 +10,8 @@ namespace EmergencyVR.Patient.Presentation
         {
             var patient = Body;
             if (patient == null || !patient.IsActive || colleaguePresence == null) return;
+            foreach (var anchor in plantedBones) if (anchor.Key != null)
+                anchor.Key.SetLocalPositionAndRotation(anchor.Value.position, anchor.Value.rotation);
             var viewer = Camera.main;
             var stage = Phone == null ? PhoneCallStage.Idle : Phone.Stage;
             if (sceneVoice == null)

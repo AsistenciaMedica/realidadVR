@@ -700,6 +700,160 @@
                       "text":  "No lo conozco. Me acerqué cuando vi que necesitaba ayuda y me he quedado con él.",
                       "resource":  "Audio/Roster/miguel-099",
                       "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "arrest-witnessed",
+                      "speaker":  "Testigo",
+                      "text":  "Es Andrés. Se ha desplomado hace un momento, durante el entrenamiento, sin golpearse con nadie. No me contesta.",
+                      "resource":  "Audio/Roster/andres-100",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "arrest-witnessed",
+                      "speaker":  "Testigo",
+                      "text":  "Puedo pedir ayuda y buscar el DEA mientras te quedas con él.",
+                      "resource":  "Audio/Roster/andres-101",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Camila",
+                      "text":  "Me llamo Camila. Tengo 31 años.",
+                      "resource":  "Audio/Roster/camila-102",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Camila",
+                      "text":  "Camila… 31 años…",
+                      "resource":  "Audio/Roster/camila-103",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Camila, la pareja de un compañero. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/camila-104",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Testigo",
+                      "text":  "No le hemos metido nada en la boca. Puedo pedir ayuda.",
+                      "resource":  "Audio/Roster/camila-105",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Andrés",
+                      "text":  "Me llamo Andrés. Tengo 38 años.",
+                      "resource":  "Audio/Roster/andres-106",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Andrés",
+                      "text":  "Andrés… 38 años…",
+                      "resource":  "Audio/Roster/andres-107",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Es Andrés. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+                      "resource":  "Audio/Roster/andres-108",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Puedo pedir ayuda y buscar el DEA mientras te quedas con él.",
+                      "resource":  "Audio/Roster/andres-109",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Camila",
+                      "text":  "Me llamo Camila. Tengo 31 años.",
+                      "resource":  "Audio/Roster/camila-110",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Camila",
+                      "text":  "Camila… 31 años…",
+                      "resource":  "Audio/Roster/camila-111",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Camila, ha venido a esperar a un amigo. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/camila-112",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Testigo",
+                      "text":  "No le hemos metido nada en la boca. Puedo pedir ayuda.",
+                      "resource":  "Audio/Roster/camila-113",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Andrés",
+                      "text":  "Me llamo Andrés. Tengo 38 años.",
+                      "resource":  "Audio/Roster/andres-114",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Andrés",
+                      "text":  "Andrés… 38 años…",
+                      "resource":  "Audio/Roster/andres-115",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Es Andrés. Estaba corriendo por aquí y se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+                      "resource":  "Audio/Roster/andres-116",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Puedo pedir ayuda y buscar el DEA mientras te quedas con él.",
+                      "resource":  "Audio/Roster/andres-117",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Camila",
+                      "text":  "Me llamo Camila. Tengo 31 años.",
+                      "resource":  "Audio/Roster/camila-118",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Camila",
+                      "text":  "Camila… 31 años…",
+                      "resource":  "Audio/Roster/camila-119",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Camila. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/camila-120",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Testigo",
+                      "text":  "No le hemos metido nada en la boca. Puedo pedir ayuda.",
+                      "resource":  "Audio/Roster/camila-121",
+                      "voice":  "Microsoft Sabina"
                   }
               ]
 }

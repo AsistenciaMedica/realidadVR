@@ -97,6 +97,14 @@ namespace EmergencyVR.Medical.Interaction
         /// <summary>Zone actions completed in this run (used by the first-steps coach).</summary>
         public int PerformedCount { get; private set; }
         public IReadOnlyList<Zone> Zones => zones;
+        /// <summary>The body zone being acted on right now (a held click or trigger), so the doctor's hand can be
+        /// there while the action lasts instead of only once it is accepted.</summary>
+        public bool ActiveContact(out string zone, out Vector3 point)
+        {
+            zone = null; point = default;
+            if (!holding || hovered == null || !hovered.OnPatient || hoveredAction == null || hoveredAction.Perform == null || tooFar) return false;
+            zone = hovered.Id; point = hoveredPoint; return true;
+        }
 
         /// <summary>Safety switch for demos: start the player with -vital-classic-controls to use only menus and keys.</summary>
         public static bool Disabled => System.Environment.GetCommandLineArgs().Contains("-vital-classic-controls");
@@ -206,6 +214,8 @@ namespace EmergencyVR.Medical.Interaction
         {
             var device = rig.AED == null ? null : rig.AED.Device;
             if (device == null || !device.gameObject.activeInHierarchy || !rig.AllowsEquipment(MedicalToolKind.AED)) return null;
+            var carried = Tool(MedicalToolKind.AED);
+            if (carried != null && carried.IsCarried) return null; // the witness is still bringing it
             return device.TransformPoint(local);
         }
 
@@ -221,6 +231,9 @@ namespace EmergencyVR.Medical.Interaction
             zones.Add(new Zone { Id = "aed-lid", Radius = .07f, Position = () => DevicePoint(new Vector3(0, .075f, .06f)), Evaluate = () => AEDAction("lid") });
             zones.Add(new Zone { Id = "aed-power", Radius = .035f, Position = () => DevicePoint(new Vector3(.09f, .066f, -.005f)), Evaluate = () => AEDAction("power") });
             zones.Add(new Zone { Id = "aed-shock", Radius = .04f, Position = () => DevicePoint(new Vector3(.09f, .07f, -.06f)), Evaluate = () => AEDAction("shock") });
+            // People around a cardiac arrest: ask the witness for the AED, hand over to the paramedics.
+            zones.Add(new Zone { Id = "witness", Radius = .3f, Position = () => rig.Arrest == null ? null : rig.Arrest.WitnessAskPoint(), Evaluate = WitnessAction });
+            zones.Add(new Zone { Id = "paramedic", Radius = .3f, Position = () => rig.Arrest == null ? null : rig.Arrest.ParamedicPoint(), Evaluate = ParamedicAction });
             // Measuring instruments prepare themselves when picked up; only the AED pads keep an explicit step (peel the liner).
             foreach (var kind in new[] { MedicalToolKind.RightPad, MedicalToolKind.LeftPad })
             {
@@ -236,13 +249,46 @@ namespace EmergencyVR.Medical.Interaction
             if (Has(first) && !Done(first))
                 return new ZoneAction { Label = "Tocar sus hombros y preguntar «¿Me oye?»", HoldSeconds = 1f, Reach = 1.6f, VrShake = true,
                     Perform = () => { rig.Visuals?.TriggerTouchReaction(); Submit(first, Responsiveness); } };
-            if (Has(again))
+            if (!V2 && Has("RecoveryPosition") && !Done("RecoveryPosition") && Ready("RecoveryPosition"))
+                return new ZoneAction { Label = rig.Arrest != null && rig.Arrest.HandlesAEDRequests ? "Colocarle en posición lateral de seguridad (sin retirar los parches)" : "Colocarle en posición lateral de seguridad", HoldSeconds = 2f, Reach = 1.6f,
+                    Perform = () => { rig.Visuals?.TriggerTouchReaction(); Submit("RecoveryPosition", () => "Posición lateral de seguridad. Vigila que siga respirando hasta el relevo."); } };
+            if (Has(again) && (V2 || Ready(again)))
                 return new ZoneAction { Label = "Reevaluar: hablarle y comprobar cómo está", HoldSeconds = 1.5f, Reach = 1.6f, VrShake = true,
                     Perform = () => { rig.Visuals?.TriggerTouchReaction(); Submit(again, () => Responsiveness() + "\n" + Breathing()); } };
             if (Has(first))
                 return new ZoneAction { Label = "Volver a comprobar si responde", HoldSeconds = 1f, Reach = 1.6f, VrShake = true,
                     Perform = () => { rig.Visuals?.TriggerTouchReaction(); Feedback(Responsiveness); } };
             return null;
+        }
+
+        /// <summary>Legacy cases: the rule's prerequisites are done and its configured wait is over (nothing is penalised by trying).</summary>
+        bool Ready(string id)
+        {
+            var session = rig.Manager?.MedicalSession; var rule = rig.Manager?.MedicalDefinition?.actions.FirstOrDefault(a => a.id == id);
+            if (session == null || rule == null) return false;
+            var done = session.Completed;
+            return rule.prerequisites.All(p => Array.IndexOf(done, p) >= 0) && session.Elapsed >= session.EarliestTime(id);
+        }
+
+        ZoneAction WitnessAction()
+        {
+            var arrest = rig.Arrest;
+            if (V2 || arrest == null || !arrest.CanRequestAED) return null;
+            return new ZoneAction { Label = "Pedir a " + arrest.WitnessName + " que traiga el DEA", HoldSeconds = 0, Reach = 4.5f,
+                Perform = () => Bubble(arrest.WitnessAskPoint, arrest.RequestAED()) };
+        }
+
+        ZoneAction ParamedicAction()
+        {
+            var arrest = rig.Arrest;
+            if (V2 || arrest == null || !arrest.CanHandover || !Has("Handover")) return null;
+            return new ZoneAction { Label = "Comunicar el relevo a los sanitarios", HoldSeconds = 1f, Reach = 3f,
+                Perform = () =>
+                {
+                    rig.Review.Submit("Handover"); submitted.Add("Handover");
+                    var raw = rig.Manager.Feedback;
+                    Bubble(arrest.ParamedicPoint, experience != null ? experience.DisplayClinicalText(raw) : raw);
+                } };
         }
 
         ZoneAction ChestAction()
@@ -318,6 +364,8 @@ namespace EmergencyVR.Medical.Interaction
                 return new ZoneAction { Label = "Abrir la tapa del DEA", HoldSeconds = 0, Reach = 1.6f, Perform = UseAED };
             if (control == "power" && phase == AEDPhase.Open)
                 return new ZoneAction { Label = "Encender el DEA", HoldSeconds = 0, Reach = 1.6f, Perform = UseAED };
+            if (control == "shock" && phase == AEDPhase.ContinueCPR && rig.AED.SecondsToNextAnalysis > 0)
+                return new ZoneAction { Label = "RCP en curso: el DEA analiza de nuevo en " + AEDInteractionController.Clock(rig.AED.SecondsToNextAnalysis) };
             if (control == "shock" && (phase == AEDPhase.PadsReady || phase == AEDPhase.ContinueCPR))
                 return new ZoneAction { Label = "Analizar el ritmo: nadie toca al paciente", HoldSeconds = .6f, Reach = 1.8f, Perform = UseAED };
             if (control == "shock" && phase == AEDPhase.ShockAdvised)
@@ -328,14 +376,15 @@ namespace EmergencyVR.Medical.Interaction
         void UseAED()
         {
             rig.AED.Use();
-            var text = rig.AED.Display == null ? "" : rig.AED.Display.text;
+            // A refused press says why (missing step, CPR interval); otherwise the device's own prompt.
+            var text = !string.IsNullOrEmpty(rig.AED.Notice) ? rig.AED.Notice : rig.AED.Display == null ? "" : rig.AED.Display.text;
             if (!string.IsNullOrEmpty(text)) Bubble(() => DevicePoint(new Vector3(0, .12f, -.06f)), text.Replace("\n", " · "));
         }
 
         Vector3? ToolPoint(MedicalToolKind kind)
         {
             var tool = Tool(kind);
-            if (tool == null || !tool.gameObject.activeInHierarchy || tool.IsAttached || tool.IsHeld || !rig.AllowsEquipment(kind)) return null;
+            if (tool == null || !tool.gameObject.activeInHierarchy || tool.IsAttached || tool.IsHeld || tool.IsStowed || !rig.AllowsEquipment(kind)) return null;
             return tool.transform.position + Vector3.up * .02f;
         }
 

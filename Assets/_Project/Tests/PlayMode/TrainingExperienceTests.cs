@@ -196,7 +196,10 @@ namespace EmergencyVR.Tests
                 {
                     var earliest = flow.Review.Manager.MedicalSession.EarliestTime(id);
                     if (earliest > flow.Review.Manager.MedicalSession.Elapsed) flow.Review.Manager.AdvanceTrainingTime(earliest - flow.Review.Manager.MedicalSession.Elapsed + .01);
-                    flow.Review.Submit(id);
+                    // In the arrest cases the panel's "BringAED" sends the witness for the AED; BringAED is registered when the
+                    // AED arrives (CardiacArrestSceneTests covers that walk). Here only the scoring flow is checked.
+                    if (flow.Review.Selected.medical.actions.First(a => a.id == id).action == "BringAED") flow.Review.Manager.SubmitAction(id);
+                    else flow.Review.Submit(id);
                 }
                 flow.FinishTraining(); yield return null;
                 Assert.That(flow.Page, Is.EqualTo(ExperiencePage.Results));

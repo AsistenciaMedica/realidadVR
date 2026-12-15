@@ -9,11 +9,11 @@ namespace EmergencyVR.Environment.Presentation
             // The full patient/tool area stays level with the other environments. The road is
             // beyond the curb on +X; no vehicles, street furniture or building walls enter it.
             g.Cluster("Safe pedestrian pavement");
-            B(new Vector3(-1, -.10f, 8), new Vector3(10, .20f, 48), "displayStone", true);
+            B(new Vector3(-1, -.10f, 8), new Vector3(10, .20f, 48), "streetPaving", true);
             g.Cluster("Road and curbs");
             B(new Vector3(8.15f, -.25f, 8), new Vector3(8.1f, .22f, 48), "streetAsphalt", true);
             B(new Vector3(4.05f, -.04f, 8), new Vector3(.14f, .20f, 48), "stone", true);
-            B(new Vector3(14.15f, -.10f, 8), new Vector3(3.8f, .20f, 48), "displayStone", true);
+            B(new Vector3(14.15f, -.10f, 8), new Vector3(3.8f, .20f, 48), "streetPaving", true);
             B(new Vector3(12.18f, -.04f, 8), new Vector3(.14f, .20f, 48), "stone", true);
             for (int z = -14; z < 31; z += 5)
                 B(new Vector3(8.15f, -.134f, z), new Vector3(.10f, .008f, 2.2f), "streetPaint");

@@ -253,7 +253,8 @@ namespace EmergencyVR.UI
             viewer.cullingMask = WorldVisible ? originalMask : 1 << 5;
             bool street = WorldVisible && Review.Manager.IsRunning && Review.Selected.medical?.environment == "street";
             viewer.backgroundColor = WorldVisible ? (street ? EmergencyVR.Environment.ScenarioEnvironmentPresenter.OutdoorBackground : originalBackground) : Background;
-            viewer.clearFlags = street ? CameraClearFlags.SolidColor : WorldVisible && RenderSettings.skybox != null ? CameraClearFlags.Skybox :
+            bool streetSky = street && RenderSettings.skybox != null && RenderSettings.skybox == EmergencyVR.Environment.ScenarioEnvironmentPresenter.StreetSky;
+            viewer.clearFlags = street ? (streetSky ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor) : WorldVisible && RenderSettings.skybox != null ? CameraClearFlags.Skybox :
                 WorldVisible ? originalClear : CameraClearFlags.SolidColor;
             foreach (var pair in locomotion) if (pair.Key != null) pair.Key.enabled = !BlocksWorldInput && pair.Value;
         }

@@ -14,8 +14,17 @@ namespace EmergencyVR.Environment.Presentation
             Add("plaster", new Color(.88f, .87f, .83f), map: "plastered_wall", tiling: Vector2.one, saved: "SharedPlaster", normalScale: .18f);
             Add("white", new Color(.88f, .91f, .90f));
             Add("stone", new Color(.49f, .53f, .51f), smooth: .18f);
-            Add("streetAsphalt", new Color(.14f, .16f, .17f), smooth: .035f);
-            Add("streetBrick", new Color(.51f, .28f, .19f), smooth: .07f);
+            Add("streetAsphalt", new Color(.14f, .16f, .17f), smooth: .035f,
+                map: "street_asphalt", tiling: Vector2.one, saved: "StreetAsphalt", normalScale: .6f);
+            Add("streetBrick", new Color(.51f, .28f, .19f), smooth: .07f,
+                map: "street_brick", tiling: Vector2.one, saved: "StreetBrick", normalScale: .6f);
+            Add("streetPaving", new Color(.84f, .82f, .75f), smooth: .1f,
+                map: "street_paving", tiling: Vector2.one, saved: "StreetPaving", normalScale: .6f);
+            // Geometry UVs are in metres: one repeat of each photograph covers this many metres.
+            // Asphalt ~3 m, paving ~2 m, brick ~1.7 m (a brick course is then about 21 cm long).
+            materials["streetAsphalt"].SetTextureScale("_BaseMap", new Vector2(1 / 3f, 1 / 3f));
+            materials["streetPaving"].SetTextureScale("_BaseMap", new Vector2(.5f, .5f));
+            materials["streetBrick"].SetTextureScale("_BaseMap", new Vector2(1 / 1.7f, 1 / 1.7f));
             Add("streetPaint", new Color(.88f, .78f, .43f), smooth: .08f);
             Add("footballStand", new Color(.77f, .78f, .75f), smooth: .12f,
                 map: "concrete_floor_02", tiling: Vector2.one, saved: "FootballStand");

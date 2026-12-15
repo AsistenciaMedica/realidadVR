@@ -481,7 +481,10 @@ namespace EmergencyVR.Patient.Presentation
                 for (int z = -1; z <= 1; z += 2)
                     Box("Bench leg", Origin + new Vector3(x * .47f, .22f, z * .14f), new Vector3(.055f, .44f, .055f), metalMaterial);
             Box("Bench back support", Origin + new Vector3(0, .77f, .245f), new Vector3(1.15f, .44f, .055f), benchMaterial);
-            floor = Box("Clear assistance mat", Origin + Forward * 1.04f + Vector3.up * .012f, new Vector3(1.34f, .024f, 2.17f), matMaterial).GetComponent<Collider>();
+            var matItem = Box("Clear assistance mat", Origin + Forward * 1.04f + Vector3.up * .012f, new Vector3(1.34f, .024f, 2.17f), matMaterial);
+            floor = matItem.GetComponent<Collider>();
+            // The mat is only dressing in the gym; elsewhere keep its collider (lying-position check) but hide it.
+            if (!IsGym) matItem.GetComponent<Renderer>().enabled = false;
             AssistanceAnchor = new GameObject("AssistanceAnchor").transform;
             AssistanceAnchor.SetParent(assembly.transform, false); AssistanceAnchor.position = Origin + Vector3.right * .95f + Vector3.up * 1.4f + Forward * .60f;
             var reception = Box(IsGym ? "Cardio reception shelf" : "Portable assistance table", new Vector3(-1.8f, .86f, 2.8f), new Vector3(.64f, .07f, .43f), benchMaterial);

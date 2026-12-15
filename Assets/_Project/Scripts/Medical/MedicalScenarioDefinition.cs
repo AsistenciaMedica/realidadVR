@@ -71,6 +71,8 @@ namespace EmergencyVR.Medical
     {
         public string id, action, kind="required", feedback="Acción registrada.", guard="", anchorAction="";
         public string semanticAction="";
+        /// <summary>Optional learner message when the action is attempted before its configured wait (earliestSeconds).</summary>
+        public string waitFeedback="";
         public ActionRepeatPolicy repeatPolicy=ActionRepeatPolicy.LegacySingleUse;
         public string[] prerequisites=Array.Empty<string>();
         public int points=10, penalty=10;

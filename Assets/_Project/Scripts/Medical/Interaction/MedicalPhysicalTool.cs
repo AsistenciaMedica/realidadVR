@@ -20,8 +20,25 @@ namespace EmergencyVR.Medical.Interaction
         XRNode? feedbackHand;
         public MedicalToolKind Kind { get; private set; }
         public TextMesh Display;
+        /// <summary>True when the instrument uses the modelled kit: it then rests anatomically on the patient.</summary>
+        public bool Modelled;
+        /// <summary>Local rotation of the "Screen" child (the oximeter's upper jaw) when the clip is open.</summary>
+        public Quaternion ClipOpen = Quaternion.Euler(0, 0, 15);
+        /// <summary>Clip rotation while it grips the finger.</summary>
+        public Quaternion ClipOnFinger = Quaternion.identity;
+        GameObject wrappedCuff; LineRenderer cuffTube; Transform foldedCuff; bool restsOnSurface;
+        Vector3 restPosition; Quaternion restRotation; float cuffScale = 1;
+        static readonly RaycastHit[] surfaceHits = new RaycastHit[12];
         public bool IsAttached => attached;
-        public bool CanBeGrabbed => !resetting && rig!=null && rig.AllowsEquipment(Kind) && (!attached || !IsPad);
+        public bool CanBeGrabbed => !resetting && !IsStowed && !IsCarried && rig!=null && rig.AllowsEquipment(Kind) && (!attached || !IsPad);
+        /// <summary>AED pads kept inside the closed AED: invisible and out of reach until it is opened.</summary>
+        public bool IsStowed { get; private set; }
+        /// <summary>Carried by a character (the witness bringing the AED): not grabbable meanwhile.</summary>
+        public bool IsCarried { get; private set; }
+        /// <summary>Height of the surface the AED was last set down on; NaN while stored, held or carried.</summary>
+        public float RestSurfaceY { get; private set; } = float.NaN;
+        /// <summary>Distance from the AED origin to its sole (modelled and primitive shells are both 12 cm tall).</summary>
+        public const float AEDSoleOffset = .06f;
         public bool IsPad => Kind == MedicalToolKind.RightPad || Kind == MedicalToolKind.LeftPad;
         /// <summary>Clip opened, strip loaded, cuff ready or pad liner removed.</summary>
         public bool IsPrepared => prepared;
@@ -75,6 +92,7 @@ namespace EmergencyVR.Medical.Interaction
             {
                 attached = false; prepared = false;
                 transform.SetParent(originalParent, true);
+                ReleaseCuff();
                 if (Display != null) Display.text = "--";
             }
             body.isKinematic = true; body.useGravity = false;
@@ -84,7 +102,7 @@ namespace EmergencyVR.Medical.Interaction
             {
                 prepared = true;
                 var screen = transform.Find("Screen");
-                if (screen != null && Kind == MedicalToolKind.Oximeter) screen.localRotation = Quaternion.Euler(0, 0, 15);
+                if (screen != null && Kind == MedicalToolKind.Oximeter) screen.localRotation = ClipOpen;
                 if (Display != null && Kind == MedicalToolKind.Glucose) Display.text = "TIRA\nPREPARADA";
                 rig.Hint = "Lleva el instrumento a la zona marcada en el paciente y suéltalo allí.";
             }
@@ -120,7 +138,7 @@ namespace EmergencyVR.Medical.Interaction
                 {
                     if (Display != null) Display.text = "AYUDA\nSOLICITADA";
                     rig.Audio.Pulse(.08f, 600);
-                    rig.Hint = "Llamada simulada confirmada. Testigo disponible para dar información.";
+                    rig.Hint = rig.Arrest?.AfterEmergencyCall() ?? "Llamada simulada confirmada. Testigo disponible para dar información.";
                 }
                 return;
             }
@@ -135,7 +153,7 @@ namespace EmergencyVR.Medical.Interaction
             {
                 prepared = true;
                 var screen = transform.Find("Screen");
-                if (screen != null) screen.localRotation = Quaternion.Euler(0, 0, 15);
+                if (screen != null) screen.localRotation = ClipOpen;
                 rig.Hint = "Clip abierto: colocar en el dedo.";
                 return;
             }
@@ -149,6 +167,8 @@ namespace EmergencyVR.Medical.Interaction
             FeedbackPulse(.07f, .02f, "Release");
             if(!rig.AllowsEquipment(Kind)) { Drop();return false; }
             if (attached) return true;
+            // The AED is set down on whatever is below it (floor beside the patient, a bench, a table): never thrown or left floating.
+            if (Kind == MedicalToolKind.AED) { if (!RestBelow()) Drop(); return false; }
             if (IsPad)
             {
                 if (rig.AED.Place(this, Kind == MedicalToolKind.RightPad)) return true;
@@ -178,6 +198,7 @@ namespace EmergencyVR.Medical.Interaction
 
         void Drop()
         {
+            RestSurfaceY = float.NaN;
             transform.SetParent(originalParent, true);
             body.isKinematic = false; body.useGravity = true;
             // XR restores its pre-grab Rigidbody settings after selectExited; apply the resting physics afterward.
@@ -196,30 +217,59 @@ namespace EmergencyVR.Medical.Interaction
             attached = true; body.isKinematic = true; body.useGravity = false;
             if (IsPad) grab.enabled = false;
             var screen = transform.Find("Screen");
-            if (screen != null && Kind == MedicalToolKind.Oximeter) screen.localRotation = Quaternion.identity;
+            if (screen != null && Kind == MedicalToolKind.Oximeter) screen.localRotation = ClipOnFinger;
             StartCoroutine(Snap(target));
         }
         IEnumerator Snap(Transform target)
         {
             var start = transform.position; var rotation = transform.rotation; float t = 0;
+            if (Modelled && Kind == MedicalToolKind.BloodPressure) WrapCuff(target);
             while (t < 1 && target != null && attached)
             {
                 t += Time.deltaTime * 5;
-                transform.SetPositionAndRotation(Vector3.Lerp(start, target.position, Mathf.SmoothStep(0, 1, t)),
-                    Quaternion.Slerp(rotation, target.rotation, Mathf.SmoothStep(0, 1, t)));
+                RestPose(target, out var position, out var orientation);
+                transform.SetPositionAndRotation(Vector3.Lerp(start, position, Mathf.SmoothStep(0, 1, t)),
+                    Quaternion.Slerp(rotation, orientation, Mathf.SmoothStep(0, 1, t)));
                 yield return null;
             }
             if (target != null && attached)
             {
-                transform.SetParent(target, true);
-                transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
+                RestPose(target, out var position, out var orientation);
+                // A monitor standing on the floor or the bench stays there; everything else follows the body.
+                if (!restsOnSurface) transform.SetParent(target, true);
+                transform.SetPositionAndRotation(position, orientation);
             }
         }
         IEnumerator Read()
         {
             var attempt = rig.Manager.MedicalSession;
             reading = true; if (Display != null) Display.text = "...";
-            yield return new WaitForSeconds((float)rig.Settings.readingDelaySeconds);
+            float delay = (float)rig.Settings.readingDelaySeconds;
+            if (Modelled && Display != null && (Kind == MedicalToolKind.BloodPressure || Kind == MedicalToolKind.Oximeter || Kind == MedicalToolKind.Glucose))
+            {
+                // The device visibly works: the cuff inflates and deflates, the oximeter searches for a pulse and
+                // the glucose meter counts down. The value shown at the end is still the simulated patient's.
+                float peak = attempt == null ? 170 : Mathf.Clamp((float)attempt.Patient.systolic + 35, 120, 220);
+                for (float time = 0; time < delay && attached; time += Time.deltaTime)
+                {
+                    float k = time / delay;
+                    if (Kind == MedicalToolKind.BloodPressure)
+                    {
+                        float pressure = k < .45f ? Mathf.Lerp(0, peak, k / .45f) : Mathf.Lerp(peak, peak * .35f, (k - .45f) / .55f);
+                        Display.text = pressure.ToString("0");
+                        if (wrappedCuff != null)
+                        {
+                            float swell = 1 + .09f * Mathf.Clamp01(pressure / peak);
+                            wrappedCuff.transform.localScale = new Vector3(cuffScale * swell, cuffScale * swell, wrappedCuff.transform.localScale.z);
+                        }
+                    }
+                    else if (Kind == MedicalToolKind.Oximeter) Display.text = new string('-', 1 + (int)(time * 4) % 3);
+                    else Display.text = Mathf.CeilToInt(delay - time).ToString();
+                    yield return null;
+                }
+                if (wrappedCuff != null) wrappedCuff.transform.localScale = new Vector3(cuffScale, cuffScale, wrappedCuff.transform.localScale.z);
+            }
+            else yield return new WaitForSeconds(delay);
             while (rig.Manager.IsPaused && attached && rig.Manager.MedicalSession == attempt) yield return null;
             // A pending acquisition must never submit to a different attempt or continue after its result is frozen.
             if (!attached || !rig.Manager.IsRunning || attempt == null || rig.Manager.MedicalSession != attempt)
@@ -233,14 +283,29 @@ namespace EmergencyVR.Medical.Interaction
             bool examOnly = rig.Manager.MedicalSession.Capabilities.usesObservedPatientData;
             bool accepted = examOnly || rig.SubmitNext(action);
             var p = attempt.Patient;
+            bool pulseless = p.circulation == "pulseless" || p.heartRate <= 0;
             if (Display != null)
-                Display.text = !accepted ? "REVISAR" :
-                    Kind == MedicalToolKind.BloodPressure ? (p.circulation == "pulseless" ? "SIN LECTURA" : $"{p.systolic:0}/{p.diastolic:0}") :
-                    Kind == MedicalToolKind.Oximeter ? (p.circulation == "pulseless" ? "SIN LECTURA" : $"SpO2 {p.spo2:0}%") :
-                    Kind == MedicalToolKind.Glucose ? $"{p.glucose:0.0}\nmmol/L" : "OK";
+            {
+                // A real device always shows what it measures; whether the measurement counts in the evaluation
+                // is reported in the hint, never on the device's screen. Modelled devices read like the real ones.
+                if (Modelled)
+                    Display.text =
+                        Kind == MedicalToolKind.BloodPressure ? (pulseless ? "Err" : $"{p.systolic:0}/{p.diastolic:0}\nPUL {p.heartRate:0}") :
+                        Kind == MedicalToolKind.Oximeter ? (pulseless ? "--- %\nSIN SEÑAL" : $"{p.spo2:0}%\nPUL {p.heartRate:0}") :
+                        Kind == MedicalToolKind.Glucose ? $"{p.glucose:0.0}\nmmol/L" : "OK";
+                else
+                    Display.text = !accepted ? "REVISAR" :
+                        Kind == MedicalToolKind.BloodPressure ? (pulseless ? "SIN LECTURA" : $"{p.systolic:0}/{p.diastolic:0}") :
+                        Kind == MedicalToolKind.Oximeter ? (pulseless ? "SIN LECTURA" : $"SpO2 {p.spo2:0}%") :
+                        Kind == MedicalToolKind.Glucose ? $"{p.glucose:0.0}\nmmol/L" : "OK";
+            }
+            if (!accepted && Modelled && Display != null)
+                rig.HandsOn?.Announce(transform.position, Kind == MedicalToolKind.BloodPressure ? (pulseless ? "El tensiómetro no detecta pulso." : "Tensión arterial: " + p.systolic.ToString("0") + "/" + p.diastolic.ToString("0") + " mmHg") :
+                    Kind == MedicalToolKind.Oximeter ? (pulseless ? "El pulsioxímetro no encuentra señal." : "SpO2 " + p.spo2.ToString("0") + "%") :
+                    "Glucemia: " + Display.text.Replace("\n", " "));
             if (accepted && Display != null)
-                rig.HandsOn?.Announce(transform.position, Kind == MedicalToolKind.BloodPressure ? "Tensión arterial: " + Display.text + " mmHg" :
-                    Kind == MedicalToolKind.Oximeter ? Display.text + "  ·  pulso " + (p.circulation == "pulseless" ? "—" : p.heartRate.ToString("0")) + " lpm" :
+                rig.HandsOn?.Announce(transform.position, Kind == MedicalToolKind.BloodPressure ? (pulseless ? "El tensiómetro no detecta pulso." : "Tensión arterial: " + p.systolic.ToString("0") + "/" + p.diastolic.ToString("0") + " mmHg  ·  pulso " + p.heartRate.ToString("0") + " lpm") :
+                    Kind == MedicalToolKind.Oximeter ? (pulseless ? "El pulsioxímetro no encuentra señal." : "SpO2 " + p.spo2.ToString("0") + "%  ·  pulso " + p.heartRate.ToString("0") + " lpm") :
                     Kind == MedicalToolKind.Glucose ? "Glucemia: " + Display.text.Replace("\n", " ") : Display.text);
             if (accepted)
             {
@@ -261,8 +326,9 @@ namespace EmergencyVR.Medical.Interaction
                     grab.interactionManager.SelectExit(grab.interactorsSelecting[i], grab);
             transform.SetParent(originalParent, false);
             transform.localPosition = originalPosition; transform.localRotation = originalRotation;
-            attached = false; prepared = false; reading = false; heldOnDesktop = false;
-            if (grab != null) grab.enabled = true;
+            attached = false; prepared = false; reading = false; heldOnDesktop = false; IsCarried = false; RestSurfaceY = float.NaN;
+            ReleaseCuff();
+            if (grab != null) grab.enabled = !IsStowed;
             if (body != null)
             {
                 body.isKinematic = false;
@@ -275,6 +341,127 @@ namespace EmergencyVR.Medical.Interaction
             resetting = false;
             feedbackHand = null;
         }
+
+        // ---------------------------------------------------------------- anatomical placement
+
+        static Transform ChildBone(Transform bone, string contains)
+        {
+            if (bone == null) return null;
+            foreach (Transform child in bone) if (child.name.Contains(contains)) return child;
+            return null;
+        }
+
+        /// <summary>Where the instrument rests once attached. Primitive instruments and AED pads sit on the anchor
+        /// as before; the modelled oximeter lies along the index finger, the glucose strip touches the fingertip
+        /// and the monitor stands beside the patient while its cuff is wrapped around the upper arm.</summary>
+        void RestPose(Transform target, out Vector3 position, out Quaternion rotation)
+        {
+            position = target.position; rotation = target.rotation;
+            if (!Modelled) return;
+            if (Kind == MedicalToolKind.Oximeter || Kind == MedicalToolKind.Glucose)
+            {
+                var finger = target.parent;
+                if (finger == null || !finger.name.Contains("Finger")) return;
+                var tip = ChildBone(finger, "Finger");
+                var axis = tip != null ? tip.position - finger.position : finger.parent != null ? finger.position - finger.parent.position : Vector3.zero;
+                if (axis.sqrMagnitude < 1e-6f) return;
+                axis.Normalize();
+                var up = Vector3.ProjectOnPlane(Vector3.up, axis);
+                if (up.sqrMagnitude < .01f) up = Vector3.ProjectOnPlane(finger.up, axis);
+                up.Normalize();
+                var joint = tip != null ? tip.position : finger.position + axis * .025f;
+                if (Kind == MedicalToolKind.Oximeter)
+                {
+                    // The finger enters from the front (-z) and its tip rests near the hinge (+z).
+                    rotation = Quaternion.LookRotation(axis, up);
+                    position = joint + up * .001f;
+                }
+                else
+                {
+                    // The strip (at +z of the meter) touches the fingertip from beyond it.
+                    rotation = Quaternion.LookRotation(-axis, up);
+                    position = joint + axis * .105f + up * .004f;
+                }
+                return;
+            }
+            if (Kind == MedicalToolKind.BloodPressure && restsOnSurface) { position = restPosition; rotation = restRotation; }
+        }
+
+        /// <summary>Closes the cuff around the upper arm and finds where the monitor stands beside the patient.</summary>
+        void WrapCuff(Transform target)
+        {
+            ReleaseCuff();
+            var upper = target.parent;
+            var forearm = upper == null || !upper.name.Contains("UpperArm") ? null : ChildBone(upper, "Forearm");
+            if (forearm == null) return;
+            var axis = forearm.position - upper.position; float length = axis.magnitude;
+            if (length < .05f) return;
+            axis /= length;
+            var centre = upper.position + axis * (length * .52f);
+            wrappedCuff = rig.ModelPart(upper.gameObject, "BP_CuffWrapped", "Blood pressure cuff (wrapped)", MedicalProcedureRig.Kit);
+            if (wrappedCuff == null) return;
+            // Socket (+y of the cuff) on the outer side of the arm, away from the chest.
+            var chest = rig.Visuals.ChestAnchor;
+            var outward = chest == null ? Vector3.up : Vector3.ProjectOnPlane(centre - chest.position, axis);
+            if (outward.sqrMagnitude < 1e-4f) outward = Vector3.ProjectOnPlane(Vector3.up, axis);
+            wrappedCuff.transform.SetPositionAndRotation(centre, Quaternion.LookRotation(axis, outward.normalized));
+            // The model is authored for a 47 mm arm radius; a clothed arm needs a little more room.
+            var bone = upper.lossyScale;
+            cuffScale = 1.08f / Mathf.Max(.2f, bone.x);
+            wrappedCuff.transform.localScale = new Vector3(cuffScale, cuffScale, 1 / Mathf.Max(.2f, bone.z));
+            if (foldedCuff == null) foldedCuff = transform.Find("Cuff");
+            if (foldedCuff != null) foldedCuff.gameObject.SetActive(false);
+
+            // Monitor: on the first surface under a point beside the arm (floor, bench, mat), facing the learner.
+            var side = Vector3.ProjectOnPlane(outward, Vector3.up);
+            if (side.sqrMagnitude < 1e-4f) side = Vector3.ProjectOnPlane(transform.position - centre, Vector3.up);
+            side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+            var probe = centre + side * .24f + Vector3.up * .25f;
+            int count = Physics.RaycastNonAlloc(probe, Vector3.down, surfaceHits, 2.2f, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = surfaceHits[i];
+                if (hit.collider == null || hit.distance >= best || hit.normal.y < .7f) continue;
+                if (hit.collider.GetComponentInParent<MedicalPhysicalTool>() != null) continue;
+                if (hit.collider.GetComponentInParent<EmergencyVR.Patient.PatientController>() != null) continue;
+                best = hit.distance; restPosition = hit.point + Vector3.up * .0225f; restsOnSurface = true;
+            }
+            restRotation = Quaternion.LookRotation(-side, Vector3.up);
+
+            var tube = new GameObject("Cuff tube", typeof(LineRenderer));
+            tube.transform.SetParent(transform, false);
+            cuffTube = tube.GetComponent<LineRenderer>();
+            cuffTube.useWorldSpace = true; cuffTube.positionCount = 16; cuffTube.startWidth = cuffTube.endWidth = .0058f;
+            cuffTube.numCornerVertices = 3; cuffTube.numCapVertices = 2;
+            cuffTube.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            cuffTube.sharedMaterial = rig.TubeMaterial;
+        }
+
+        void ReleaseCuff()
+        {
+            if (wrappedCuff != null) Destroy(wrappedCuff);
+            if (cuffTube != null) Destroy(cuffTube.gameObject);
+            wrappedCuff = null; cuffTube = null; restsOnSurface = false;
+            if (foldedCuff != null) foldedCuff.gameObject.SetActive(true);
+        }
+
+        void LateUpdate()
+        {
+            if (cuffTube == null || wrappedCuff == null) return;
+            // Air tube from the cuff socket to the monitor port, sagging with its own weight.
+            var from = wrappedCuff.transform.TransformPoint(new Vector3(0, .062f, -.03f));
+            var to = transform.TransformPoint(new Vector3(.0745f, .002f, .024f));
+            var sag = Vector3.down * Mathf.Clamp(Vector3.Distance(from, to) * .3f, .02f, .12f);
+            var a = from + wrappedCuff.transform.up * .05f; var b = to + transform.right * .06f + sag;
+            for (int i = 0; i < 16; i++)
+            {
+                float t = i / 15f, u = 1 - t;
+                cuffTube.SetPosition(i, u * u * u * from + 3 * u * u * t * a + 3 * u * t * t * b + t * t * t * to);
+            }
+        }
+
+        void OnDestroy() { if (wrappedCuff != null) Destroy(wrappedCuff); }
 
         public void FeedbackPulse(float amplitude,float seconds,string reason)
         {
@@ -290,6 +477,101 @@ namespace EmergencyVR.Medical.Interaction
             originalRotation = localRotation;
             ResetTool();
         }
+
+        /// <summary>World pose of the storage place (cabinet shelf, team cooler, street AED column).</summary>
+        public Pose StoragePose
+        {
+            get
+            {
+                var parent = originalParent;
+                return parent == null ? new Pose(originalPosition, originalRotation) :
+                    new Pose(parent.TransformPoint(originalPosition), parent.rotation * originalRotation);
+            }
+        }
+        public bool IsAtStorage => !IsHeld && !IsCarried && !attached && Vector3.Distance(transform.position, StoragePose.position) < .05f;
+
+        // ---------------------------------------------------------------- AED: stowed pads, carried and set down
+
+        public void SetStowed(bool stowed)
+        {
+            if (stowed == IsStowed) return;
+            IsStowed = stowed;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !stowed;
+            foreach (var c in GetComponentsInChildren<Collider>(true)) c.enabled = !stowed;
+            if (grab != null) grab.enabled = !stowed && !(attached && IsPad);
+        }
+
+        /// <summary>A character picks the device up: it follows <see cref="CarryTo"/> until it is set down.</summary>
+        public void BeginCarry()
+        {
+            StopAllCoroutines(); reading = false; heldOnDesktop = false; attached = false;
+            IsCarried = true; RestSurfaceY = float.NaN;
+            transform.SetParent(originalParent, true);
+            body.isKinematic = true; body.useGravity = false;
+            if (grab != null) grab.enabled = false;
+        }
+        public void CarryTo(Vector3 position, Quaternion rotation) { if (IsCarried) transform.SetPositionAndRotation(position, rotation); }
+
+        /// <summary>Rests the device with its sole on a surface point, upright and still (kinematic).</summary>
+        public void PlaceAt(Vector3 surfacePoint, Quaternion rotation)
+        {
+            StopAllCoroutines(); reading = false; heldOnDesktop = false; attached = false; IsCarried = false;
+            transform.SetParent(originalParent, true);
+            body.isKinematic = true; body.useGravity = false;
+            transform.SetPositionAndRotation(surfacePoint + Vector3.up * (Kind == MedicalToolKind.AED ? AEDSoleOffset + .002f : .01f), rotation);
+            RestSurfaceY = surfacePoint.y;
+            if (grab != null) grab.enabled = true;
+            Physics.SyncTransforms();
+            StartCoroutine(KeepResting());
+        }
+        IEnumerator KeepResting()
+        {
+            // XR restores the pre-grab Rigidbody settings after selectExited; stay kinematic and in place.
+            yield return new WaitForEndOfFrame();
+            if (body != null && !IsHeld && !IsCarried) { body.isKinematic = true; body.useGravity = false; }
+        }
+
+        /// <summary>Sets the AED down on the first walkable surface below it, upright with its current heading.
+        /// A release over the patient moves it to the floor beside the body, on the side it came from.</summary>
+        public bool RestBelow()
+        {
+            var point = transform.position;
+            var footprint = PatientFootprint.Of(rig.Visuals);
+            if (footprint.Valid)
+            {
+                float clearance = footprint.Distance(point);
+                if (clearance < .42f) point = footprint.PushOut(point, .5f);
+            }
+            if (!FindSurface(point + Vector3.up * .3f, 3.5f, out var surface)) return false;
+            var heading = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (heading.sqrMagnitude < .01f) heading = Vector3.ProjectOnPlane(transform.up, Vector3.up);
+            if (heading.sqrMagnitude < .01f) heading = Vector3.forward;
+            PlaceAt(surface, Quaternion.LookRotation(heading.normalized, Vector3.up));
+            return true;
+        }
+
+        static readonly RaycastHit[] restHits = new RaycastHit[24];
+        /// <summary>Nearest upward-facing surface below <paramref name="from"/>, ignoring equipment, people and the learner.</summary>
+        public static bool FindSurface(Vector3 from, float depth, out Vector3 point)
+        {
+            point = default;
+            int count = Physics.RaycastNonAlloc(from, Vector3.down, restHits, depth, ~0, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = restHits[i];
+                if (hit.collider == null || hit.normal.y < .7f || hit.distance >= best || IgnoredSurface(hit.collider)) continue;
+                best = hit.distance; point = hit.point;
+            }
+            return best < float.MaxValue;
+        }
+        public static bool IgnoredSurface(Collider collider) =>
+            collider.GetComponentInParent<MedicalPhysicalTool>() != null ||
+            collider.GetComponentInParent<EmergencyVR.Patient.PatientController>() != null ||
+            collider.GetComponentInParent<EmergencyVR.Patient.Presentation.SupportingActor>() != null ||
+            collider.GetComponentInParent<EmergencyVR.Patient.Presentation.CharacterAnimator>() != null ||
+            collider.GetComponentInParent<EmergencyVR.Desktop.DesktopDemoController>() != null ||
+            collider.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() != null;
     }
 }
 

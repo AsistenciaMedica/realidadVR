@@ -3688,8 +3688,8 @@
       "category": "Cardiorrespiratorio",
       "difficulty": "Inicial",
       "environment": "football",
-      "description": "Andrés colapsa de forma súbita durante un partido. Coordina al compañero que pide ayuda y trae el DEA mientras priorizas la respuesta a la ausencia de respiración normal.",
-      "history": "Un compañero presencia el colapso durante el juego y no refiere un choque previo. Los antecedentes son desconocidos. El guion representa una rama en la que el DEA indica descarga.",
+      "description": "Andrés colapsa de forma súbita. Reconoce la parada, pide ayuda, haz que traigan el DEA y sigue su protocolo: descarga, 2 minutos de RCP y nuevo análisis hasta que recupere la circulación.",
+      "history": "El testigo presencia el colapso y no refiere un choque previo. Los antecedentes son desconocidos. El guion representa una fibrilación ventricular que necesita dos descargas y recupera la circulación tras el segundo ciclo de RCP.",
       "incident": "Campo de fútbol, junto a la línea lateral. El partido se detiene; Andrés está inmóvil sobre el césped y un compañero conoce dónde se guarda el DEA.",
       "severity": "moderada",
       "initialDialogue": "Andrés no responde ni habla. No presenta respiración normal; su compañero describe lo ocurrido.",
@@ -3709,9 +3709,10 @@
         "bls"
       ],
       "debrief": [
-        "El colapso durante ejercicio con ausencia de respuesta exige ayuda inmediata y valoración de la respiración.",
-        "Coordinar a los testigos permite traer el DEA sin abandonar la asistencia; seguir sus instrucciones.",
-        "El desenlace favorable programado es una rama educativa, no una probabilidad real de recuperación ni una acreditación de RCP física."
+        "El colapso súbito con ausencia de respuesta y de respiración normal exige llamar al 112, empezar la RCP y pedir el DEA de inmediato.",
+        "Tras cada descarga se reanuda la RCP sin comprobar el pulso; el DEA vuelve a analizar cada 2 minutos y nadie debe tocar al paciente durante el análisis ni la descarga.",
+        "Si recupera la respiración normal pero no responde: posición lateral de seguridad, parches colocados y vigilancia continua hasta el relevo.",
+        "El desenlace favorable es una rama educativa de este guion, no una probabilidad real de recuperación ni una acreditación de RCP física."
       ],
       "initialState": {
         "consciousness": "Unresponsive",
@@ -3734,7 +3735,8 @@
         "shockAdvised": true,
         "flags": [
           "hypoxia",
-          "pallor"
+          "pallor",
+          "cyanosis"
         ]
       },
       "variation": {
@@ -3944,7 +3946,7 @@
           "id": "BringAED",
           "action": "BringAED",
           "kind": "required",
-          "feedback": "Solicitar / traer DEA. Registro simulado.",
+          "feedback": "DEA junto al paciente. Ábrelo y sigue sus instrucciones.",
           "guard": "",
           "anchorAction": "",
           "prerequisites": [
@@ -3981,7 +3983,7 @@
           "id": "AttachAEDPads",
           "action": "AttachAEDPads",
           "kind": "required",
-          "feedback": "Encender DEA y colocar parches según dibujo. Registro simulado.",
+          "feedback": "DEA encendido y parches colocados según el dibujo.",
           "guard": "",
           "anchorAction": "",
           "prerequisites": [
@@ -4018,7 +4020,7 @@
           "id": "AnalyzeRhythm",
           "action": "AnalyzeRhythm",
           "kind": "required",
-          "feedback": "DEA simulado: descarga indicada.",
+          "feedback": "Primer análisis: ritmo desfibrilable, descarga indicada. Nadie toca al paciente.",
           "guard": "",
           "anchorAction": "",
           "prerequisites": [
@@ -4055,7 +4057,7 @@
           "id": "DeliverAEDShock",
           "action": "DeliverAEDShock",
           "kind": "required",
-          "feedback": "Confirmar nadie toca y descargar si DEA lo indica. Registro simulado.",
+          "feedback": "Primera descarga sin contacto. Reanuda la RCP de inmediato.",
           "guard": "shock",
           "anchorAction": "",
           "prerequisites": [
@@ -4092,7 +4094,7 @@
           "id": "ContinueCPR",
           "action": "ContinueCPR",
           "kind": "required",
-          "feedback": "Reanudar RCP según DEA. Registro simulado.",
+          "feedback": "RCP reanudada: el DEA vuelve a analizar dentro de 2 minutos.",
           "guard": "arrest",
           "anchorAction": "",
           "prerequisites": [
@@ -4109,6 +4111,232 @@
             "circulation": "",
             "dialogue": "",
             "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": false,
+            "shockAdvised": false
+          }
+        },
+        {
+          "id": "AnalyzeRhythm2",
+          "action": "AnalyzeRhythm",
+          "kind": "required",
+          "feedback": "Segundo análisis: el ritmo sigue siendo desfibrilable. Descarga indicada.",
+          "guard": "",
+          "anchorAction": "ContinueCPR",
+          "prerequisites": [
+            "ContinueCPR"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": true,
+          "earliestSeconds": 120,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": true,
+            "shockAdvised": true
+          },
+          "waitFeedback": "Continúa la RCP: el DEA analiza de nuevo cuando se cumplen 2 minutos."
+        },
+        {
+          "id": "DeliverAEDShock2",
+          "action": "DeliverAEDShock",
+          "kind": "required",
+          "feedback": "Segunda descarga sin contacto. Reanuda la RCP de inmediato.",
+          "guard": "shock",
+          "anchorAction": "",
+          "prerequisites": [
+            "AnalyzeRhythm2"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": true,
+          "earliestSeconds": 0,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": true,
+            "shockAdvised": false
+          }
+        },
+        {
+          "id": "ContinueCPR2",
+          "action": "ContinueCPR",
+          "kind": "required",
+          "feedback": "RCP reanudada: el DEA vuelve a analizar dentro de 2 minutos.",
+          "guard": "arrest",
+          "anchorAction": "",
+          "prerequisites": [
+            "DeliverAEDShock2"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": true,
+          "earliestSeconds": 0,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": false,
+            "shockAdvised": false
+          }
+        },
+        {
+          "id": "AnalyzeRhythm3",
+          "action": "AnalyzeRhythm",
+          "kind": "required",
+          "feedback": "Tercer análisis: descarga no aconsejada. Comprueba si respira con normalidad.",
+          "guard": "",
+          "anchorAction": "ContinueCPR2",
+          "prerequisites": [
+            "ContinueCPR2"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": true,
+          "earliestSeconds": 120,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": true,
+            "shockAdvised": false
+          },
+          "waitFeedback": "Continúa la RCP: el DEA analiza de nuevo cuando se cumplen 2 minutos."
+        },
+        {
+          "id": "Reassess",
+          "action": "Reassess",
+          "kind": "required",
+          "feedback": "Reevaluación: no responde, pero ahora respira con normalidad. Mantén los parches colocados.",
+          "guard": "",
+          "anchorAction": "AnalyzeRhythm3",
+          "prerequisites": [
+            "AnalyzeRhythm3"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": false,
+          "earliestSeconds": 4,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": false,
+            "shockAdvised": false
+          },
+          "repeatPolicy": 1,
+          "waitFeedback": "El DEA está analizando: no toques al paciente."
+        },
+        {
+          "id": "RecoveryPosition",
+          "action": "RecoveryPosition",
+          "kind": "required",
+          "feedback": "Posición lateral de seguridad con los parches colocados. Vigila la respiración hasta el relevo.",
+          "guard": "normalBreathing",
+          "anchorAction": "",
+          "prerequisites": [
+            "Reassess"
+          ],
+          "points": 10,
+          "penalty": 15,
+          "critical": false,
+          "earliestSeconds": 0,
+          "deadlineSeconds": 0,
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "recovery",
             "addFlags": [],
             "removeFlags": [],
             "spo2Delta": 0,
@@ -4203,16 +4431,16 @@
           "id": "Handover",
           "action": "Handover",
           "kind": "required",
-          "feedback": "Comunicar hallazgos y entregar a emergencias. Registro simulado.",
+          "feedback": "Relevo comunicado: qué ha pasado, hora del colapso, dos descargas y estado actual.",
           "guard": "",
-          "anchorAction": "",
+          "anchorAction": "CallEmergencyServices",
           "prerequisites": [
             "CallEmergencyServices"
           ],
           "points": 10,
           "penalty": 15,
           "critical": false,
-          "earliestSeconds": 0,
+          "earliestSeconds": 420,
           "deadlineSeconds": 0,
           "effect": {
             "consciousness": "",
@@ -4234,7 +4462,8 @@
             "canSwallow": false,
             "setShockAdvised": false,
             "shockAdvised": false
-          }
+          },
+          "waitFeedback": "Los sanitarios todavía no han llegado: sigue con la RCP o vigila al paciente hasta el relevo."
         },
         {
           "id": "CheckPulse",
@@ -4341,38 +4570,107 @@
             "setShockAdvised": false,
             "shockAdvised": false
           }
+        },
+        {
+          "id": "rosc",
+          "kind": "recovery",
+          "message": "Recupera la circulación: empieza a respirar por sí mismo, tose y mejora el color. Sigue sin responder.",
+          "anchorAction": "AnalyzeRhythm3",
+          "afterSeconds": 4,
+          "requiresActions": [
+            "DeliverAEDShock2",
+            "AnalyzeRhythm3"
+          ],
+          "unlessActions": [],
+          "effect": {
+            "consciousness": "",
+            "respiration": "normal",
+            "circulation": "normal",
+            "dialogue": "Ha recuperado la respiración espontánea, pero no responde. Vigilar la respiración hasta el relevo.",
+            "position": "",
+            "addFlags": [
+              "rosc"
+            ],
+            "removeFlags": [
+              "hypoxia",
+              "cyanosis"
+            ],
+            "spo2Delta": 92,
+            "heartRateDelta": 96,
+            "glucoseDelta": 0,
+            "systolicDelta": 112,
+            "diastolicDelta": 70,
+            "respiratoryRateDelta": 14,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": false,
+            "shockAdvised": false
+          }
+        },
+        {
+          "id": "ems-arrival",
+          "kind": "arrival",
+          "message": "Llegan los sanitarios del 112. Prepara el relevo: qué ha pasado, descargas y estado actual.",
+          "anchorAction": "CallEmergencyServices",
+          "afterSeconds": 420,
+          "requiresActions": [],
+          "unlessActions": [],
+          "effect": {
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
+            "position": "",
+            "addFlags": [],
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
+            "glucoseDelta": 0,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
+            "temperatureDelta": 0,
+            "painDelta": 0,
+            "setSwallow": false,
+            "canSwallow": false,
+            "setShockAdvised": false,
+            "shockAdvised": false
+          }
         }
       ],
       "outcomes": [
         {
           "id": "scripted-rosc",
           "outcome": "ROSC",
-          "feedback": "Desenlace de este guion; no predice la evolución de pacientes reales.",
+          "feedback": "Recupera la circulación tras dos descargas y RCP sin interrupciones. Desenlace de este guion; no predice la evolución de pacientes reales.",
           "requiresActions": [
-            "ContinueCPR",
+            "AnalyzeRhythm3",
+            "RecoveryPosition",
             "Handover"
           ],
           "missingActions": [],
-          "requiresEvents": [],
+          "requiresEvents": [
+            "rosc"
+          ],
           "minimumSeconds": 0,
-          "maximumSeconds": 180,
+          "maximumSeconds": 0,
           "noCriticalErrors": true,
           "effect": {
-            "consciousness": "Unresponsive",
-            "respiration": "normal",
-            "circulation": "normal",
-            "dialogue": "Aparece respiración normal en el guion. Reevaluar y vigilar hasta relevo.",
+            "consciousness": "",
+            "respiration": "",
+            "circulation": "",
+            "dialogue": "",
             "position": "",
             "addFlags": [],
-            "removeFlags": [
-              "hypoxia"
-            ],
-            "spo2Delta": 94,
-            "heartRateDelta": 80,
+            "removeFlags": [],
+            "spo2Delta": 0,
+            "heartRateDelta": 0,
             "glucoseDelta": 0,
-            "systolicDelta": 105,
-            "diastolicDelta": 65,
-            "respiratoryRateDelta": 16,
+            "systolicDelta": 0,
+            "diastolicDelta": 0,
+            "respiratoryRateDelta": 0,
             "temperatureDelta": 0,
             "painDelta": 0,
             "setSwallow": false,
@@ -4469,6 +4767,12 @@
         "AnalyzeRhythm",
         "DeliverAEDShock",
         "ContinueCPR",
+        "AnalyzeRhythm2",
+        "DeliverAEDShock2",
+        "ContinueCPR2",
+        "AnalyzeRhythm3",
+        "Reassess",
+        "RecoveryPosition",
         "Handover"
       ],
       "errorPenalty": 5,

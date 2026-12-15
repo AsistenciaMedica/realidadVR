@@ -1,5 +1,5 @@
 VITAL VR - ambient audio provenance
-Verified 2026-10-02. All external ambient assets below are CC0 1.0.
+Verified 2026-10-02 (street-traffic.ogg verified 2026-11-16). All external ambient assets below are CC0 1.0.
 License: https://creativecommons.org/publicdomain/zero/1.0/
 Original source bytes retained. Unity imports mono 22.05 kHz Vorbis; quiet spatial sources and loop crossfades are applied during playback.
 Freesound assets use their publicly available HQ previews; no account was needed.
@@ -38,5 +38,12 @@ Source and license declaration: https://freesound.org/people/Rosa-Orenes256/soun
 File: Assets/_Project/Resources/Audio/Ambience/field-whistle.mp3
 Download: https://cdn.freesound.org/previews/538/538422_11966684-hq.mp3
 SHA-256: 1bc56409d3439a16fd54bc8fa83affb7e2bc69519b15ac49979d924e895910bf
+
+High traffic road sounds
+Author: IgnasD
+Source and license declaration: https://opengameart.org/content/high-traffic-road-sounds
+File: Assets/_Project/Resources/Audio/Ambience/street-traffic.ogg
+Download: https://opengameart.org/sites/default/files/gatve%20Varniu_2.ogg
+SHA-256: 1c7ce49677ade7ebc4c7f3bd58657a730b892713382d197ea96a2c0f4ead0c51
 
 Spanish DEA, roster and introduction voices are separate local Windows SpeechSynthesis outputs, not third-party CC0 sound recordings. Their generator scripts and exact text manifests are in tools/.

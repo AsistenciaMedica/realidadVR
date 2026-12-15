@@ -175,7 +175,7 @@
     {
       "id": "OP_DISPATCH",
       "speaker": "operator",
-      "text": "De acuerdo. Le envío una ambulancia, ya está en camino. Mientras llega, manténgalo tumbado, no le dé nada de comer ni de beber y no le deje solo. Si pierde el conocimiento o deja de respirar con normalidad, vuelva a llamar al uno uno dos."
+      "text": "De acuerdo. Le envío una ambulancia, ya está en camino. Mientras llega, que siga sentado y apoyado; si se marea más o se encuentra peor, tiéndalo con cuidado. No le dé nada de comer ni de beber y no le deje solo. Si pierde el conocimiento o deja de respirar con normalidad, vuelva a llamar al uno uno dos."
     },
     {
       "id": "OP_GOODBYE",
@@ -190,7 +190,7 @@
     {
       "id": "CO_CONFIRMED",
       "speaker": "companion",
-      "text": "Ya está. La ambulancia viene de camino. Me han dicho que no le dejemos solo y que lo mantengamos tumbado."
+      "text": "Ya está. La ambulancia viene de camino. Me han dicho que no le dejemos solo, que siga sentado y apoyado, y que lo tumbemos con cuidado si se marea más."
     },
     {
       "id": "PA_ARRIVE",

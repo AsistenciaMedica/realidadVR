@@ -45,7 +45,8 @@ namespace EmergencyVR.UI
             }
             // The panel stays where it is placed (B / Y re-places it); it no longer follows the learner.
             if (!WristPanelRequested) { SetWristVisibility(1); return; }
-            bool wanted = UsesSidePanel && !QuestLookSimulation.Enabled && TryLeftHand(out var hand, out _);
+            Vector3 hand = default;
+            bool wanted = UsesSidePanel && !QuestLookSimulation.Enabled && TryLeftHand(out hand, out _);
             if (!wanted)
             {
                 if (wristFollowing) { wristFollowing = false; Recenter(); }

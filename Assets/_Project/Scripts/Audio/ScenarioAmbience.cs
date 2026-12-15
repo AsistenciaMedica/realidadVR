@@ -61,15 +61,14 @@ namespace EmergencyVR.Audio
                     Loop("Distant mall conversation", "mall-murmur", new Vector3(2.7f, 1.5f, -.7f), .04f, 18);
                     break;
                 case "football":
+                    // Open air only: wind and a far-off whistle. No indoor crowd murmur on a training pitch.
                     Loop("Wind beyond the touchline", "field-wind", new Vector3(-9, 2, 6), .055f, 42);
-                    Loop("Distant spectators", "mall-murmur", new Vector3(-5, 1.7f, 10), .025f, 34);
-                    // Reuse the licensed walla at a distance, with no intelligible foreground speech.
-                    if (sources.Count > 1) sources[sources.Count - 1].AddComponent<AudioLowPassFilter>().cutoffFrequency = 950;
                     whistle = Source("Distant referee whistle", "field-whistle", new Vector3(7, 1.6f, 17), .05f, 48);
                     nextWhistle = AudioSettings.dspTime + 31;
                     break;
                 case "street":
-                    Loop("Air along the street", "field-wind", new Vector3(8, 2, 12), .04f, 38);
+                    Loop("Traffic on the road beyond the kerb", "street-traffic", new Vector3(8, 1.2f, 12), .05f, 40);
+                    // Faint pavement walla, low-passed so it reads as distant people rather than speech.
                     Loop("Distant pedestrians", "mall-murmur", new Vector3(-5, 1.5f, 17), .018f, 30);
                     if (sources.Count > 1) sources[sources.Count - 1].AddComponent<AudioLowPassFilter>().cutoffFrequency = 850;
                     break;

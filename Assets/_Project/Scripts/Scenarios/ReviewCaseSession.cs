@@ -27,6 +27,12 @@ namespace EmergencyVR.Scenarios
         MedicalLibrary medicalLibrary;
         readonly List<UnityEngine.Object> generated=new List<UnityEngine.Object>();
         public string[] ActionIds => Selected.medical==null?Selected.definition.steps.Select(s=>s.actionId).ToArray():Selected.medical.actions.Select(a=>a.id).ToArray();
+        /// <summary>Optional presenter that performs a panel action in the world instead of submitting it (asking the
+        /// witness to fetch the AED). Returns true when it handled the action.</summary>
+        public Func<string,bool> ActionInterceptor { get; set; }
+        /// <summary>Optional button text for an action handled that way (for example "Pedir a Sara que traiga el DEA").</summary>
+        public Func<string,string> ActionPromptOverride { get; set; }
+        public string ActionButtonLabel(string id) => ActionPromptOverride?.Invoke(id) ?? ActionLabel(id);
         public string ActionLabel(string id) => Selected.medical==null?Selected.definition.steps.First(s=>s.actionId==id).label:medicalLibrary.actions.First(a=>a.id==Selected.medical.actions.First(r=>r.id==id).action).label;
         public bool HasResult => Manager.MedicalResult!=null||evaluation.LatestResult!=null;
         public double Score => Manager.MedicalResult!=null?Manager.MedicalResult.scorePercent:evaluation.LatestResult?.ScorePercent??0;
@@ -98,6 +104,7 @@ namespace EmergencyVR.Scenarios
             EmergencyVR.Patient.Presentation.PatientSceneStaging.Attach(this);
             EmergencyVR.Patient.Presentation.CharacterContactShadow.Attach(Procedures.Visuals.gameObject, Procedures.Visuals.Rig.face);
             var supportingCast = EmergencyVR.Patient.Presentation.ScenarioSupportingCast.Attach(this);
+            EmergencyVR.Medical.Interaction.CardiacArrestScene.Attach(this, supportingCast);
             EmergencyVR.Dialogue.RosterConversationAudio.Attach(this, supportingCast);
             EmergencyVR.Audio.ScenarioAmbience.Attach(this);
         }
@@ -119,7 +126,7 @@ namespace EmergencyVR.Scenarios
             return true;
         }
 
-        public void Submit(string id) { Manager.SubmitAction(id); }
+        public void Submit(string id) { if(ActionInterceptor!=null && Manager.IsRunning && ActionInterceptor(id)) return; Manager.SubmitAction(id); }
 
         public string ExportResult()
         {

@@ -75,12 +75,12 @@ namespace EmergencyVR.Tests
         }
 
         [Test]
-        public void CurrentReleaseDoesNotSubstituteArchivedWitnessRecordingsForNewContext()
+        public void CurrentReleaseWitnessLinesOnlyPlayTheirOwnExactRecording()
         {
             var library = MedicalLibraryLoader.Load();
             var manifest = JsonUtility.FromJson<RosterConversationAudio.Manifest>(Resources.Load<TextAsset>("Audio/RosterVoices").text);
             var selected = ReleaseScope.Load(library).ScenarioIds;
-            int subtitles = 0;
+            int recorded = 0;
             foreach (var definition in library.scenarios.Where(s => selected.Contains(s.id) && s.clinicalV2 == null))
             {
                 var attempt = new MedicalScenarioRuntime(definition, library, 2026);
@@ -89,17 +89,17 @@ namespace EmergencyVR.Tests
                 {
                     var response = conversation.Ask(PatientQuestion.Witness);
                     Assert.That(response.Text, Is.EqualTo(witness));
+                    // Every arrest and choking witness line of the release must have its own exact recording:
+                    // a line that silently falls back to subtitles is the regression this test guards against.
                     var exact = manifest.FindExact(definition.id, response);
-                    if (exact != null)
-                    {
-                        Assert.That(exact.scenarioId, Is.EqualTo(definition.id));
-                        Assert.That(exact.text, Is.EqualTo(response.Text));
-                        Assert.That(Resources.Load<AudioClip>(exact.resource), Is.Not.Null);
-                    }
-                    else subtitles++;
+                    Assert.That(exact, Is.Not.Null, "Witness line without its exact recording in " + definition.id + ": " + witness);
+                    Assert.That(exact.scenarioId, Is.EqualTo(definition.id));
+                    Assert.That(exact.text, Is.EqualTo(response.Text));
+                    Assert.That(Resources.Load<AudioClip>(exact.resource), Is.Not.Null);
+                    recorded++;
                 }
             }
-            Assert.That(subtitles, Is.GreaterThan(0), "New context currently has authored subtitles awaiting exact recordings.");
+            Assert.That(recorded, Is.GreaterThan(0), "The arrest and choking witnesses of the current release have exact recordings.");
         }
     }
 }

@@ -158,7 +158,7 @@ namespace EmergencyVR.Dialogue
                 delegateWait -= Time.deltaTime;
                 if (delegateWait <= 0 && help.ConfirmOperator())
                 {
-                    Say(scene, "CO_CONFIRMED", "Compañero: «Ya está. La ambulancia viene de camino. Me han dicho que no le dejemos solo y que lo mantengamos tumbado».");
+                    Say(scene, "CO_CONFIRMED", "Compañero: «Ya está. La ambulancia viene de camino. Me han dicho que no le dejemos solo, que siga sentado y apoyado, y que lo tumbemos con cuidado si se marea más».");
                     StartAmbulance();
                 }
             }
@@ -331,7 +331,7 @@ namespace EmergencyVR.Dialogue
                 new[] { Asked(DialogueIntent.CHEST_PAIN) ? "Intent BREATHING_DIFFICULTY" : "Intent CHEST_PAIN", "Next dialogue", "Open dialogue" };
 
             var dispatch = Q("dispatch", "OP_DISPATCH", "Operadora 112: «De acuerdo. Le envío una ambulancia, ya está en camino. Mientras llega, " +
-                "manténgalo tumbado, no le dé nada de comer ni de beber y no le deje solo. Si pierde el conocimiento o deja de respirar con normalidad, vuelva a llamar al 112».");
+                "que siga sentado y apoyado; si se marea más o se encuentra peor, tiéndalo con cuidado. No le dé nada de comer ni de beber y no le deje solo. Si pierde el conocimiento o deja de respirar con normalidad, vuelva a llamar al 112».");
             dispatch.Options.Add(new Option
             {
                 Text = "Entendido. Me quedo con él.",

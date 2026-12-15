@@ -9,7 +9,7 @@ namespace EmergencyVR.Tests
     {
         [TestCase("football", "Pitch and treatment sideline/grass", 2f)]
         [TestCase("mall", "Room shell/mallFloor", 1f)]
-        [TestCase("street", "Safe pedestrian pavement/displayStone", 1f)]
+        [TestCase("street", "Safe pedestrian pavement/streetPaving", 1f)]
         public void ProceduralMeshesCarryNormalMapTangentsAndSquareFloorTexels(string environment, string floorName, float metresPerTile)
         {
             var root = EnvironmentBakeSource.Create(environment);

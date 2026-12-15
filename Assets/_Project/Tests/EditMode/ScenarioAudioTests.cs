@@ -14,8 +14,8 @@ namespace EmergencyVR.Tests
             var source = Resources.Load<TextAsset>("Audio/AEDVoices");
             Assert.That(source, Is.Not.Null);
             var manifest = JsonUtility.FromJson<AEDVoiceController.Manifest>(source.text);
-            Assert.That(manifest.lines.Length, Is.EqualTo(11));
-            Assert.That(manifest.lines.Select(l => l.display).Distinct().Count(), Is.EqualTo(11));
+            Assert.That(manifest.lines.Length, Is.EqualTo(14));
+            Assert.That(manifest.lines.Select(l => l.display).Distinct().Count(), Is.EqualTo(14));
             Assert.That(manifest.lines.Any(l => l.display == "DEA\nABRIR / ENCENDER"), Is.False);
             foreach (var line in manifest.lines)
             {
@@ -27,6 +27,10 @@ namespace EmergencyVR.Tests
             }
             Assert.That(manifest.lines.Any(l => l.display == "CONTACTO DETECTADO\nRETIRAR MANOS"), Is.True);
             Assert.That(manifest.lines.Any(l => l.display == "NO DESCARGAR\nREANUDAR RCP"), Is.True);
+            // Cardiac arrest protocol: the device stops CPR before analysing again and says what to do after no shock.
+            Assert.That(manifest.lines.Any(l => l.display == "DEJE LA RCP\nNO TOQUE AL PACIENTE"), Is.True);
+            Assert.That(manifest.lines.Any(l => l.display == "DESCARGA NO ACONSEJADA\nCOMPRUEBE RESPIRACIÓN"), Is.True);
+            Assert.That(manifest.lines.Any(l => l.display == "VIGILE AL PACIENTE\nNO RETIRE PARCHES"), Is.True);
         }
 
         [Test]
@@ -41,7 +45,7 @@ namespace EmergencyVR.Tests
                     ambience.SelectEnvironment(id);
                     Assert.That(ambience.CurrentEnvironment, Is.EqualTo(id));
                     var sources = root.GetComponentsInChildren<AudioSource>();
-                    Assert.That(sources.Length, Is.EqualTo(id == "football" ? 5 : 4), id);
+                    Assert.That(sources.Length, Is.EqualTo(id == "football" ? 3 : 4), id);
                     foreach (var source in sources)
                     {
                         Assert.That(source.clip, Is.Not.Null, source.name);

@@ -104,10 +104,10 @@ namespace EmergencyVR.UI
             {
                 int index = actionPage * 5 + i; if (index >= ids.Length) break;
                 string id = ids[index]; bool physical = Review.Procedures.IsPhysicalAction(id);
-                var b = Button(content, "Action " + id, Review.ActionLabel(id), 44, 267 + i * 75, 473, 62, () => Review.Submit(id));
+                var b = Button(content, "Action " + id, Review.ActionButtonLabel(id), 44, 267 + i * 75, 473, 62, () => Review.Submit(id));
                 b.interactable = !physical;
                 var label = b.GetComponentInChildren<Text>(); label.fontSize = 19;
-                Bind(label, () => Review.ActionLabel(id) + (Review.Manager.MedicalSession?.Completed.Contains(id) == true ? "  ✓" : physical ? "\n" + PhysicalActionHint(id) : ""));
+                Bind(label, () => (Review.Manager.MedicalSession?.Completed.Contains(id) == true ? Review.ActionLabel(id) : Review.ActionButtonLabel(id)) + (Review.Manager.MedicalSession?.Completed.Contains(id) == true ? "  ✓" : physical ? "\n" + PhysicalActionHint(id) : ""));
             }
             Button(content, "Previous actions", "←", 44, 666, 87, 49, () => { actionPage--; redraw = true; }).interactable = actionPage > 0;
             Label(content, "Action page", $"Acciones  {actionPage + 1} / {pages}", 159, 680, 233, 28, 19, Soft);

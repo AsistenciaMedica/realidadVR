@@ -34,7 +34,8 @@ namespace EmergencyVR.Environment.Presentation
             string key = cluster + "/" + material;
             if (!batches.TryGetValue(key, out var instances)) { instances = new List<CombineInstance>(); batches.Add(key, instances); }
             var primitive = primitives[shape];
-            if (material == "footballStand" || material == "gymWood" || material == "wood" || material == "plaster" || material == "displayStone")
+            if (material == "footballStand" || material == "gymWood" || material == "wood" || material == "plaster" || material == "displayStone" ||
+                material == "streetAsphalt" || material == "streetPaving" || material == "streetBrick")
             {
                 // World-sized UVs keep the grain vertical on timber, and concrete tiles at metre scale.
                 // A thin slat must sample a narrow part of the grain rather than stretch a whole board.

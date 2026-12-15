@@ -52,6 +52,8 @@ namespace EmergencyVR.Environment
 
         public string CurrentEnvironment { get; private set; }
         public static Color OutdoorBackground => new Color(.50f, .67f, .77f);
+        /// <summary>Panoramic HDRI sky of the street, or null (flat OutdoorBackground colour is used instead).</summary>
+        public static Material StreetSky => Resources.Load<Material>("Visual/Materials/StreetSky");
         public Transform PortableEquipmentAnchor { get; private set; }
         public int CachedEnvironmentCount => modules.Count;
         public BakedEnvironmentLighting ActiveBakedLighting { get; private set; }
@@ -266,13 +268,15 @@ namespace EmergencyVR.Environment
             var probe = new SphericalHarmonicsL2();
             probe.AddAmbientLight(outdoor ? new Color(.46f, .53f, .58f) : new Color(.48f, .51f, .52f));
             RenderSettings.ambientProbe = probe;
+            var streetSky = id == "street" ? StreetSky : null;
+            if (streetSky != null) RenderSettings.skybox = streetSky;
             foreach (var pair in cameraBackgrounds)
                 if (pair.Key != null)
                 {
                     pair.Key.backgroundColor = outdoor ? OutdoorBackground : pair.Value;
                     // The procedural street has no baked skybox. Do not inherit the technical
                     // room's dark sky or a previously selected environment's panorama.
-                    if (id == "street") pair.Key.clearFlags = CameraClearFlags.SolidColor;
+                    if (id == "street") pair.Key.clearFlags = streetSky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
                 }
             bool gym = id == "gym";
             roomLight.intensity = outdoor ? .92f : gym ? 1.5f : .7f;

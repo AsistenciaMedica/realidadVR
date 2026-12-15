@@ -51,10 +51,10 @@ namespace EmergencyVR.UI
             {
                 int index = actionPage * 5 + i; if (index >= ids.Length) break;
                 string id = ids[index]; bool physical = Review.Procedures.IsPhysicalAction(id);
-                string title = Review.ActionLabel(id) + (physical ? "\n" + PhysicalActionHint(id) : "");
+                string title = Review.ActionButtonLabel(id) + (physical ? "\n" + PhysicalActionHint(id) : "");
                 var button = VrStackButton(body, "Action " + id, title, ref y, () => Review.Submit(id));
                 button.interactable = !physical;
-                Bind(button.GetComponentInChildren<Text>(), () => Review.ActionLabel(id) +
+                Bind(button.GetComponentInChildren<Text>(), () => (Review.Manager.MedicalSession?.Completed.Contains(id) == true ? Review.ActionLabel(id) : Review.ActionButtonLabel(id)) +
                     (Review.Manager.MedicalSession?.Completed.Contains(id) == true ? "  ✓" : physical ? "\n" + PhysicalActionHint(id) : ""));
             }
             ((RectTransform)body).sizeDelta = new Vector2(530, Mathf.Max(446, y));

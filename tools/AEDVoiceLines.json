@@ -11,6 +11,9 @@
     {"display": "DESCARGA INDICADA\nNADIE TOCA: PULSAR", "text": "Descarga indicada. Nadie debe tocar al paciente. Pulse el botón de descarga.", "resource": "Audio/AED/shock-advised", "voice": "Microsoft Sabina"},
     {"display": "DESCARGA BLOQUEADA\nREVISAR ESTADO", "text": "Descarga bloqueada. Revise el estado.", "resource": "Audio/AED/blocked", "voice": "Microsoft Sabina"},
     {"display": "DESCARGA SIMULADA\nREANUDAR RCP", "text": "Descarga simulada. Reanude la reanimación cardiopulmonar.", "resource": "Audio/AED/shock-delivered", "voice": "Microsoft Sabina"},
-    {"display": "NO DESCARGAR\nREANUDAR RCP", "text": "No descargar. Reanude la reanimación cardiopulmonar.", "resource": "Audio/AED/no-shock", "voice": "Microsoft Sabina"}
+    {"display": "NO DESCARGAR\nREANUDAR RCP", "text": "No descargar. Reanude la reanimación cardiopulmonar.", "resource": "Audio/AED/no-shock", "voice": "Microsoft Sabina"},
+    {"display": "DESCARGA NO ACONSEJADA\nCOMPRUEBE RESPIRACIÓN", "text": "Descarga no aconsejada. Compruebe si respira con normalidad. Si no respira, continúe la reanimación.", "resource": "Audio/AED/no-shock-check", "voice": "Microsoft Sabina"},
+    {"display": "DEJE LA RCP\nNO TOQUE AL PACIENTE", "text": "Deje de hacer la reanimación. No toque al paciente.", "resource": "Audio/AED/stop-cpr", "voice": "Microsoft Sabina"},
+    {"display": "VIGILE AL PACIENTE\nNO RETIRE PARCHES", "text": "No retire los parches. Vigile la respiración del paciente hasta que llegue la ayuda.", "resource": "Audio/AED/monitor", "voice": "Microsoft Sabina"}
   ]
 }

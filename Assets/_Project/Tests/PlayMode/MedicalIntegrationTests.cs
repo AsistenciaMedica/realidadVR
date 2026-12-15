@@ -37,7 +37,12 @@ namespace EmergencyVR.Tests
                 Assert.That(review.Procedures.GetComponentsInChildren<Transform>().Any(t => t.name == "Bedside tablet case"), Is.False);
                 Assert.That(aed.CanBeGrabbed, Is.True);
                 Assert.That(review.Procedures.Visuals.ChestAnchor, Is.SameAs(chest));
-                var shelf = module.Find(environment == "football" || environment == "street" ? "First aid station shelf collider" : "AED cabinet shelf collider").GetComponent<Collider>();
+                // Where a real AED is kept: the signed wall cabinet (gym), the team cooler beside the bench (pitch) and
+                // the public AED column on the pavement (street) — never the first-aid table next to the patient.
+                var shelf = environment == "gym" ? module.Find("AED cabinet shelf collider").GetComponent<Collider>() :
+                    environment == "street" ? review.Procedures.transform.Find("Public AED column/AED column shelf collider").GetComponent<Collider>() :
+                    module.GetComponentsInChildren<Collider>().Single(c => c.name == "Team cooler collider" || c.name == "Team cooler");
+                Assert.That(Vector3.Distance(aed.transform.position, chest.position), Is.GreaterThan(3f), environment + ": someone has to bring the AED.");
                 // The shell may be the modelled AED (renderers on child nodes) or the primitive fallback.
                 var shellRenderers = aed.transform.Find("AED shell").GetComponentsInChildren<Renderer>();
                 var shell = shellRenderers[0].bounds;

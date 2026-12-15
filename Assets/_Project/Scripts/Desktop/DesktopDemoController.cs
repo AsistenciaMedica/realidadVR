@@ -414,7 +414,9 @@ namespace EmergencyVR.Desktop
                     {
                         var earliest=manager.MedicalSession.EarliestTime(step);
                         if(earliest>manager.MedicalSession.Elapsed) manager.AdvanceTrainingTime(earliest-manager.MedicalSession.Elapsed+.01);
-                        Review.Submit(step);
+                        // In the arrest cases the panel's BringAED sends the witness; register the arrival directly here.
+                        if(Review.Selected.medical.actions.First(a=>a.id==step).action=="BringAED") manager.SubmitAction(step);
+                        else Review.Submit(step);
                     }
                     manager.FinishCase();
                     if(Review.Score!=100) throw new InvalidOperationException("Medical case failed: "+Review.Selected.medical.id+" score "+Review.Score+" "+string.Join(",",manager.MedicalResult.criticalErrors));

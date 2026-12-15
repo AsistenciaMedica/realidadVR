@@ -34,7 +34,7 @@ namespace EmergencyVR.Medical.Interaction
             for(int i=0;i<4;i++){var finger=GameObject.CreatePrimitive(PrimitiveType.Capsule);finger.transform.SetParent(root,false);finger.transform.localPosition=new Vector3((i-1.5f)*.016f,0,.06f);finger.transform.localRotation=Quaternion.Euler(90,0,0);finger.transform.localScale=new Vector3(.016f,.035f,.016f);Destroy(finger.GetComponent<Collider>());finger.GetComponent<Renderer>().sharedMaterial=rig.GloveMaterial;}
             root.gameObject.SetActive(false);return root;
         }
-        public void ResetAttempt() {hasSample=false;manualContact=false;proximityContact=false;WindowsEngaged=false;evaluator=new CPRSampleEvaluator(rig.Settings);ReleaseContact();}
+        public void ResetAttempt() {lastCompressionAt=-10;hasSample=false;manualContact=false;proximityContact=false;WindowsEngaged=false;evaluator=new CPRSampleEvaluator(rig.Settings);ReleaseContact();}
         public bool CanCompress
         {
             get {
@@ -43,7 +43,11 @@ namespace EmergencyVR.Medical.Interaction
                 return patient.consciousness=="Unresponsive"&&(patient.respiration=="absent"||patient.respiration=="agonal");
             }
         }
-        public bool DeviceRequiresNoContact => rig!=null&&rig.AED!=null&&(rig.AED.State.Phase==AEDPhase.Analysing||rig.AED.State.Phase==AEDPhase.ShockAdvised);
+        // Includes the AED's "stop CPR" warning before it analyses again on its own.
+        public bool DeviceRequiresNoContact => rig!=null&&rig.AED!=null&&rig.AED.RequiresNoContact;
+        float lastCompressionAt=-10;
+        /// <summary>A compression cycle was completed in the last 1.6 s (real time): the learner is doing CPR now.</summary>
+        public bool RecentlyCompressing => Time.unscaledTime-lastCompressionAt<1.6f;
         public void SetProximityContact(bool touching) {proximityContact=touching;}
         public void SetWindowsEngaged(bool enabled){WindowsEngaged=enabled;if(!enabled)ReleaseContact();}
         public void Feed(float depth,float error,float angle,bool bothHands,string source)
@@ -77,12 +81,16 @@ namespace EmergencyVR.Medical.Interaction
             // Both pointer recoil and physical release pass through the same completion path.
             // Evaluator emits once per cycle, so a Feed(0) followed by ReleaseContact cannot double-count.
             if(!CanCompress||DeviceRequiresNoContact)return;
+            lastCompressionAt=Time.unscaledTime;
             rig.SubmitNext("StartCPR");rig.SubmitNext("ChestCompression");rig.SubmitNext("ContinueCPR");
             rig.Audio.Pulse(.045f,180);MedicalHaptics.Pulse(.2f,.035f);
         }
         void ShowHands(bool visible)
         {
-            if(leftHand==null)return;leftHand.gameObject.SetActive(visible);rightHand.gameObject.SetActive(visible);
+            if(leftHand==null)return;
+            // The articulated hands already take the compression pose; the primitive ones are only a fallback.
+            if(rig.Hands!=null&&rig.Hands.HasArticulatedHands)visible=false;
+            leftHand.gameObject.SetActive(visible);rightHand.gameObject.SetActive(visible);
             if(!visible)return;
             var anchor=ChestAnchor;var contact=ChestRestPosition-anchor.up*shownDepth;
             leftHand.SetPositionAndRotation(contact+anchor.up*.012f,anchor.rotation);rightHand.SetPositionAndRotation(contact+anchor.up*.036f,anchor.rotation*Quaternion.Euler(0,25,0));

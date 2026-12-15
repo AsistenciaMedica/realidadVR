@@ -36,6 +36,11 @@ namespace EmergencyVR.Editor
             Lit("SharedWood", "wood_floor", new Vector2(.5f, 1), new Color(.79f, .72f, .61f), .24f, .22f);
             Lit("DisplayStone", "concrete_floor_02", Vector2.one, new Color(.84f, .82f, .75f), .2f, .18f);
             Lit("FootballStand", "concrete_floor_02", Vector2.one, new Color(.77f, .78f, .75f), .12f);
+            // Street: Poly Haven asphalt_02, pavement_03 and red_brick_03 (CC0). Tiling stays 1 because the
+            // geometry supplies metre-sized UVs; the palette scales each repeat to its real-world size.
+            Lit("StreetAsphalt", "street_asphalt", Vector2.one, new Color(.92f, .92f, .92f), .08f, .6f);
+            Lit("StreetPaving", "street_paving", Vector2.one, new Color(.92f, .91f, .88f), .1f, .6f);
+            Lit("StreetBrick", "street_brick", Vector2.one, new Color(.92f, .9f, .88f), .07f, .6f);
             ShopInterior();
             ConfigureQuestTextures();
             var controllerOcclusion = AssetImporter.GetAtPath(ControllerOcclusionTexture) as TextureImporter;
@@ -51,6 +56,14 @@ namespace EmergencyVR.Editor
             sky.SetFloat("_Rotation", 0);
             sky.SetColor("_Tint", new Color(.5f, .5f, .5f));
             EditorUtility.SetDirty(sky);
+            var streetSky = Material("StreetSky", "Skybox/Panoramic");
+            var streetPanorama = Texture("buikslotermeerplein_1k.hdr");
+            if (streetPanorama == null) throw new System.InvalidOperationException("The street HDRI must import as a 2D panorama, not a cubemap.");
+            streetSky.SetTexture("_MainTex", streetPanorama);
+            streetSky.SetFloat("_Exposure", 1);
+            streetSky.SetFloat("_Rotation", 0);
+            streetSky.SetColor("_Tint", new Color(.5f, .5f, .5f));
+            EditorUtility.SetDirty(streetSky);
             Unlit("ExteriorView", Texture("exterior_street_view.jpg"), Color.white);
             Unlit("GuideGlow", null, new Color(.35f, .92f, .80f));
             var lamp = Material("CeilingLamp", "Universal Render Pipeline/Lit");

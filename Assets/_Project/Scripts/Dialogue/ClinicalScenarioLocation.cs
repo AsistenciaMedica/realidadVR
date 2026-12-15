@@ -7,7 +7,7 @@ namespace EmergencyVR.Dialogue
     {
         public static string PatientPlace(string environment) => environment == "football"
             ? "En la cancha… acababa de terminar el entrenamiento."
-            : environment == "street" ? "En la calle… estaba caminando y me senté aquí."
+            : environment == "street" ? "En la calle… iba andando al gimnasio y me senté aquí."
             : "En el gimnasio… estaba en la cinta.";
 
         public static string ShortLocation(string environment) => environment == "football"
@@ -18,7 +18,7 @@ namespace EmergencyVR.Dialogue
         public static string Location(string environment) => environment == "football"
             ? "Cancha del polideportivo Vital, avenida Deportiva 5. Estamos junto al banco de suplentes, en el acceso principal."
             : environment == "street" ? "Calle Mayor 12, en la acera junto al paso peatonal."
-            : "Gimnasio Vital, calle Mayor 12, planta baja. Estamos en la zona de cardio.";
+            : "Gimnasio Vital, calle del Olivar 8, planta baja. Estamos en la zona de cardio.";
 
         public static string Incident(string environment) => environment == "football"
             ? "Hay un hombre que se encuentra mal en la cancha de fútbol. Está muy mareado."

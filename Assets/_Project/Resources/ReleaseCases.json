@@ -8,8 +8,8 @@
       "environment": "football",
       "name": "1. Mareo y toma de síntomas",
       "description": "Habla con Daniel, recoge sus síntomas, observa su respuesta y respiración, ayúdalo a mantener una posición segura y solicita ayuda.",
-      "history": "Su acompañante refiere que Daniel dejó de jugar y después notó el malestar.",
-      "incident": "Daniel está sentado con apoyo en la cancha, junto a la línea lateral. Su acompañante explica que dejó de jugar y después comenzó a encontrarse mareado.",
+      "history": "Su compañero de equipo refiere que Daniel dejó de entrenar y después notó el malestar.",
+      "incident": "Daniel está sentado con apoyo en la cancha, junto a la línea lateral. Su compañero de equipo explica que dejó de entrenar y después comenzó a encontrarse mareado.",
       "position": "seated",
       "symptoms": [
         "Mareo referido por Daniel",
@@ -28,7 +28,7 @@
       "name": "2. Paro cardiorrespiratorio y RCP",
       "description": "Reconoce el paro cardiorrespiratorio, solicita ayuda y practica RCP con el equipo virtual y el DEA disponibles.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Andrés se ha desplomado en la cancha, junto a la línea lateral. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "incident": "Andrés se ha desplomado en la cancha, junto a la línea lateral, durante el entrenamiento. No responde ni respira normalmente. Un compañero de equipo permanece cerca para pedir ayuda y buscar el DEA.",
       "position": "supine",
       "symptoms": [
         "El paciente no puede referir síntomas",
@@ -47,7 +47,7 @@
       "name": "3. Atragantamiento y desobstrucción",
       "description": "Reconoce el atragantamiento grave y practica las maniobras de desobstrucción en el paciente virtual, con expulsión del objeto y reevaluación.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Camila estaba comiendo en la cancha, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "incident": "Camila había venido a ver el entrenamiento de su pareja y estaba comiendo algo en la banda, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "position": "standing",
       "symptoms": [
         "El paciente no puede hablar ni toser eficazmente"
@@ -65,8 +65,8 @@
       "environment": "gym",
       "name": "1. Mareo y toma de síntomas",
       "description": "Habla con Daniel, recoge sus síntomas, observa su respuesta y respiración, ayúdalo a mantener una posición segura y solicita ayuda.",
-      "history": "Su acompañante refiere que Daniel paró la cinta y después notó el malestar.",
-      "incident": "Daniel está sentado con apoyo en el gimnasio, en la zona de entrenamiento. Su acompañante explica que paró la cinta y después comenzó a encontrarse mareado.",
+      "history": "Su compañero de entrenamiento refiere que Daniel paró la cinta y después notó el malestar.",
+      "incident": "Daniel está sentado con apoyo en el gimnasio, en la zona de cardio. Su compañero de entrenamiento explica que paró la cinta y después comenzó a encontrarse mareado.",
       "position": "seated",
       "symptoms": [
         "Mareo referido por Daniel",
@@ -85,7 +85,7 @@
       "name": "2. Paro cardiorrespiratorio y RCP",
       "description": "Reconoce el paro cardiorrespiratorio, solicita ayuda y practica RCP con el equipo virtual y el DEA disponibles.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Andrés se ha desplomado en el gimnasio, en la zona de entrenamiento. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "incident": "Andrés se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
       "position": "supine",
       "symptoms": [
         "El paciente no puede referir síntomas",
@@ -104,7 +104,7 @@
       "name": "3. Atragantamiento y desobstrucción",
       "description": "Reconoce el atragantamiento grave y practica las maniobras de desobstrucción en el paciente virtual, con expulsión del objeto y reevaluación.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Camila estaba comiendo en el gimnasio, en la zona de entrenamiento. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "incident": "Camila había venido al gimnasio a esperar a un amigo y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "position": "standing",
       "symptoms": [
         "El paciente no puede hablar ni toser eficazmente"
@@ -122,8 +122,8 @@
       "environment": "street",
       "name": "1. Mareo y toma de síntomas",
       "description": "Habla con Daniel, recoge sus síntomas, observa su respuesta y respiración, ayúdalo a mantener una posición segura y solicita ayuda.",
-      "history": "Su acompañante refiere que Daniel dejó de caminar y después notó el malestar.",
-      "incident": "Daniel está sentado con apoyo en la calle, en una zona despejada de la acera. Su acompañante explica que dejó de caminar y después comenzó a encontrarse mareado.",
+      "history": "El transeúnte que se ha parado con él refiere que Daniel iba al gimnasio, dejó de caminar y después notó el malestar.",
+      "incident": "Daniel iba andando al gimnasio con su ropa de deporte y está sentado con apoyo en la calle, en una zona despejada de la acera. Un transeúnte que se ha parado a ayudarle explica que dejó de caminar y después comenzó a encontrarse mareado.",
       "position": "seated",
       "symptoms": [
         "Mareo referido por Daniel",
@@ -142,7 +142,7 @@
       "name": "2. Paro cardiorrespiratorio y RCP",
       "description": "Reconoce el paro cardiorrespiratorio, solicita ayuda y practica RCP con el equipo virtual y el DEA disponibles.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Andrés se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "incident": "Andrés salió a correr y se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
       "position": "supine",
       "symptoms": [
         "El paciente no puede referir síntomas",
@@ -161,7 +161,7 @@
       "name": "3. Atragantamiento y desobstrucción",
       "description": "Reconoce el atragantamiento grave y practica las maniobras de desobstrucción en el paciente virtual, con expulsión del objeto y reevaluación.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Camila estaba comiendo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "incident": "Camila iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "position": "standing",
       "symptoms": [
         "El paciente no puede hablar ni toser eficazmente"

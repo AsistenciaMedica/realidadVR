@@ -7,7 +7,13 @@ $roster = Get-Content -Raw -Encoding UTF8 (Join-Path $projectRoot 'Assets/_Proje
 $medical = Get-Content -Raw -Encoding UTF8 (Join-Path $projectRoot 'Assets/_Project/Resources/MedicalScenarios.json') | ConvertFrom-Json
 $out = Join-Path $projectRoot 'Assets/_Project/Resources/Audio/Roster'
 New-Item -ItemType Directory -Force $out | Out-Null
+$variants = Get-Content -Raw -Encoding UTF8 (Join-Path $projectRoot 'Assets/_Project/Resources/ReleaseCases.json') | ConvertFrom-Json
+$manifestPath = Join-Path $projectRoot 'Assets/_Project/Resources/Audio/RosterVoices.json'
 $lines = New-Object System.Collections.Generic.List[object]
+# Keep every recording already in the manifest (archived cases still reference them); only missing lines are added.
+if (Test-Path -LiteralPath $manifestPath) {
+    foreach ($kept in (Get-Content -Raw -Encoding UTF8 $manifestPath | ConvertFrom-Json).lines) { $lines.Add($kept) }
+}
 function Add-Line($profile, [string]$speaker, [string]$text, [string]$sex) {
     if ([string]::IsNullOrWhiteSpace($text)) { return }
     if ($lines | Where-Object { $_.scenarioId -eq $profile.scenarioId -and $_.speaker -eq $speaker -and $_.text -ceq $text }) { return }
@@ -20,7 +26,9 @@ function Short-Reply([string]$text) {
     return (($phrase.Trim() -split ' ' | Where-Object { $_.Length -gt 0 } | Select-Object -First 9) -join ' ') + [char]0x2026
 }
 foreach ($profile in $roster.profiles) {
-    if ($profile.scenarioId -eq 'review-hypotension-v2') { continue } # Existing CASE 01 voice performance.
+    $release = $variants.cases | Where-Object { $_.id -eq $profile.scenarioId } | Select-Object -First 1
+    # The dizziness case (all three environments) uses the existing CASE 01 voice performance.
+    if ($profile.scenarioId -eq 'review-hypotension-v2' -or $release.sourceId -eq 'review-hypotension-v2') { continue }
     $patient = $profile.displayName
     $years = 'a' + [char]0xf1 + 'os'
     Add-Line $profile $patient "Me llamo $patient. Tengo $($profile.age) $years." $profile.sex
@@ -30,7 +38,8 @@ foreach ($profile in $roster.profiles) {
         if (![string]::IsNullOrWhiteSpace($reply)) { Add-Line $profile $patient (Short-Reply $reply) $profile.sex }
     }
     $definition = $medical.scenarios | Where-Object { $_.id -eq $profile.scenarioId } | Select-Object -First 1
-    $witnessSex = if ($definition.environment -eq 'football') {'male'} else {'female'}
+    $environment = if ($release) { $release.environment } else { $definition.environment }
+    $witnessSex = if ($environment -eq 'football') {'male'} else {'female'}
     foreach ($reply in $profile.witnessLines) { Add-Line $profile 'Testigo' $reply $witnessSex }
 }
 
@@ -88,5 +97,5 @@ AudioImporter:
     }
 }
 $manifest = [pscustomobject]@{note='Synthetic Spanish voices generated locally with Windows SpeechSynthesis. Source text is the unchanged PatientRoster.json; actual playback requires an exact transcript match.'; lines=$lines.ToArray()}
-[IO.File]::WriteAllText((Join-Path $projectRoot 'Assets/_Project/Resources/Audio/RosterVoices.json'), ($manifest | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 Write-Output ('ROSTER_VOICES_OK clips={0} patients={1}' -f $lines.Count, (($roster.profiles | Where-Object { $_.scenarioId -ne 'review-hypotension-v2' }).Count))

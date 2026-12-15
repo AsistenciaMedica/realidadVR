@@ -14,6 +14,7 @@ namespace EmergencyVR.Patient.Presentation
         string scenarioId;
         public SupportingActor Witness { get; private set; }
         public int Count => actors.Count;
+        public IReadOnlyList<SupportingActor> Actors => actors;
 
         public static ScenarioSupportingCast Attach(ReviewCaseSession owner)
         {
@@ -34,9 +35,7 @@ namespace EmergencyVR.Patient.Presentation
             var point = review.Procedures.Visuals.Rig.head.position;
             if (definition.clinicalV2 != null)
             {
-                // Daniel already has a companion and, later, two arriving paramedics (four total).
-                string observer = definition.environment == "football" ? "Pablo" : definition.environment == "street" ? "Luis" : "Mateo";
-                Add(observer, false, new Vector3(-.75f, 0, 2.5f), point);
+                // Daniel's only companion is spawned by Case01Cast (it also makes the 112 call), so no second observer here.
                 return;
             }
             switch (definition.environment)
@@ -77,6 +76,9 @@ namespace EmergencyVR.Patient.Presentation
     [DefaultExecutionOrder(190)]
     internal sealed class WitnessAttentionBehaviour : MonoBehaviour
     {
+        /// <summary>Another presenter moves this witness (walking, crouching, stepping back): idle, gestures, gaze and
+        /// the planted legs are suspended meanwhile and resume, from the new position, when it ends.</summary>
+        public bool Directed;
         readonly Dictionary<Transform, Pose> planted = new Dictionary<Transform, Pose>();
         SupportingActor actor;
         ReviewCaseSession review;
@@ -127,6 +129,7 @@ namespace EmergencyVR.Patient.Presentation
             // Remove only our previous additive gaze before the Playables animation evaluates.
             if (wroteHead && head != null) head.localRotation = headBaseline;
             wroteHead = false;
+            if (Directed) { gesturing = false; return; }
             clock += Time.deltaTime;
             string state = review.Manager.MedicalSession?.ClinicalState?.ClinicalStateId;
             if (state != clinicalState)
@@ -157,7 +160,7 @@ namespace EmergencyVR.Patient.Presentation
 
         void LateUpdate()
         {
-            if (actor == null || review == null || review.Manager.IsPaused) return;
+            if (actor == null || review == null || review.Manager.IsPaused || Directed) return;
             foreach (var anchor in planted)
                 anchor.Key.SetLocalPositionAndRotation(anchor.Value.position, anchor.Value.rotation);
             if (head == null || patientHead == null) return;

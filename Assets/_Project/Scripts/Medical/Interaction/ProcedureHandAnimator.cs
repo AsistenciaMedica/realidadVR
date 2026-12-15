@@ -203,6 +203,10 @@ namespace EmergencyVR.Medical.Interaction
                         pose=MedicalHandPose.Support;
                     }
                 }
+                else if(Contact(camera,side,out var contactPosition,out var contactOrientation,out var contactPose))
+                {
+                    position=contactPosition;rotation=contactOrientation;pose=contactPose;
+                }
                 else if(action=="ObserveBreathing" && actionTime<actionDuration)
                 {
                     // Observe without touching: raise the left wrist into view and time breaths on the watch.
@@ -237,6 +241,40 @@ namespace EmergencyVR.Medical.Interaction
                     Quaternion.Slerp(hand.transform.rotation,rotation,1-Mathf.Exp(-Time.deltaTime*rate)));
                 hand.SetPose(pose);
             }
+        }
+        float contactTime;
+        /// <summary>While a body zone is being held on Windows, one hand rests there: two fingers on the radial pulse,
+        /// a hand tapping the near shoulder, or a hand on the forehead. Only within an arm's reach.</summary>
+        bool Contact(Transform camera,int side,out Vector3 position,out Quaternion rotation,out MedicalHandPose pose)
+        {
+            position=default;rotation=Quaternion.identity;pose=MedicalHandPose.Relaxed;
+            if(rig.HandsOn==null||!rig.HandsOn.ActiveContact(out var zone,out var point)){if(side==1)contactTime=0;return false;}
+            if(zone=="chest"||zone=="back")return false;
+            if(side==0)contactTime+=Time.deltaTime;
+            // The hand on the patient's side of the learner does the touching.
+            var toPoint=point-camera.position;
+            bool leftActs=Vector3.Dot(toPoint,camera.right)<0;
+            if((side==0)!=leftActs)return false;
+            var shoulder=camera.TransformPoint(side==0?LeftShoulder:RightShoulder);
+            if(Vector3.Distance(shoulder,point)>ArmReach)return false;
+            var approach=Vector3.ProjectOnPlane(toPoint,Vector3.up);
+            if(approach.sqrMagnitude<.0001f)approach=camera.forward;
+            approach.Normalize();
+            rotation=Quaternion.LookRotation((approach+Vector3.down*.55f).normalized,Vector3.up);
+            var forward=rotation*Vector3.forward;
+            switch(zone)
+            {
+                case "pulse":
+                    // Index and middle fingertips on the thumb side of the wrist.
+                    position=point+Vector3.up*.018f-forward*.07f;pose=MedicalHandPose.Point;break;
+                case "shoulders":
+                    // Gentle taps while calling the patient.
+                    position=point+Vector3.up*(.035f-.012f*Mathf.Abs(Mathf.Sin(contactTime*Mathf.PI*2.2f)))-forward*.065f;
+                    pose=MedicalHandPose.Support;break;
+                default:
+                    position=point+Vector3.up*.04f-forward*.06f;pose=MedicalHandPose.Support;break;
+            }
+            return true;
         }
         // Touch the patient's shoulder nearest the learner, with the learner's hand on that side only.
         Transform nearShoulder;

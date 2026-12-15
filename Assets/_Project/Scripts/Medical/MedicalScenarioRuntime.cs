@@ -129,7 +129,11 @@ namespace EmergencyVR.Medical
             }
             else if(a.prerequisites.Any(x=>!accepted.ContainsKey(x)) || time<EarliestTime(id))
             {
-                disposition="OutOfOrder"; message="Faltan requisitos o aún no se cumple la espera configurada."; penalties+=definition.errorPenalty;
+                // Say what is missing: the learner must know which step comes first or what the wait is for.
+                var missing=MissingSteps(id);
+                disposition="OutOfOrder"; penalties+=definition.errorPenalty;
+                message=missing.Length>0?"Antes: "+string.Join(", ",missing.Select(StepLabel))+".":
+                    !string.IsNullOrEmpty(a.waitFeedback)?a.waitFeedback:"Aún no se cumple la espera configurada.";
             }
             else if(accepted.ContainsKey(id))
             {
@@ -166,6 +170,30 @@ namespace EmergencyVR.Medical
             }
         }
         void AddCritical(string value) { if(!critical.Contains(value)) critical.Add(value); }
+        /// <summary>True once a timeline event has fired (for example "rosc" or "ems-arrival"): presentation reads it, never decides it.</summary>
+        public bool HasFired(string eventId) { return firedEvents.Contains(eventId); }
+        /// <summary>Simulation time at which an action was first accepted; NaN when it was not.</summary>
+        public double AcceptedAt(string id) { return accepted.TryGetValue(id,out var t)?t:double.NaN; }
+        /// <summary>Prerequisites of an action that are still missing, directly or through their own prerequisites, in the recommended order.</summary>
+        public string[] MissingSteps(string id)
+        {
+            var missing=new HashSet<string>(); var pending=new Stack<string>(); pending.Push(id);
+            while(pending.Count>0)
+            {
+                var current=pending.Pop();
+                var rule=definition.actions.FirstOrDefault(x=>x.id==current); if(rule==null) continue;
+                foreach(var p in rule.prerequisites) if(!accepted.ContainsKey(p) && missing.Add(p)) pending.Push(p);
+            }
+            var order=definition.recommendedSequence.ToList();
+            return missing.OrderBy(x=>order.IndexOf(x)<0?int.MaxValue:order.IndexOf(x)).ToArray();
+        }
+        /// <summary>Learner-facing name of a rule of this case (the library label, starting in lower case).</summary>
+        public string StepLabel(string id)
+        {
+            var rule=definition.actions.FirstOrDefault(x=>x.id==id);
+            var label=rule!=null&&library.TryGetValue(rule.action,out var action)?action.label:id;
+            return string.IsNullOrEmpty(label)?id:char.ToLowerInvariant(label[0])+label.Substring(1);
+        }
         public MedicalDebrief Finish(double time)
         {
             if(IsFinished) return CopyResult(result);

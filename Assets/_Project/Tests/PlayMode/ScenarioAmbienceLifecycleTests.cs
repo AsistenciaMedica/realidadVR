@@ -34,11 +34,11 @@ namespace EmergencyVR.Tests
                 ambience.enabled = true;
                 ambience.SelectEnvironment("football");
                 var field = root.GetComponentsInChildren<AudioSource>();
-                Assert.That(field, Has.Length.EqualTo(5), "Two loop pairs and the scheduled whistle must be covered.");
+                Assert.That(field, Has.Length.EqualTo(3), "The wind loop pair and the scheduled whistle must be covered.");
                 foreach (var source in field) source.PlayScheduled(AudioSettings.dspTime + .1);
                 ambience.SelectEnvironment("street");
                 Assert.That(field.All(source => !source.gameObject.activeInHierarchy && !source.isPlaying), Is.True,
-                    "Entering the street must stop the football whistle and both previous loop pairs immediately.");
+                    "Entering the street must stop the football whistle and the previous wind loop pair immediately.");
                 var street = root.GetComponentsInChildren<AudioSource>();
                 Assert.That(street, Has.Length.EqualTo(4), "The street has two ambient loop pairs and no referee whistle.");
                 Object.Destroy(ambience);

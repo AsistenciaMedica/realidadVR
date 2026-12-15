@@ -72,6 +72,62 @@
       "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/urban_street_04.jpg",
       "license": "CC0-1.0",
       "note": "Horizon band of the left half, resized to 2048 px wide."
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_asphalt_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/asphalt_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_asphalt_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/asphalt_02",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_paving_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_03/pavement_03_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/pavement_03",
+      "author": "Dario Barresi (processing), Charlotte Baglioni (photography)",
+      "license": "CC0-1.0",
+      "sha256": "27cb62f96c03ac300aed5d1a67a10fe57eed7c58904a31da9d2f45a851d19e90"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_paving_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_03/pavement_03_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/pavement_03",
+      "author": "Dario Barresi (processing), Charlotte Baglioni (photography)",
+      "license": "CC0-1.0",
+      "sha256": "92d30168e2aed1f44fa779b8906566dbf00d77d4195e13a7f92b7c555cae9f85"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_brick_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/red_brick_03",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/street_brick_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/red_brick_03",
+      "author": "Rob Tuytel",
+      "license": "CC0-1.0",
+      "sha256": "9bfd45e24720d851017c1e1678b70219c72239b2ac6b25e11d57d458bdab8503"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/buikslotermeerplein_1k.hdr",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/buikslotermeerplein_1k.hdr",
+      "page": "https://polyhaven.com/a/buikslotermeerplein",
+      "author": "Greg Zaal",
+      "license": "CC0-1.0",
+      "sha256": "cd2c5fb4cb6d14887c6b268dafb7ac50a59ac1d6a2be5b17fa32b7c34f94e2d8"
     }
   ]
 }

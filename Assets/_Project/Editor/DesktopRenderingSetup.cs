@@ -49,6 +49,8 @@ namespace EmergencyVR.Editor
             Set(settings, "m_ShadowDistance", 22f);
             Set(settings, "m_ShadowCascadeCount", 2);
             Set(settings, "m_SoftShadowsSupported", true);
+            // High-quality filtering: medium soft shadows dither visibly on skin at the doctor's close range.
+            Set(settings, "m_SoftShadowQuality", 3);
             Set(settings, "m_ColorGradingMode", 1);
             settings.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipeline);
@@ -60,24 +62,31 @@ namespace EmergencyVR.Editor
 
         static void EnsureAmbientOcclusion(UniversalRendererData renderer)
         {
-            if (renderer.rendererFeatures.Any(x => x != null && x.GetType().Name == "ScreenSpaceAmbientOcclusion")) return;
-            var type = typeof(UniversalRendererData).Assembly.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion");
-            var feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
-            feature.name = "Ambient Occlusion";
-            AssetDatabase.AddObjectToAsset(feature, renderer);
-            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out _, out long localId);
-            var data = new SerializedObject(renderer);
-            var features = data.FindProperty("m_RendererFeatures");
-            var map = data.FindProperty("m_RendererFeatureMap");
-            features.arraySize++; features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = feature;
-            map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
-            data.ApplyModifiedPropertiesWithoutUndo();
+            var feature = renderer.rendererFeatures.FirstOrDefault(x => x != null && x.GetType().Name == "ScreenSpaceAmbientOcclusion");
+            if (feature == null)
+            {
+                var type = typeof(UniversalRendererData).Assembly.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion");
+                feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(type);
+                feature.name = "Ambient Occlusion";
+                AssetDatabase.AddObjectToAsset(feature, renderer);
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out _, out long localId);
+                var data = new SerializedObject(renderer);
+                var features = data.FindProperty("m_RendererFeatures");
+                var map = data.FindProperty("m_RendererFeatureMap");
+                features.arraySize++; features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = feature;
+                map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                data.ApplyModifiedPropertiesWithoutUndo();
+            }
             // Moderate, contact-scale occlusion: grounds equipment and the patient without darkening the room.
+            // High sample count: at the medium count the noise showed as dark blotches on skin seen from up close.
             var ao = new SerializedObject(feature);
-            Set(ao, "m_Settings.Intensity", 1.4f);
-            Set(ao, "m_Settings.Radius", .3f);
-            Set(ao, "m_Settings.DirectLightingStrength", .2f);
+            Set(ao, "m_Settings.Intensity", .9f);
+            Set(ao, "m_Settings.Radius", .25f);
+            Set(ao, "m_Settings.DirectLightingStrength", .15f);
+            Set(ao, "m_Settings.Samples", 0);
+            Set(ao, "m_Settings.BlurQuality", 0);
             ao.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(feature);
             EditorUtility.SetDirty(renderer);
         }
 

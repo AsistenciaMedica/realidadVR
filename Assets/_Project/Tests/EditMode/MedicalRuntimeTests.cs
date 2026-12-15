@@ -87,6 +87,42 @@ namespace EmergencyVR.Tests
             foreach(var id in d.recommendedSequence)r.Submit(id,++t);var result=r.Finish(++t);
             Assert.That(result.outcome,Is.EqualTo("CRITICAL_FAILURE"));Assert.That(result.lateActions,Is.GreaterThan(0));Assert.That(result.scorePercent,Is.LessThanOrEqualTo(49));
         }
+        [Test] public void CardiacArrestRecoversInTheSceneAfterTwoShocksAndTwoCprCycles()
+        {
+            var r=Runtime("arrest-witnessed",out var d);double t=0;
+            foreach(var id in d.recommendedSequence.TakeWhile(id=>id!="Reassess"))
+            {
+                t=Math.Max(t+1,r.EarliestTime(id));Assert.That(r.Submit(id,t),Is.EqualTo("Accepted"),id);
+                if(id=="ContinueCPR"||id=="ContinueCPR2") Assert.That(r.EarliestTime(id=="ContinueCPR"?"AnalyzeRhythm2":"AnalyzeRhythm3"),Is.EqualTo(t+120),"The AED analyses again after 2 minutes of CPR.");
+            }
+            // Third analysis: no shock advised, still without circulation until the recovery becomes visible.
+            Assert.That(r.Patient.circulation,Is.EqualTo("pulseless"));Assert.That(r.Patient.shockAdvised,Is.False);Assert.That(r.HasFired("rosc"),Is.False);
+            r.Tick(t+4);
+            var p=r.Patient;
+            Assert.That(r.HasFired("rosc"),Is.True,"ROSC happens during the attempt, not only in the debrief.");
+            Assert.That(p.circulation,Is.EqualTo("normal"));Assert.That(p.respiration,Is.EqualTo("normal"));
+            Assert.That(p.consciousness,Is.EqualTo("Unresponsive"),"After ROSC the patient breathes but does not respond yet.");
+            Assert.That(p.heartRate,Is.GreaterThan(60));Assert.That(p.spo2,Is.GreaterThan(85));Assert.That(p.systolic,Is.GreaterThan(90));
+            Assert.That(p.flags,Does.Contain("rosc"));Assert.That(p.flags,Does.Not.Contain("cyanosis"));
+            Assert.That(r.Submit("Reassess",t+4),Is.EqualTo("Accepted"));
+            Assert.That(r.Submit("RecoveryPosition",t+5),Is.EqualTo("Accepted"));Assert.That(r.Patient.position,Is.EqualTo("recovery"));
+            Assert.That(r.Submit("Handover",t+6),Is.EqualTo("OutOfOrder"),"The paramedics have not arrived yet.");
+            Assert.That(r.LastFeedback,Does.Contain("sanitarios"));
+            double arrival=r.EarliestTime("Handover");r.Tick(arrival);Assert.That(r.HasFired("ems-arrival"),Is.True);
+            Assert.That(r.Submit("Handover",arrival),Is.EqualTo("Accepted"));
+            var result=r.Finish(arrival+1);
+            Assert.That(result.outcome,Is.EqualTo("ROSC"));Assert.That(result.finalPatient.circulation,Is.EqualTo("normal"));Assert.That(result.finalPatient.position,Is.EqualTo("recovery"));
+        }
+        [Test] public void ArrestStepsOutOfOrderSayWhatIsMissing()
+        {
+            var r=Runtime("arrest-witnessed",out var d);
+            r.Submit("CheckSceneSafety",1);r.Submit("CheckResponsiveness",2);
+            Assert.That(r.Submit("AnalyzeRhythm",3),Is.EqualTo("OutOfOrder"));Assert.That(r.LastFeedback,Does.Contain("activar emergencias"),"Analysing before the 112 call names the call.");
+            Assert.That(r.MissingSteps("AnalyzeRhythm"),Does.Contain("CallEmergencyServices"));
+            foreach(var id in d.recommendedSequence.TakeWhile(id=>id!="AnalyzeRhythm2").Skip(2))r.Submit(id,r.Elapsed+1);
+            Assert.That(r.Submit("AnalyzeRhythm2",r.Elapsed+30),Is.EqualTo("OutOfOrder"));Assert.That(r.LastFeedback,Does.Contain("2 minutos"));
+            Assert.That(r.Patient.circulation,Is.EqualTo("pulseless"),"No recovery without the second shock and CPR cycle.");
+        }
         [Test] public void OptionalActionsDoNotCountAsOmissions()
         {
             var r=Runtime("arrest-witnessed",out var d);var result=Complete(r,d);Assert.That(result.omittedActions,Is.Empty);Assert.That(result.physicalCprMeasured,Is.False);

@@ -17,7 +17,10 @@ namespace EmergencyVR.Patient.Presentation
         Quaternion headRest,poseRest;
         Vector3 importedHeadForward = Vector3.forward;
         PatientVisualState visual;
-        float compression,awareness,excursion,eyeClosure,elapsed,breathingClock,airwayTilt,shockUntil,touchUntil,painWeight,fearWeight,distressWeight;
+        float compression,awareness,excursion,eyeClosure,elapsed,breathingClock,airwayTilt,shockUntil,touchUntil,gaspUntil,painWeight,fearWeight,distressWeight;
+        const float GaspSeconds=5f;
+        /// <summary>True for a few seconds after spontaneous breathing returns in an unresponsive patient (first deep gasps, a cough).</summary>
+        public bool RecoveryGasp => elapsed<gaspUntil;
         Quaternion headOffset=Quaternion.identity,animatedHeadBaseline;
         bool wroteImportedHead;
         PatientPosture? startingPose;
@@ -158,6 +161,9 @@ namespace EmergencyVR.Patient.Presentation
         public void SetState(PatientSnapshot state)
         {
             var previous=visual;visual=PatientVisualState.FromSnapshot(state);
+            // Return of spontaneous circulation: the first breaths are deep gasps with a cough, then regular breathing.
+            if(previous.Breathing==PatientBreathingMode.Absent && visual.Breathing!=PatientBreathingMode.Absent && visual.Consciousness==PatientConsciousness.Unresponsive && elapsed>0)
+            { gaspUntil=elapsed+GaspSeconds; touchUntil=elapsed+.7f; }
             if(previous.Consciousness!=PatientConsciousness.Unresponsive && visual.Consciousness==PatientConsciousness.Unresponsive)
             {
                 bool wasUpright=startingPose==PatientPosture.Standing || startingPose==PatientPosture.Seated || previous.Posture==PatientPosture.Standing;
@@ -211,6 +217,7 @@ namespace EmergencyVR.Patient.Presentation
             if(patient.ClinicalState!=null) breathingClock=patient.ClinicalState.RespiratoryPhase;
             else breathingClock+=Time.deltaTime*visual.RespiratoryRate/60;
             var breath=visual.RespiratoryRate<=0?0:PatientBreathingAnimator.Excursion(visual.Breathing,60,breathingClock);
+            if(elapsed<gaspUntil) breath=Mathf.Lerp(breath,PatientBreathingAnimator.Excursion(PatientBreathingMode.Labored,60,breathingClock),Mathf.Clamp01((gaspUntil-elapsed)/(GaspSeconds*.5f)));
             excursion=Mathf.Lerp(excursion,breath,blend);
             float reaction=elapsed<shockUntil?Mathf.Sin((shockUntil-elapsed)/.22f*Mathf.PI)*.003f:0;
             if(elapsed<touchUntil) reaction+=Mathf.Sin((touchUntil-elapsed)*32f)*.006f*((touchUntil-elapsed)/.6f);
@@ -307,7 +314,7 @@ namespace EmergencyVR.Patient.Presentation
             float closure=visual.Consciousness==PatientConsciousness.Unresponsive?1:visual.Consciousness==PatientConsciousness.Drowsy?.7f:blink;
             eyeClosure=Mathf.Lerp(eyeClosure,closure,1-Mathf.Exp(-Time.deltaTime*22));
             rig.SetBlendShape(rig.blinkLeft,eyeClosure*100);rig.SetBlendShape(rig.blinkRight,eyeClosure*100);
-            bool effort=visual.Breathing==PatientBreathingMode.Labored || visual.Breathing==PatientBreathingMode.Agonal;
+            bool effort=visual.Breathing==PatientBreathingMode.Labored || visual.Breathing==PatientBreathingMode.Agonal || elapsed<gaspUntil;
             rig.SetBlendShape(rig.jawOpen,effort?Mathf.Clamp01(excursion/.011f)*14:0);
             painWeight=Mathf.Lerp(painWeight,visual.Expression==PatientExpression.Pain?25:0,blend);
             fearWeight=Mathf.Lerp(fearWeight,visual.Expression==PatientExpression.Fear?20:0,blend);
@@ -344,6 +351,7 @@ namespace EmergencyVR.Patient.Presentation
         }
         void RestorePresentation()
         {
+            gaspUntil=0;
             if(rig==null)return;
             if(wroteImportedHead && rig.head!=null)rig.head.localRotation=animatedHeadBaseline;
             else if(rig.provisionalAsset && rig.head!=null)rig.head.localRotation=headRest;

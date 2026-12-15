@@ -55,6 +55,17 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sha256": "1bc56409d3439a16fd54bc8fa83affb7e2bc69519b15ac49979d924e895910bf",
       "verifiedOn": "2026-10-02"
+    },
+    {
+      "path": "Assets/_Project/Resources/Audio/Ambience/street-traffic.ogg",
+      "title": "High traffic road sounds",
+      "author": "IgnasD",
+      "source": "https://opengameart.org/content/high-traffic-road-sounds",
+      "download": "https://opengameart.org/sites/default/files/gatve%20Varniu_2.ogg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sha256": "1c7ce49677ade7ebc4c7f3bd58657a730b892713382d197ea96a2c0f4ead0c51",
+      "verifiedOn": "2026-11-16"
     }
   ]
 }

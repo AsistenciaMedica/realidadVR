@@ -6,15 +6,47 @@ using UnityEngine;
 namespace EmergencyVR.Patient.Presentation
 {
     /// <summary>
-    /// CASE 01 supporting cast (Rocketbox, MIT): a companion beside Daniel who can phone 112 when asked,
-    /// and two paramedics who walk in from the entrance when the simulated ambulance arrives.
+    /// CASE 01 supporting cast (Rocketbox, MIT): the single companion beside Daniel who can phone 112 when asked
+    /// (a gym mate, a teammate in sports kit or a passer-by, always in clothes that fit the setting),
+    /// and two paramedics who walk in from a sensible access of each environment when the simulated ambulance arrives.
     /// Presentation only: every clinical event still comes from the runtime and PhoneCallController.
     /// </summary>
     [DefaultExecutionOrder(210)]
     public sealed partial class Case01Cast : MonoBehaviour
     {
         const float WalkSpeed = 1.15f;
-        static readonly Vector3 Entrance = new Vector3(0, 0, -2.75f);
+
+        // Where the crew steps into the scene. The gym door is in the back wall; on the pitch the crew comes
+        // through the end-line fence; in the street they step off the ambulance parked at the kerb (+X side).
+        // Read from the environment geometry only; nothing in Scripts/Environment is changed.
+        Vector3 Entrance
+        {
+            get
+            {
+                switch (review?.Selected.medical?.environment)
+                {
+                    case "football": return new Vector3(-2f, 0, -15.2f);
+                    case "street": return new Vector3(3.5f, 0, -3f);
+                    default: return new Vector3(0, 0, -2.75f);
+                }
+            }
+        }
+        // Offsets of the two paramedics around the access point, spread along the wall, fence line or kerb.
+        Vector3 CrewSpread => review?.Selected.medical?.environment == "street" ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0);
+
+        // One companion per environment, in clothes that fit it: gym user, teammate in kit, passer-by.
+        string CompanionAppearance
+        {
+            get
+            {
+                switch (review?.Selected.medical?.environment)
+                {
+                    case "football": return "Pablo";
+                    case "street": return "Luis";
+                    default: return "Mateo";
+                }
+            }
+        }
 
         sealed class Walker
         {
@@ -29,6 +61,9 @@ namespace EmergencyVR.Patient.Presentation
         ReviewCaseSession review;
         Case01PatientPresentation Body => review == null ? null : review.GetComponent<Case01PatientPresentation>();
         PhoneCallController Phone => review == null ? null : review.GetComponent<PhoneCallController>();
+        SupportingActor companion;
+        // Mocap hips/legs would drift the companion off their spot: keep them planted, as the other civilians do.
+        readonly Dictionary<Transform, Pose> plantedBones = new Dictionary<Transform, Pose>();
         CharacterAnimator colleague;
         ActorPresence colleaguePresence;
         readonly List<Walker> paramedics = new List<Walker>();
@@ -54,14 +89,14 @@ namespace EmergencyVR.Patient.Presentation
 
             if (colleague == null)
             {
-                colleague = Spawn("GymStaff", new Vector3(1.45f, 0, 1.25f));
-                if (colleague != null)
-                {
-                    colleague.gameObject.name = review.Selected.medical.environment == "gym" ? "Gym companion" :
-                        review.Selected.medical.environment == "football" ? "Training companion" : "Passer-by companion";
-                    Face(colleague.transform, body.HeadPosition);
-                    colleaguePresence = new ActorPresence(colleague.transform, 1.7f);
-                }
+                // Same Rocketbox appearances as the rest of the cast; all are male, so the m_* clips apply.
+                companion = SupportingActor.Create(transform, CompanionAppearance, false, new Vector3(1.45f, 0, 1.25f), body.HeadPosition);
+                colleague = companion.Motion;
+                companion.gameObject.name = review.Selected.medical.environment == "gym" ? "Gym companion" :
+                    review.Selected.medical.environment == "football" ? "Teammate companion" : "Passer-by companion";
+                Face(companion.transform, body.HeadPosition);
+                colleaguePresence = new ActorPresence(companion.transform, 1.7f);
+                PlantCompanion(companion.Motion.transform);
             }
             var phone = Phone;
             var stage = phone == null ? PhoneCallStage.Idle : phone.Stage;
@@ -71,8 +106,8 @@ namespace EmergencyVR.Patient.Presentation
                 bool reassuring = !body.IsAssisting && stage != PhoneCallStage.Delegated &&
                     ((stage == PhoneCallStage.EnRoute && presenceTime - stageChangedAt < 3.8f) ||
                     (stage == PhoneCallStage.Idle && Mathf.Repeat(presenceTime - 2.2f, 21.7f) < 5.4f));
-                colleague.Play(stage == PhoneCallStage.Delegated ? "f_cell_phone_talk_02" :
-                    reassuring ? "f_gestic_talk_neutral_01" : "f_idle_breathe_01", .85f, reassuring ? .16f : .08f);
+                colleague.Play(stage == PhoneCallStage.Delegated ? "m_cell_phone_talk_01" :
+                    reassuring ? "m_gestic_talk_neutral_01" : "m_idle_breathe_01", .85f, reassuring ? .16f : .08f);
             }
 
             if (phone != null && (phone.Stage == PhoneCallStage.Arrived || phone.Stage == PhoneCallStage.Done) && paramedics.Count == 0)
@@ -80,8 +115,8 @@ namespace EmergencyVR.Patient.Presentation
                 // Both kneel on Daniel's free side (+X), at hip and chest, leaving the learner's side (-X) open.
                 var pelvis = body.PelvisPosition; var head = body.HeadPosition;
                 var chest = Vector3.Lerp(pelvis, head, .6f);
-                Arrive(new Vector3(pelvis.x + .72f, 0, pelvis.z - .25f), pelvis, Entrance + new Vector3(.3f, 0, 0));
-                Arrive(new Vector3(chest.x + .72f, 0, chest.z + .2f), head, Entrance + new Vector3(-.3f, 0, -.4f));
+                Arrive(new Vector3(pelvis.x + .72f, 0, pelvis.z - .25f), pelvis, Entrance + CrewSpread * .3f);
+                Arrive(new Vector3(chest.x + .72f, 0, chest.z + .2f), head, Entrance - CrewSpread * .3f - Vector3.forward * .4f);
             }
             foreach (var walker in paramedics) Step(walker, body, stage);
         }
@@ -124,6 +159,20 @@ namespace EmergencyVR.Patient.Presentation
             }
         }
 
+        void PlantCompanion(Transform model)
+        {
+            plantedBones.Clear();
+            plantedBones[model] = new Pose(model.localPosition, model.localRotation);
+            foreach (var bone in model.GetComponentsInChildren<Transform>())
+            {
+                if (bone.name == "Bip01" || bone.name == "Bip01 Pelvis" || bone.name == "Bip01 Spine")
+                    plantedBones[bone] = new Pose(bone.localPosition, bone.localRotation);
+                if (bone.name != "Bip01 L Thigh" && bone.name != "Bip01 R Thigh") continue;
+                foreach (var legBone in bone.GetComponentsInChildren<Transform>())
+                    plantedBones[legBone] = new Pose(legBone.localPosition, legBone.localRotation);
+            }
+        }
+
         static void Face(Transform body, Vector3 point, float rate = 0)
         {
             var direction = point - body.position; direction.y = 0;
@@ -145,8 +194,8 @@ namespace EmergencyVR.Patient.Presentation
 
         void Clear()
         {
-            if (colleague != null) Destroy(colleague.gameObject);
-            colleague = null; colleaguePresence = null;
+            if (companion != null) Destroy(companion.gameObject);
+            companion = null; colleague = null; colleaguePresence = null; plantedBones.Clear();
             foreach (var walker in paramedics) if (walker.body != null) Destroy(walker.body.gameObject);
             paramedics.Clear();
             presenceTime = stageChangedAt = 0; lastStage = PhoneCallStage.Idle; sceneVoice = null;
