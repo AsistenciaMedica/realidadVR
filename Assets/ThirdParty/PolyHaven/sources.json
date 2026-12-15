@@ -128,6 +128,48 @@
       "author": "Greg Zaal",
       "license": "CC0-1.0",
       "sha256": "cd2c5fb4cb6d14887c6b268dafb7ac50a59ac1d6a2be5b17fa32b7c34f94e2d8"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/beige_wall_001_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/beige_wall_001_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/beige_wall_001/beige_wall_001_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0-1.0",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/ceramic_roof_01_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/ceramic_roof_01/ceramic_roof_01_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/ceramic_roof_01",
+      "license": "CC0-1.0",
+      "sha256": "d16264943b3a052a6b91f4ad7c9c1f37c09f2a9e9c503bdb3477f4705c03ff8c"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/ceramic_roof_01_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/ceramic_roof_01/ceramic_roof_01_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/ceramic_roof_01",
+      "license": "CC0-1.0",
+      "sha256": "e845af7ee8587e1452e5c2ed2780d9aaf827e21a88a59d074db66bf270ef58dd"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/bark_brown_02_color.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg",
+      "page": "https://polyhaven.com/a/bark_brown_02",
+      "license": "CC0-1.0",
+      "sha256": "920fa0bed0c9d78c1d530e99795113afd532d7db746de440f4a85d7c83ed0f1a"
+    },
+    {
+      "file": "Assets/_Project/Resources/Visual/Textures/bark_brown_02_normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_nor_gl_1k.jpg",
+      "page": "https://polyhaven.com/a/bark_brown_02",
+      "license": "CC0-1.0",
+      "sha256": "0d5e691e8ad8bcd093a3587887fda2a6b4a948b5708a4f256f7919584c6eb857"
     }
   ]
 }

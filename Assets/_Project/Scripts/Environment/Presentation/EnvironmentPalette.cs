@@ -26,8 +26,42 @@ namespace EmergencyVR.Environment.Presentation
             materials["streetPaving"].SetTextureScale("_BaseMap", new Vector2(.5f, .5f));
             materials["streetBrick"].SetTextureScale("_BaseMap", new Vector2(1 / 1.7f, 1 / 1.7f));
             Add("streetPaint", new Color(.88f, .78f, .43f), smooth: .08f);
+            // Facades: Poly Haven beige_wall_001 (CC0) tinted per building; one repeat covers ~2.2 m.
+            Add("facadeOchre", new Color(.93f, .80f, .56f), smooth: .06f, map: "beige_wall_001", tiling: Vector2.one, saved: "StreetStucco", normalScale: .5f);
+            Add("facadeCream", new Color(.96f, .91f, .78f), smooth: .06f, map: "beige_wall_001", tiling: Vector2.one, saved: "StreetStucco", normalScale: .5f);
+            Add("facadeSalmon", new Color(.90f, .66f, .55f), smooth: .06f, map: "beige_wall_001", tiling: Vector2.one, saved: "StreetStucco", normalScale: .5f);
+            Add("facadeWhite", new Color(.95f, .95f, .92f), smooth: .06f, map: "beige_wall_001", tiling: Vector2.one, saved: "StreetStucco", normalScale: .5f);
+            foreach (string facade in new[] { "facadeOchre", "facadeCream", "facadeSalmon", "facadeWhite" })
+                materials[facade].SetTextureScale("_BaseMap", new Vector2(1 / 2.2f, 1 / 2.2f));
+            materials["facadeOchre"].SetColor("_BaseColor", new Color(.93f, .80f, .56f));
+            materials["facadeCream"].SetColor("_BaseColor", new Color(.96f, .91f, .78f));
+            materials["facadeSalmon"].SetColor("_BaseColor", new Color(.90f, .66f, .55f));
+            materials["facadeWhite"].SetColor("_BaseColor", new Color(.95f, .95f, .92f));
+            // Poly Haven ceramic_roof_01 (CC0): Spanish clay tiles, ~1.6 m per repeat.
+            Add("roofTile", new Color(.95f, .82f, .75f), smooth: .1f, map: "ceramic_roof_01", tiling: Vector2.one, saved: "StreetRoof", normalScale: .6f);
+            materials["roofTile"].SetTextureScale("_BaseMap", new Vector2(1 / 1.6f, 1 / 1.6f));
+            // Poly Haven bark_brown_02 (CC0) for the plane trees; leaves are an original cut-out atlas.
+            Add("streetBark", new Color(.80f, .76f, .72f), smooth: .05f, map: "bark_brown_02", tiling: Vector2.one, saved: "StreetBark", normalScale: .8f);
+            materials["streetBark"].SetTextureScale("_BaseMap", new Vector2(1 / .9f, 1 / .9f));
+            Add("streetLeaves", new Color(.88f, .95f, .78f), smooth: .06f, map: "street_leaves", tiling: Vector2.one, saved: "StreetLeaves");
+            // Reflective glazing: dark tinted, high smoothness so it mirrors the sky without any transparency cost.
+            Add("streetGlass", new Color(.20f, .30f, .37f), metallic: .20f, smooth: .90f);
+            Add("windowFrame", new Color(.86f, .87f, .84f), smooth: .32f);
+            Add("ironwork", new Color(.035f, .04f, .045f), metallic: .55f, smooth: .42f);
+            Add("shutterGreen", new Color(.09f, .22f, .14f), smooth: .25f);
+            Add("roomDark", new Color(.07f, .062f, .055f), smooth: .05f);
+            Add("curtain", new Color(.84f, .80f, .70f), smooth: .04f);
+            Add("binGreen", new Color(.05f, .20f, .11f), metallic: .35f, smooth: .35f);
+            Add("soil", new Color(.20f, .14f, .09f), smooth: .02f);
+            Add("roadSign", new Color(.04f, .18f, .52f), smooth: .3f);
+            Add("carWhite", new Color(.88f, .89f, .90f), metallic: .55f, smooth: .72f);
+            Add("carRed", new Color(.55f, .06f, .07f), metallic: .55f, smooth: .72f);
+            Add("carSilver", new Color(.50f, .53f, .56f), metallic: .75f, smooth: .70f);
+            Add("carBlue", new Color(.08f, .16f, .34f), metallic: .55f, smooth: .72f);
             Add("footballStand", new Color(.77f, .78f, .75f), smooth: .12f,
                 map: "concrete_floor_02", tiling: Vector2.one, saved: "FootballStand");
+            // Painted pitch markings are unlit: a 9 cm line is narrower than one lightmap texel and would sample the shade.
+            Add("pitchLine", new Color(.84f, .87f, .84f), saved: "PitchLine");
             Add("shopInterior", Color.white, smooth: .1f, saved: "MallShopInterior");
             Add("navy", new Color(.055f, .10f, .14f), smooth: .13f);
             Add("blue", new Color(.19f, .34f, .39f), smooth: .22f);

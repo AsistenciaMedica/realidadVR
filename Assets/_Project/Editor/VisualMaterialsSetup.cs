@@ -41,6 +41,11 @@ namespace EmergencyVR.Editor
             Lit("StreetAsphalt", "street_asphalt", Vector2.one, new Color(.92f, .92f, .92f), .08f, .6f);
             Lit("StreetPaving", "street_paving", Vector2.one, new Color(.92f, .91f, .88f), .1f, .6f);
             Lit("StreetBrick", "street_brick", Vector2.one, new Color(.92f, .9f, .88f), .07f, .6f);
+            // Street frontages: tinted stucco, clay roof tiles and plane-tree bark/leaves (Poly Haven CC0 + original atlas).
+            Lit("StreetStucco", "beige_wall_001", Vector2.one, new Color(.95f, .92f, .85f), .06f, .5f);
+            Lit("StreetRoof", "ceramic_roof_01", Vector2.one, new Color(.95f, .82f, .75f), .1f, .6f);
+            Lit("StreetBark", "bark_brown_02", Vector2.one, new Color(.80f, .76f, .72f), .05f, .8f);
+            Cutout("StreetLeaves", "street_leaves", new Color(.88f, .95f, .78f), .06f);
             ShopInterior();
             ConfigureQuestTextures();
             var controllerOcclusion = AssetImporter.GetAtPath(ControllerOcclusionTexture) as TextureImporter;
@@ -66,6 +71,8 @@ namespace EmergencyVR.Editor
             EditorUtility.SetDirty(streetSky);
             Unlit("ExteriorView", Texture("exterior_street_view.jpg"), Color.white);
             Unlit("GuideGlow", null, new Color(.35f, .92f, .80f));
+            Unlit("PitchLine", null, new Color(.84f, .87f, .84f));
+            HandCuffFade();
             var lamp = Material("CeilingLamp", "Universal Render Pipeline/Lit");
             lamp.SetColor("_BaseColor", new Color(.95f, .96f, .95f));
             lamp.SetColor("_EmissionColor", new Color(1, .97f, .92f) * 2.2f);
@@ -137,6 +144,28 @@ namespace EmergencyVR.Editor
             material.SetOverrideTag("RenderType", "TransparentCutout");
             material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+        }
+
+        // Glove cuff that dissolves toward the arm: alpha-blended Lit, no shadow pass. Saved as an asset so the
+        // transparent shader variant is always present in players.
+        static void HandCuffFade()
+        {
+            var material = Material("HandCuffFade", "Universal Render Pipeline/Lit");
+            material.SetColor("_BaseColor", new Color(.19f, .43f, .55f, 1));
+            material.SetFloat("_Smoothness", .38f);
+            material.SetFloat("_Surface", 1);
+            material.SetFloat("_Blend", 0);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            material.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0);
+            material.SetFloat("_Cull", 2);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            material.SetShaderPassEnabled("ShadowCaster", false);
             EditorUtility.SetDirty(material);
         }
 

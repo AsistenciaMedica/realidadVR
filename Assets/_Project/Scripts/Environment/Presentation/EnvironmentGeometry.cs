@@ -24,7 +24,16 @@ namespace EmergencyVR.Environment.Presentation
             primitives["cylinder"] = Round(1);
             primitives["cone"] = Round(.09f);
             primitives["sphere"] = Sphere();
+            primitives["trunk"] = Round(.62f);
+            primitives["card"] = Card();
         }
+
+        // Materials whose UVs follow world metres (see Shape).
+        static readonly HashSet<string> metricUv = new HashSet<string>
+        {
+            "footballStand", "gymWood", "wood", "plaster", "displayStone", "streetAsphalt", "streetPaving", "streetBrick",
+            "facadeOchre", "facadeCream", "facadeSalmon", "facadeWhite", "roofTile", "streetBark"
+        };
 
         public void Cluster(string name) { cluster = name; }
         public void Shape(string shape, Vector3 position, Vector3 size, string material, Quaternion rotation = default)
@@ -34,8 +43,7 @@ namespace EmergencyVR.Environment.Presentation
             string key = cluster + "/" + material;
             if (!batches.TryGetValue(key, out var instances)) { instances = new List<CombineInstance>(); batches.Add(key, instances); }
             var primitive = primitives[shape];
-            if (material == "footballStand" || material == "gymWood" || material == "wood" || material == "plaster" || material == "displayStone" ||
-                material == "streetAsphalt" || material == "streetPaving" || material == "streetBrick")
+            if (metricUv.Contains(material))
             {
                 // World-sized UVs keep the grain vertical on timber, and concrete tiles at metre scale.
                 // A thin slat must sample a narrow part of the grain rather than stretch a whole board.
@@ -273,6 +281,17 @@ namespace EmergencyVR.Environment.Presentation
             }
             var mesh = new Mesh(); mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTangents(tangents);
             mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); return mesh;
+        }
+
+        // Unit quad in the XY plane with a full 0..1 UV: leaf cut-out cards (two-sided material, so one face).
+        static Mesh Card()
+        {
+            var mesh = new Mesh();
+            mesh.SetVertices(new[] { new Vector3(-.5f, -.5f, 0), new Vector3(.5f, -.5f, 0), new Vector3(-.5f, .5f, 0), new Vector3(.5f, .5f, 0) });
+            mesh.SetNormals(new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back });
+            mesh.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) });
+            mesh.SetTangents(new[] { new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, -1), new Vector4(1, 0, 0, -1) });
+            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0); mesh.RecalculateBounds(); return mesh;
         }
 
         static Mesh Sphere()

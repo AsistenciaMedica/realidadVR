@@ -31,6 +31,7 @@ namespace EmergencyVR.Environment.Presentation
         void FirstAidStation(string id)
         {
             if (id == "dental") return; // The preserved technical dental room still owns its clinical furniture.
+            if (id == "street") { StreetAidTrolley(); return; } // The kit needs a surface; a bare table made no sense on the pavement.
             g.Cluster(id == "street" ? "Portable street assistance table" : id == "football" ? "Organizer first aid station" : "Public first aid station");
             var centre = new Vector3(-1.8f, 0, 3.75f);
             float width = id == "football" || id == "street" ? 1.85f : 1.25f;
@@ -214,8 +215,10 @@ namespace EmergencyVR.Environment.Presentation
             B(new Vector3(.2f, 1.74f, 4.955f), new Vector3(2.68f, 2.1f, .055f), "gymTrim");
             for (int i = 0; i < 27; i++)
                 B(new Vector3(-1.1f + i * .10f, 1.74f, 4.908f), new Vector3(.065f, 2.1f, .045f), "gymWood");
-            g.BrandLockup(new Vector3(.2f, 2.44f, 4.858f), 1.55f);
-            g.Text("ENTRENAMIENTO", new Vector3(.2f, 2.08f, 4.855f), .012f, light: true);
+            g.BrandLockup(new Vector3(.2f, 2.60f, 4.858f), 1.55f);
+            // The power rack's crossbar and orange J-hooks reach ~2.1 m: keep the caption well above them.
+            B(new Vector3(.2f, 2.30f, 4.862f), new Vector3(1.02f, .075f, .012f), "brandNavy");
+            g.Text("ENTRENAMIENTO", new Vector3(.2f, 2.30f, 4.852f), .012f, light: true);
             GymInteriorDetails();
             g.Text("HIDRATACIÓN", new Vector3(1.15f, 1.55f, -2.905f), .012f, 180);
             g.Text("ZONA DE ENTRENAMIENTO", new Vector3(3.44f, 2.84f, 2.2f), .019f, 90);
@@ -381,14 +384,16 @@ namespace EmergencyVR.Environment.Presentation
             // A clear outdoor training pitch with long sight lines and full-height goals; no indoor walls/ceiling.
             for (int i = 0; i < 13; i++)
                 if (i % 2 == 0) B(new Vector3(0, .002f, -14 + i * 4), new Vector3(31, .004f, 4), "grassStripe");
-            foreach (float x in new[] { -15f, 15f }) B(new Vector3(x, .010f, 10), new Vector3(.085f, .009f, 48), "white");
-            foreach (float z in new[] { -14f, 10f, 34f }) B(new Vector3(0, .011f, z), new Vector3(30, .009f, .085f), "white");
-            Ring(new Vector3(0, .018f, 10), 5, .035f, "white", 48);
+            foreach (float x in new[] { -15f, 15f }) B(new Vector3(x, .010f, 10), new Vector3(.085f, .009f, 48), "pitchLine");
+            foreach (float z in new[] { -14f, 10f, 34f }) B(new Vector3(0, .011f, z), new Vector3(30, .009f, .085f), "pitchLine");
+            // Painted lines lie flat on the turf (same 9 mm relief as the straight lines): never a raised tube.
+            FlatRing(new Vector3(0, .011f, 10), 5, .12f, 72);
+            g.Shape("cylinder", new Vector3(0, .0115f, 10), new Vector3(.30f, .009f, .30f), "pitchLine");
             foreach (float end in new[] { -14f, 34f })
             {
                 float direction = end < 0 ? 1 : -1;
-                B(new Vector3(0, .013f, end + direction * 5.5f), new Vector3(14, .009f, .08f), "white");
-                foreach (float x in new[] { -7f, 7f }) B(new Vector3(x, .013f, end + direction * 2.75f), new Vector3(.08f, .009f, 5.5f), "white");
+                B(new Vector3(0, .013f, end + direction * 5.5f), new Vector3(14, .009f, .08f), "pitchLine");
+                foreach (float x in new[] { -7f, 7f }) B(new Vector3(x, .013f, end + direction * 2.75f), new Vector3(.08f, .009f, 5.5f), "pitchLine");
             }
             Goal(new Vector3(0, 0, 34), 0);
             Goal(new Vector3(0, 0, -14), 180);
@@ -434,6 +439,7 @@ namespace EmergencyVR.Environment.Presentation
             B(new Vector3(-11, 1.58f, 33.8f), new Vector3(8.5f, .16f, 2.1f), "navy");
             g.BrandLockup(new Vector3(-11, 1.04f, 32.90f), 3.1f);
             g.Text("CAMPO DE ENTRENAMIENTO", new Vector3(-11, .53f, 32.90f), .027f, light: true);
+            AdvertisingBoards();
             g.Cluster("Spectator bleachers");
             // Aluminium bleachers behind the right touchline rail give scale without an NPC crowd.
             bool bleachers = true;
@@ -445,8 +451,62 @@ namespace EmergencyVR.Environment.Presentation
                     B(new Vector3(10.8f, .20f + i * .3f, 33 + i * .5f), new Vector3(7.5f, .3f, .60f), "footballStand");
                     for (int seat = 0; seat < 10; seat++) Soft(new Vector3(7.55f + seat * .72f, .378f + i * .3f, 33 + i * .5f), new Vector3(.50f, .065f, .39f), "blue");
                 }
+            SmallStand();
             FootballGroundDetails();
             FootballTreeLine();
+        }
+
+        // Generic hoardings (no real brands) along the right touchline and behind the far goal, outside the pitch markings.
+        void AdvertisingBoards()
+        {
+            g.Cluster("Advertising boards");
+            string[] fills = { "navy", "accent", "blue", "safetyGreen", "navy", "accent", "blue" };
+            string[] words = { "TU ANUNCIO AQUÍ", "PUBLICIDAD", "ESPACIO LIBRE", "ANÚNCIATE", "SU EMPRESA", "PUBLICIDAD", "TU MARCA" };
+            // Right touchline, facing the pitch; the floodlight columns at z -10 and 29 stay clear.
+            float[] right = { -6.5f, -1.5f, 3.5f, 8.5f, 13.5f, 18.5f };
+            for (int i = 0; i < right.Length; i++)
+            {
+                float z = right[i];
+                B(new Vector3(17.05f, .50f, z), new Vector3(.07f, .90f, 4.9f), fills[i % fills.Length]);
+                B(new Vector3(17.0f, .955f, z), new Vector3(.10f, .035f, 4.92f), "metal");
+                foreach (float dz in new[] { -2.3f, 2.3f }) B(new Vector3(17.15f, .45f, z + dz), new Vector3(.05f, .9f, .05f), "metal");
+                if (i % 2 == 0) g.Text(words[i % words.Length], new Vector3(17.0f, .52f, z), .062f, 90, true);
+            }
+            g.Solid("Advertising boards", new Vector3(17.05f, .5f, 6), new Vector3(.1f, 1f, 30));
+            // Behind the far goal, facing the pitch.
+            for (int i = 0; i < 4; i++)
+            {
+                float x = new[] { -11.5f, -5.5f, 5.5f, 11.5f }[i];
+                B(new Vector3(x, .50f, 36.4f), new Vector3(5.8f, .90f, .07f), fills[(i + 2) % fills.Length]);
+                B(new Vector3(x, .955f, 36.4f), new Vector3(5.82f, .035f, .10f), "metal");
+                foreach (float dx in new[] { -2.8f, 2.8f }) B(new Vector3(x + dx, .45f, 36.55f), new Vector3(.05f, .9f, .05f), "metal");
+                if (i % 2 == 1) g.Text(words[(i + 3) % words.Length], new Vector3(x, .52f, 36.35f), .062f, 0, true);
+            }
+        }
+
+        // A small covered terrace on the left touchline, opposite the aluminium bleachers.
+        void SmallStand()
+        {
+            g.Cluster("Small covered stand");
+            const float x0 = -20.5f, z0 = 7.75f, depth = .8f; const int rows = 4; const float length = 7.5f;
+            for (int row = 0; row < rows; row++)
+            {
+                B(new Vector3(x0 - row * depth - depth * .5f, .22f * (row + 1) - .11f, z0), new Vector3(depth, .22f * (row + 1), length), "footballStand", row == 0);
+                for (int seat = 0; seat < 10; seat++)
+                {
+                    float z = z0 - length * .5f + .4f + seat * (length - .8f) / 9;
+                    Soft(new Vector3(x0 - row * depth - .28f, .22f * (row + 1) + .035f, z), new Vector3(.38f, .06f, .36f), seat % 5 == 2 ? "accent" : "blue");
+                }
+            }
+            // Roof on slim steel columns, with a back wall panel.
+            foreach (float dz in new[] { -length * .5f + .3f, 0, length * .5f - .3f })
+            {
+                T(new Vector3(x0 - 3.4f, 0, z0 + dz), new Vector3(x0 - 3.4f, 3.9f, z0 + dz), .06f, "metal");
+                T(new Vector3(x0 + .35f, 0, z0 + dz), new Vector3(x0 + .35f, 2.9f, z0 + dz), .05f, "metal");
+            }
+            B(new Vector3(x0 - 1.5f, 3.55f, z0), new Vector3(4.6f, .08f, length + .6f), "navy", false, Quaternion.Euler(0, 0, 9));
+            B(new Vector3(x0 - 3.45f, 2.1f, z0), new Vector3(.05f, 3.9f, length), "footballStand");
+            g.Solid("Small stand", new Vector3(x0 - 1.6f, 1f, z0), new Vector3(3.3f, 2f, length));
         }
 
         void PublicInteriorDetails(string id)
@@ -609,6 +669,18 @@ namespace EmergencyVR.Environment.Presentation
                 S(c + offset, new Vector3(.065f, .068f, .020f), "navy", Quaternion.LookRotation(offset.normalized));
             }
             S(c + Vector3.up * .108f, new Vector3(.075f, .017f, .075f), "navy");
+        }
+        // Flat painted ring: overlapping thin boxes follow the circle, so the line has the same height as every other mark.
+        void FlatRing(Vector3 c, float radius, float width, int segments)
+        {
+            float chord = 2 * radius * Mathf.Sin(Mathf.PI / segments) * 1.03f;
+            for (int i = 0; i < segments; i++)
+            {
+                float a = (i + .5f) * Mathf.PI * 2 / segments;
+                // Alternate the top by a fraction of a millimetre so the overlapping joints never z-fight.
+                var position = c + new Vector3(Mathf.Cos(a), (i % 2) * .0004f, Mathf.Sin(a)) * radius;
+                B(position, new Vector3(chord, .009f, width), "pitchLine", false, Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90, 0));
+            }
         }
         void Ring(Vector3 c, float radius, float thickness, string material, int segments)
         {

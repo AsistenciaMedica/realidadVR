@@ -20,6 +20,9 @@ namespace EmergencyVR.Medical.Interaction
         float actionTime, lookupTime, actionDuration=1.8f;
         EmergencyVR.Dialogue.ClinicalDialogueController dialogue;
         TextMesh watchDisplay;
+        // Glove cuff and wristwatch: shown in desktop first person only. In the headset the gloves follow the controllers and
+        // a cuff pointing back at the eyes reads as a floating tube, so Quest shows the bare glove, as most Quest titles do.
+        readonly List<Renderer> wristExtras=new List<Renderer>();
         // Desktop first person: virtual shoulders relative to the camera and an adult shoulder-to-wrist reach.
         static readonly Vector3 LeftShoulder=new Vector3(-.19f,-.24f,.02f), RightShoulder=new Vector3(.19f,-.24f,.02f);
         const float ArmReach=.68f;
@@ -43,26 +46,94 @@ namespace EmergencyVR.Medical.Interaction
         }
         Material sleeveMaterial;
         Mesh sleeveMesh;
-        // The extracted forearm ends in a ragged cut; a uniform sleeve from mid-forearm hides it in every pose.
+        Texture2D fadeTexture;
+        readonly List<Mesh> forearmlessMeshes=new List<Mesh>();
+        // Quest standard: gloved hands without a forearm. The extracted forearm (submesh 0) ends in a ragged cut, so it
+        // is dropped from a private copy of the mesh, and a short glove cuff dissolves into nothing toward the arm:
+        // there is never a hard tube end, whichever way the wrist points (e.g. down the arm during compressions).
         void AddSleeve(Transform hand)
         {
+            var skinned=hand.GetComponentInChildren<SkinnedMeshRenderer>();
+            Material glove=skinned!=null&&skinned.sharedMaterials.Length>1?skinned.sharedMaterials[1]:null;
             if(sleeveMesh==null)
             {
-                sleeveMesh=Tube(.052f,.066f,-.2f,-.5f,20);
-                sleeveMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit")){name="Responder sleeve"};
-                sleeveMaterial.SetColor("_BaseColor",new Color(.05f,.10f,.16f));
-                sleeveMaterial.SetFloat("_Smoothness",.12f);
+                sleeveMesh=Cuff();
+                var fade=Resources.Load<Material>("Visual/Materials/HandCuffFade");
+                if(fade!=null)
+                {
+                    sleeveMaterial=new Material(fade);
+                    // Alpha ramp along the cuff (texture V): solid at the hand, gone at the open end.
+                    fadeTexture=new Texture2D(1,32,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,name="Glove cuff fade"};
+                    for(int y=0;y<32;y++)
+                    {
+                        float t=y/31f,alpha=t<.22f?1:Mathf.Pow(1-(t-.22f)/.78f,1.6f);
+                        fadeTexture.SetPixel(0,y,new Color(1,1,1,alpha));
+                    }
+                    fadeTexture.Apply(false,true);
+                    sleeveMaterial.SetTexture("_BaseMap",fadeTexture);
+                    if(glove!=null)sleeveMaterial.SetColor("_BaseColor",glove.GetColor("_BaseColor"));
+                }
+                else
+                {
+                    sleeveMaterial=glove!=null?new Material(glove):new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                    sleeveMaterial.SetFloat("_Smoothness",.38f);
+                }
+                sleeveMaterial.name="Glove cuff";
             }
-            // The forearm submesh becomes a fitted sleeve; the looser cuff hides the extraction's ragged edge.
-            var skinned=hand.GetComponentInChildren<SkinnedMeshRenderer>();
-            if(skinned!=null&&skinned.sharedMaterials.Length>1)
+            if(skinned!=null&&skinned.sharedMesh!=null&&skinned.sharedMesh.subMeshCount>1)
             {
-                var materials=skinned.sharedMaterials;materials[0]=sleeveMaterial;skinned.sharedMaterials=materials;
+                var copy=Instantiate(skinned.sharedMesh);copy.name=skinned.sharedMesh.name+" (gloved hand)";
+                copy.SetTriangles(new int[0],0);
+                skinned.sharedMesh=copy;forearmlessMeshes.Add(copy);
             }
-            var sleeve=new GameObject("Sleeve",typeof(MeshFilter),typeof(MeshRenderer));
+            var sleeve=new GameObject("Glove cuff",typeof(MeshFilter),typeof(MeshRenderer));
             sleeve.transform.SetParent(hand,false);
             sleeve.GetComponent<MeshFilter>().sharedMesh=sleeveMesh;
-            sleeve.GetComponent<MeshRenderer>().sharedMaterial=sleeveMaterial;
+            var cuffRenderer=sleeve.GetComponent<MeshRenderer>();
+            cuffRenderer.sharedMaterial=sleeveMaterial;
+            cuffRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            cuffRenderer.receiveShadows=false;
+            wristExtras.Add(cuffRenderer);
+        }
+        // Glove cuff along -Z (hand local space: +Z is wrist→fingers): outer and inner one-sided shells, UV.y = 0 at the hand → 1 at the open end.
+        static Mesh Cuff()
+        {
+            const int segments=24;
+            const float from=-.040f,to=-.125f;
+            float[] oz={-.040f,-.047f,-.056f,-.075f,-.095f,-.110f,-.125f};
+            float[] orr={.0255f,.0290f,.0298f,.0304f,.0314f,.0326f,.0340f};
+            float[] iz={-.125f,-.100f,-.070f,-.046f};
+            float[] ir={.0330f,.0300f,.0272f,.0245f};
+            var vertices=new List<Vector3>();var normals=new List<Vector3>();var triangles=new List<int>();var uvs=new List<Vector2>();
+            void Shell(float[] z,float[] r,bool inward)
+            {
+                int start=vertices.Count;
+                for(int ring=0;ring<z.Length;ring++)
+                {
+                    int prev=Mathf.Max(0,ring-1),next=Mathf.Min(z.Length-1,ring+1);
+                    float slope=(r[next]-r[prev])/(z[next]-z[prev]);
+                    for(int i=0;i<=segments;i++)
+                    {
+                        float a=i*Mathf.PI*2/segments;var d=new Vector3(Mathf.Cos(a),Mathf.Sin(a)*.86f,0);
+                        vertices.Add(d*r[ring]+Vector3.forward*z[ring]);
+                        var n=(new Vector3(d.x,d.y/.86f,0).normalized-Vector3.forward*slope).normalized;
+                        normals.Add(inward?-n:n);
+                        uvs.Add(new Vector2(.5f,Mathf.Clamp01((z[ring]-from)/(to-from))));
+                    }
+                }
+                for(int ring=0;ring<z.Length-1;ring++)
+                    for(int i=0;i<segments;i++)
+                    {
+                        int a=start+ring*(segments+1)+i,b=a+1,c=a+segments+1,e=c+1;
+                        // Unity front faces are clockwise: pick the winding whose face normal agrees with the surface normal.
+                        bool agree=Vector3.Dot(Vector3.Cross(vertices[c]-vertices[a],vertices[b]-vertices[a]),normals[a])>0;
+                        if(agree)triangles.AddRange(new[]{a,c,b,b,c,e});else triangles.AddRange(new[]{a,b,c,b,e,c});
+                    }
+            }
+            Shell(oz,orr,false);Shell(iz,ir,true);
+            var mesh=new Mesh{name="Glove cuff"};
+            mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetUVs(0,uvs);mesh.SetTriangles(triangles,0);mesh.RecalculateBounds();
+            return mesh;
         }
         // Open tapered tube along -Z (hand local space: +Z is wrist→fingers), with a rolled cuff edge.
         static Mesh Tube(float wristRadius,float elbowRadius,float from,float to,int segments)
@@ -88,9 +159,9 @@ namespace EmergencyVR.Medical.Interaction
         // A digital wristwatch on the dorsal (+Y) side of the left wrist, used to time breaths; it shows sim time.
         void AddWatch(Transform hand)
         {
-            var watch=new GameObject("Wristwatch").transform;watch.SetParent(hand,false);watch.localPosition=new Vector3(0,.024f,-.05f);
+            var watch=new GameObject("Wristwatch").transform;watch.SetParent(hand,false);watch.localPosition=new Vector3(0,.0345f,-.070f);
             var band=new GameObject("Band",typeof(MeshFilter),typeof(MeshRenderer));band.transform.SetParent(hand,false);
-            band.GetComponent<MeshFilter>().sharedMesh=Tube(.034f,.034f,-.042f,-.058f,20);
+            band.GetComponent<MeshFilter>().sharedMesh=Tube(.0345f,.0345f,-.056f,-.084f,20);
             var dark=new Material(Shader.Find("Universal Render Pipeline/Lit")){name="Watch"};dark.SetColor("_BaseColor",new Color(.03f,.03f,.035f));dark.SetFloat("_Smoothness",.6f);
             band.GetComponent<MeshRenderer>().sharedMaterial=dark;
             var face=GameObject.CreatePrimitive(PrimitiveType.Cylinder);Destroy(face.GetComponent<Collider>());
@@ -99,6 +170,7 @@ namespace EmergencyVR.Medical.Interaction
             text.transform.SetParent(watch,false);text.transform.localPosition=new Vector3(0,.0045f,0);text.transform.localRotation=Quaternion.Euler(90,0,0);
             text.fontSize=64;text.characterSize=.0022f;text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;text.color=new Color(.55f,1,.85f);
             watchDisplay=text;
+            wristExtras.Add(band.GetComponent<MeshRenderer>());wristExtras.Add(face.GetComponent<Renderer>());wristExtras.Add(text.GetComponent<MeshRenderer>());
         }
         void OnDialogue(EmergencyVR.Medical.DialogueResponseDefinition response)
         {
@@ -140,6 +212,7 @@ namespace EmergencyVR.Medical.Interaction
             }
             actionTime+=Time.deltaTime;
             if(dialogue==null&&rig.Manager.Dialogue!=null){dialogue=rig.Manager.Dialogue;dialogue.ResponsePresented+=OnDialogue;}
+            foreach(var extra in wristExtras)if(extra!=null)extra.enabled=desktop!=null;
             if(watchDisplay!=null)watchDisplay.text=System.TimeSpan.FromSeconds(rig.Manager.ElapsedSeconds).ToString(@"mm\:ss");
             if(!rig.Manager.IsRunning)ResetPose();
             if(desktop==null)
@@ -361,8 +434,10 @@ namespace EmergencyVR.Medical.Interaction
         void OnDestroy()
         {
             if(sleeveMesh!=null)Destroy(sleeveMesh);
+            foreach(var copy in forearmlessMeshes)if(copy!=null)Destroy(copy);
             if(dialogue!=null)dialogue.ResponsePresented-=OnDialogue;
             if(sleeveMaterial!=null)Destroy(sleeveMaterial);
+            if(fadeTexture!=null)Destroy(fadeTexture);
             if(rig==null)return;
             if(rig.Manager!=null)rig.Manager.ActionAccepted-=OnAction;
             if(rig.Review!=null)rig.Review.SelectionChanged-=ResetPose;

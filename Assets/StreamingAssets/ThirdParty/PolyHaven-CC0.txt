@@ -9,7 +9,9 @@ SHA-256: 42bea3f025fd616169560422783d5cebde209867280295537f1d2f37bc1e3208
 
 Surface textures (1K): aerial_grass_rock, concrete_floor_02,
 plastered_wall, wood_floor, terrazzo_tiles, rubber_tiles.
+Street facade, roof and tree textures (1K): beige_wall_001, ceramic_roof_01, bark_brown_02.
 Exterior view: urban_street_04.
+Street leaf cut-out atlas (street_leaves_color.png) is original work by the VITAL VR team, released as CC0.
 Asset pages: https://polyhaven.com/a/{asset-name}
 Download URLs and checksums are recorded in Assets/ThirdParty/PolyHaven/sources.json.
 

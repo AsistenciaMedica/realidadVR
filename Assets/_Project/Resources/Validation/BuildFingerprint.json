@@ -1,32 +1,32 @@
 {
     "schemaVersion": 1,
-    "sourceSha256": "fb0f454f04a8eb60fc3464bb2b4a88df28a2d2c2e498c5456a7af21be0b800b3",
+    "sourceSha256": "e46c49c519abcb4204aae9cfeda0e6881792809a58c1ff40de03bb4481e758d1",
     "developmentBuild": false,
     "method": "SHA256 of ordinal relative paths and SHA256 of UTF8 source text with normalized LF; no timestamps",
     "files": [
         {
             "path": "Assets/_Project/Resources/Audio/AEDVoices.json",
-            "sha256": "075119b7a20e1ff57c6ac623f8478aab4a62bd1672d7d15ccd1c9e168524aa76"
+            "sha256": "3817acf0bb538102386cb606430b1fb4ae4db7c14b5f6ef18b1435d460680026"
         },
         {
             "path": "Assets/_Project/Resources/Audio/RosterVoices.json",
-            "sha256": "71833b79403766a0d1b8b971727891b86a30d04cd7f825137b69eba0ac6de502"
+            "sha256": "7fcd74b87f71335ee201b5f00d39b960991aedf22ca5508e51e7d6da7690fe05"
         },
         {
             "path": "Assets/_Project/Resources/MedicalInteractionSettings.json",
-            "sha256": "b28c81dcfbcc8eff2151fd0549f4bf938d7f5bdfbd606159477018ce40375796"
+            "sha256": "ea991040688ab0d855293210c49cce4c38b585eff61cc6154e7a85662ced8a45"
         },
         {
             "path": "Assets/_Project/Resources/MedicalScenarios.json",
-            "sha256": "71a46a429d7d94984b59c2061dd04c4ceac2b21629d75a1d01c5344148e51f37"
+            "sha256": "0b8a2b1443a71f9658a34a969477e41b6b0426a3059a25cb0e1f63cd9eb590fd"
         },
         {
             "path": "Assets/_Project/Resources/PatientRoster.json",
-            "sha256": "f53baf34d06626437be14aa84077b1c3d2289fd93605c6684ef9ba9b94b253a9"
+            "sha256": "a4f32aaadd766dbf3399a456aad5769c20d1fe3710e41c959780583d02c93697"
         },
         {
             "path": "Assets/_Project/Resources/ReleaseCases.json",
-            "sha256": "9732c47f8f2169b621469a123122ea77bc107ef2661d134d246c1139e6a56973"
+            "sha256": "f81f923b869d6688dc04afdc7d9cb1020a2e958ec39746789030d04114e57419"
         },
         {
             "path": "Assets/_Project/Resources/ReleaseScope.json",
@@ -34,7 +34,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Audio/ScenarioAmbience.cs",
-            "sha256": "964536562fea25b329c4ad9b233ff67c4f3904bfd3265ed7a8f82bcf72351ea5"
+            "sha256": "204f1f1cfc11b28d37a28210f4bd33ca83ff3bee0e371630721b4446e85a8cd3"
         },
         {
             "path": "Assets/_Project/Scripts/Core/CaseSession.cs",
@@ -66,7 +66,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Desktop/DesktopDemoController.cs",
-            "sha256": "3c0860a8bfaf54fc7ce611c59e64b363ac27ed6b883c5fec0a5fe3d8d0fd3a7a"
+            "sha256": "4047ca084173ba2e54063357832fff5f3a0cb7ed69717262e3db7c2abfc69fb7"
         },
         {
             "path": "Assets/_Project/Scripts/Desktop/ProcedureValidation.cs",
@@ -75,6 +75,10 @@
         {
             "path": "Assets/_Project/Scripts/Desktop/QuestDistantAudience.cs",
             "sha256": "7b5f4ea955e75772a9492705ca9eebf58c6a1078ae0efe3428e11675cba1dfc6"
+        },
+        {
+            "path": "Assets/_Project/Scripts/Desktop/QuestLookGallery.cs",
+            "sha256": "4981a81b0dadc9fcb9c23f82046cd9ec40a56937584498b70ab5d6597fa184d5"
         },
         {
             "path": "Assets/_Project/Scripts/Desktop/QuestLookSimulation.cs",
@@ -93,6 +97,10 @@
             "sha256": "aeeee352b66be9a02c4c83bc3d6265c39b00e21046a4809bceed8fc8b229d4aa"
         },
         {
+            "path": "Assets/_Project/Scripts/Desktop/ShowcaseTour.cs",
+            "sha256": "dc3e66feb688213d7e17f9df8059838e9db88b4d3140097404d41f655806b1ef"
+        },
+        {
             "path": "Assets/_Project/Scripts/Desktop/ValidationSourceFingerprint.cs",
             "sha256": "43a36d931e8c528ae17b4e586134f0c87a603749b29805c2bf12c0ca084607ec"
         },
@@ -106,7 +114,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Dialogue/ClinicalScenarioLocation.cs",
-            "sha256": "5acb86139691920e1e686a80c35119c1165c78886646ba4630881b440285e13e"
+            "sha256": "7fb421df441cedd90416fdd6bc320848e17ee6489e4c11d22564d66a02271cb1"
         },
         {
             "path": "Assets/_Project/Scripts/Dialogue/DialogueIntent.cs",
@@ -122,7 +130,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Dialogue/PhoneCallController.cs",
-            "sha256": "e2182aec69bdd6a5d7d7efe5161c6b685e7613a00071e06edb145f4d4f465c18"
+            "sha256": "affa93d1136bf021a815b4d909721c83bb8fe681cb23abbe135b4cb2b69e5777"
         },
         {
             "path": "Assets/_Project/Scripts/Dialogue/RosterConversationAudio.cs",
@@ -146,19 +154,19 @@
         },
         {
             "path": "Assets/_Project/Scripts/Environment/Presentation/EnvironmentGeometry.cs",
-            "sha256": "4ca19ecdc9107b680d55e43051b97820b11e2a997a6b683978f2c510b9f91093"
+            "sha256": "c02f5cabfcc0c7d64eb51c8dbfd5f2101f33285b3e3b5a2fccc64332a81efaf5"
         },
         {
             "path": "Assets/_Project/Scripts/Environment/Presentation/EnvironmentModuleBuilder.Street.cs",
-            "sha256": "1515a198b30de8329d5cad1cfffcafcb659dab38888ced77e821b8e57e3a41c5"
+            "sha256": "8a519658cec84356818991db143fb80939d3a6abe2e941e98950d0e730da8b3f"
         },
         {
             "path": "Assets/_Project/Scripts/Environment/Presentation/EnvironmentModuleBuilder.cs",
-            "sha256": "39772b6deae14d5a2a662499cfed6ae6d809650da502a3199f23553e84a7a863"
+            "sha256": "b1a563029844bdec350b46697c08ca0c42a8ebbd0f4de4dd8d7ef7f4c2f956a6"
         },
         {
             "path": "Assets/_Project/Scripts/Environment/Presentation/EnvironmentPalette.cs",
-            "sha256": "a4981ccae3295b144d05f7415f857a565fa2cf3de7e47a9e7ea8a759cfeee26c"
+            "sha256": "0773b204012dd055b44a0b266f53a6c8af52966eac5380f382045c363e1616ab"
         },
         {
             "path": "Assets/_Project/Scripts/Environment/Presentation/EnvironmentPrefabLibrary.cs",
@@ -170,7 +178,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Environment/ScenarioEnvironmentPresenter.cs",
-            "sha256": "128419851f724aa43e4c88d92f7199622ff2719b524726c3ae7f843c1e4a7a41"
+            "sha256": "746766a9be096fa61bb4dee9c4fcf4700c9b160f5b702b09435458433fc28c06"
         },
         {
             "path": "Assets/_Project/Scripts/Evaluation/EvaluationManager.cs",
@@ -178,7 +186,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/AEDInteractionController.cs",
-            "sha256": "2988a3c5f41ec15335c12ae45a5a39080b8df50640202919b47012978abd2f15"
+            "sha256": "84f5b24ac0b281c90e916a86d283e185f35dadb9b58807cb6afb867ccc4c51ed"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/AEDVoiceController.cs",
@@ -198,7 +206,11 @@
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/CPRInteractionController.cs",
-            "sha256": "97fcaff5426c7e5a4595a9565871edb9cef18d87f530ff1e9bc5e259bdcdb72d"
+            "sha256": "30e79f9924595cf2ee0386fa7b199da272cd2ac81f4096905bf1d2273a281131"
+        },
+        {
+            "path": "Assets/_Project/Scripts/Medical/Interaction/CardiacArrestScene.cs",
+            "sha256": "794b90311d57a982cd8d5edfe1bc44d2040f89f299b68a7777f88edcb5a62abe"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/ChokingGestureEvaluator.cs",
@@ -213,12 +225,16 @@
             "sha256": "51178faefe330ce26d05fbe112d1879fd3115bebae1ddb4bffee3ba35cd1fcab"
         },
         {
+            "path": "Assets/_Project/Scripts/Medical/Interaction/HandsOnInteraction.cs",
+            "sha256": "d21f029d75a256b18b8bf8ec41ff288674d940d67a6876436f80aa07bb96cbfd"
+        },
+        {
             "path": "Assets/_Project/Scripts/Medical/Interaction/MedicalDeviceTextFit.cs",
             "sha256": "c53c300c918f7cec4f5512bc2169865cbab80102fe1d9662692adf0d62bb8311"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/MedicalPhysicalTool.cs",
-            "sha256": "a506b71e4cf80e84339a34d67babdc95a49d4d505887bf2a1bc3f45ba9f819b6"
+            "sha256": "683420a20d4dd734c2f4f7bd0413d98de353a318c5f5320ed22aae68947b96bf"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/MedicalProcedureAudio.cs",
@@ -226,7 +242,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/MedicalProcedureRig.cs",
-            "sha256": "cfed32c3ec53eb52ea7aa5cf0491cb891f825229aa28a54661ff648c012b0e2f"
+            "sha256": "3418fbee9d1c345d2ad2769a7a78f1de68bd6680e4610b21d9738684ef44b61d"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/NonInvasiveAcquisitionController.cs",
@@ -234,11 +250,19 @@
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/ProcedureHandAnimator.cs",
-            "sha256": "88f58883325b87ace9f461154ce959c2aaeb79245e0caca73635c2eeeca6eb63"
+            "sha256": "69657106976e12b1b207af107efad9c93604711f7d5b187646ebfc66f2c6006b"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/Interaction/PulseOximeterAcquisitionController.cs",
             "sha256": "fdb8f0e856e8e1ecde928fa8a38a2ff31db140b487d889448a1cee9b7363e70f"
+        },
+        {
+            "path": "Assets/_Project/Scripts/Medical/Interaction/SceneWalkPlanner.cs",
+            "sha256": "5b9d952d1bd3b47913ac52e5d2605c89702da60d7e3726d6d5c814ce7dbd6a81"
+        },
+        {
+            "path": "Assets/_Project/Scripts/Medical/Interaction/StethoscopeTubing.cs",
+            "sha256": "c18152806fb89d6029677f5d11adbaabd4dc44aff996feae1e1dd4b112680dfe"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/MedicalInteractionMetrics.cs",
@@ -250,11 +274,11 @@
         },
         {
             "path": "Assets/_Project/Scripts/Medical/MedicalScenarioDefinition.cs",
-            "sha256": "5779be7f7f4bc1332825502ed869d0dd568c802d693f3d16bd7f83bca8021de6"
+            "sha256": "6a45ab9e0ed6d8855589fc7ffe712c1499a43cd5f1bcd86712c65764e0a18e3b"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/MedicalScenarioRuntime.cs",
-            "sha256": "a50f16683975d5fa62df684a9a877030219719ee78ea71fe5c7f7b7fd6b3182e"
+            "sha256": "08106b9c0648d88592ab4971c111bcb3bf41d2eb940a92fef072f7928aa47599"
         },
         {
             "path": "Assets/_Project/Scripts/Medical/PatientIdentity.cs",
@@ -322,15 +346,15 @@
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/ArticulatedPatient.cs",
-            "sha256": "5d60ec6a1182045c9d05e969102d85db6f517eadfaeae131c3075df0b9ef9796"
+            "sha256": "f89a60fe4ff35d71b58c7759b63f56be1ada5f74ea2c83b0a9f340c33c46f7da"
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/Case01Cast.Presence.cs",
-            "sha256": "fd9219e5f9232f8c841076132b2f8313cc04626deef402d3f4a2ae680ada106a"
+            "sha256": "93a0663e21b92e49390d2b6e56978e4b392df3e70393595ca66a44d74357ffab"
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/Case01Cast.cs",
-            "sha256": "ff4f4a9d88ad90822bb247f1fad19eee3203fbbfe37f97a8b289ff6cf7f940af"
+            "sha256": "ece27c175c5daac412bc95eba0fe3edee6f8262eb88928d95651ee8929c662ac"
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/Case01PatientPresentation.Detail.cs",
@@ -350,7 +374,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/Case01PatientPresentation.cs",
-            "sha256": "1bd6e41e01501255631227d1b2976f1f0e41dda60c729b7a4916ef0e248e9206"
+            "sha256": "5937b30a0c064b34dcd7f65b8ca11923203c39c079f2953b815c2b20331b4337"
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/Case01SportsShirt.cs",
@@ -398,7 +422,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/PatientVisualController.cs",
-            "sha256": "b1fd4aefeb7aeb9437bd64a49b2c2d8054ae75fed649d850327cb57b07e86545"
+            "sha256": "f5130bcb835136eb1d00ab3e00f1f5dcd2e568bf4540c0f1bf22b18755c06e58"
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/PatientVisualState.cs",
@@ -406,7 +430,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Patient/Presentation/ScenarioSupportingCast.cs",
-            "sha256": "8bb3a2cf6c0bc181a17d5ae202ae2d3e09448f6c1846d4223bbbf99f802212aa"
+            "sha256": "8118351fe9b43e792fa103acdfaf1b535c16cb00e5a08d4799f863b04558098e"
         },
         {
             "path": "Assets/_Project/Scripts/Scenarios/BootstrapLoader.cs",
@@ -454,7 +478,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/Scenarios/ReviewCaseSession.cs",
-            "sha256": "1150b8c3c61660e2a030bfa009ac22f122fd396b3b379626e157fe5420c50c09"
+            "sha256": "9bfe019eb8ea3c08dfb019499c9d3e512d939f6a7e252eff6ae9f0fd1e57ff56"
         },
         {
             "path": "Assets/_Project/Scripts/Scenarios/ScenarioDefinition.cs",
@@ -485,8 +509,12 @@
             "sha256": "9dc6ba838b29fcdf208939d81d775ad6ec8f2e93241e6e510648173dc3e531a3"
         },
         {
+            "path": "Assets/_Project/Scripts/UI/FirstStepsCoach.cs",
+            "sha256": "adbc5427112f8813e1abed9133a7d525e55f83b2767d0a70eb36f5d7a8c72aa5"
+        },
+        {
             "path": "Assets/_Project/Scripts/UI/GuidedPracticeDirector.cs",
-            "sha256": "a64ee2484507620721b1fffa922eca2753f46973f2f292fc2df4fe2a9329beab"
+            "sha256": "3e9caf88cc8eb3dae3fcb08dd6dcceb85292067857bc2156e7df6b034594f93a"
         },
         {
             "path": "Assets/_Project/Scripts/UI/ReviewCasePanel.cs",
@@ -498,7 +526,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Clinical.cs",
-            "sha256": "66cb80ee59aca0597449e3babfe70bd32b0c78366bc3b664498bac4d3a186320"
+            "sha256": "1f8e29b07996a081a4226b0a28cdbfe1562c638b55410afd68e70dab80012b55"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Feedback.cs",
@@ -510,7 +538,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Intro.cs",
-            "sha256": "6ad392e915a540bcdf33d1f650c941830e98ed9fb73fc12c4fb69b6a5b1ac55f"
+            "sha256": "17dc890f5e8c87c2e77f30b6e9ea2b8292369042c5a2380dba224f7d107fd8c7"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Layout.cs",
@@ -522,7 +550,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Pages.cs",
-            "sha256": "01464d61f19cc3ec9cf826c78092b573d97de2855713bf530684008caeceecc9"
+            "sha256": "46ea348dc60782f01647487c6c0c255400a7698684122419bdec49b938820cce"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Patient.cs",
@@ -530,7 +558,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.PatientValidation.cs",
-            "sha256": "4fe3000b6f0ffb97959c786620500e6e4dfd2f1a8f68912f0866cf239ab43d03"
+            "sha256": "1860b3ba2feb69b77273307a1a8e7bdd2c28b2a61cfeb5d98af3e7bba4180489"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Phone.cs",
@@ -550,11 +578,11 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.Vr.cs",
-            "sha256": "61cdcbd3a74814cceccae60483baabe0bf501005648a9fa22b8565ae6c09058c"
+            "sha256": "fcbd8f5a75507f242216402edd7e8023781765312b8105321b0c168832ee8d87"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.VrDrawers.cs",
-            "sha256": "c886a9c2383d8c9fcccc59067d53056ede95a147a488471e412a65744e793824"
+            "sha256": "9f973aa137189027c8c1ec8b4aced828989abdad311a08ad7ffbaa2e6119e151"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.VrResults.cs",
@@ -562,15 +590,19 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.VrSession.cs",
-            "sha256": "dd43e25f2acea0162bc07b26991e83f898c62bc161797e2244773e681cb16d40"
+            "sha256": "f48ebd3fe1c7aa84df75227d9487ce176db8db92994187a31cde73c43ca0170c"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.World.cs",
-            "sha256": "f4410effca337f7302b46d81186a583e21b21c3182347359ce3b974ce93f960f"
+            "sha256": "317abac62cd16f7256e383fc7e84a7320acd0c29f7e5a7b4e035d42d715af775"
+        },
+        {
+            "path": "Assets/_Project/Scripts/UI/TrainingExperience.WristMenu.cs",
+            "sha256": "c1a38e46f5203b1c05a622872af6f908b26c75dd9467482acf2e618db1ce59cb"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingExperience.cs",
-            "sha256": "eb784cdda79701696c506cd026f4c2f0f5defdd22e13911fbb54d56c70e7d570"
+            "sha256": "30483c6ce8e353212bc92aac312a3ef817737be250cb9e79bb91a4c7b0a8c425"
         },
         {
             "path": "Assets/_Project/Scripts/UI/TrainingPanel.cs",
@@ -590,7 +622,7 @@
         },
         {
             "path": "Assets/_Project/Scripts/UI/XRIntroTutorial.cs",
-            "sha256": "c2eef48b758dfe16b1f7495f49176ed29323e65d3a50e8e9c2ce960e6743a68f"
+            "sha256": "297e8ac117a9c1395043d68e1e447404bc9c6f4d7c86d3610921479c27f1eb17"
         },
         {
             "path": "Assets/_Project/Scripts/XR/PatientInteraction.cs",
@@ -599,6 +631,14 @@
         {
             "path": "Assets/_Project/Scripts/XR/ResetDroppedObject.cs",
             "sha256": "6086bb64abdb28dc57625b8fe9f244b82d89e403ebe584d6a8919d6630476d74"
+        },
+        {
+            "path": "Assets/_Project/Scripts/XR/VrFreeLocomotion.cs",
+            "sha256": "862511487b20c2c1f032d66f829a260d625c484a412703c549a27af11cd7512d"
+        },
+        {
+            "path": "Assets/_Project/Scripts/XR/WalkableGround.cs",
+            "sha256": "829a9b857da570866c8bb661e46014849a9140ab0eba772560f72b9dacaf9299"
         },
         {
             "path": "Assets/_Project/Settings/QuestRenderer.asset",
