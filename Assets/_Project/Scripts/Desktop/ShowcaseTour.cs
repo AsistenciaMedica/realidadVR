@@ -71,6 +71,7 @@ namespace EmergencyVR.Desktop
                     if (only == null || only == "paro") yield return Guarded("rec protocol", RecProtocol());
                     if (only == null || only == "cancha") yield return Guarded("rec arrest-witnessed", RecFetch("arrest-witnessed", "cancha", "e-cancha"));
                     if (only == null || only == "acera") yield return Guarded("rec street-arrest", RecFetch("street-arrest", "calle", "f-acera"));
+                    if (only == null || only == "atragantamiento") yield return Guarded("rec gym-choking", RecChoking("gym-choking", "g-atragantamiento"));
                 }
                 else if (only == null || only == "overview")
                     foreach (var entry in flow.Review.Catalog.entries.Where(e => e.medical != null).ToArray())
@@ -265,14 +266,14 @@ namespace EmergencyVR.Desktop
             var aed = Tool(MedicalToolKind.AED);
             var witness = Arrest.Witness.transform;
             var toChest = Vector3.ProjectOnPlane(Chest - witness.position, Vector3.up).normalized;
-            View(witness.position + toChest * 1.9f + Vector3.Cross(Vector3.up, toChest) * .6f + Vector3.up * 1.5f, witness.position + Vector3.up * .9f);
+            View(OnLearnerSide(witness.position + toChest * 1.9f + Vector3.Cross(Vector3.up, toChest) * .6f + Vector3.up * 1.5f), witness.position + Vector3.up * .9f);
             Spd(1f);
             yield return Wait(.05f); yield return Capture(prefix + "-03-witness-takes-aed", false);
             Spd(WalkSpeed);
             yield return WaitUntil(() => Arrest.Stage == CardiacArrestScene.ErrandStage.ToPatient, 10, "witness walking back");
             yield return Wait(1.1f);
             var eye = Chest + Vector3.ProjectOnPlane(witness.position - Chest, Vector3.up).normalized * -1.6f + Vector3.up * 1.4f;
-            View(eye, witness.position + Vector3.up * .8f);
+            View(OnLearnerSide(eye), witness.position + Vector3.up * .8f);
             Spd(1f);
             yield return Wait(.05f); yield return Capture(prefix + "-04-witness-carries-aed", false);
             Learner();
@@ -295,6 +296,15 @@ namespace EmergencyVR.Desktop
             var side = Vector3.ProjectOnPlane(aed.transform.position - Chest, Vector3.up).normalized;
             View(aed.transform.position + side * .75f + Vector3.up * .85f - Vector3.ProjectOnPlane(Rig.Visuals.Rig.head.position - Chest, Vector3.up).normalized * .35f, Vector3.Lerp(aed.transform.position, Chest, .35f));
             yield return Wait(.1f); yield return Capture(prefix + "-06-aed-on-floor", false);
+        }
+
+        /// <summary>The scene puts the AED on the side the camera is on when the witness arrives: keep that camera on the learner's side of the patient.</summary>
+        Vector3 OnLearnerSide(Vector3 eye)
+        {
+            var fp = PatientFootprint.Of(Rig.Visuals);
+            if (fp.SideOf(eye) == fp.SideOf(learnerEye0)) return eye;
+            var lateral = Vector3.ProjectOnPlane(fp.Lateral, Vector3.up).normalized;
+            return eye - 2f * Vector3.Dot(eye - fp.Chest, lateral) * lateral;
         }
 
         IEnumerator Protocol(string id)
@@ -475,7 +485,7 @@ namespace EmergencyVR.Desktop
             var hands = flow?.Review?.Procedures?.Hands; if (hands == null) return;
             if (hands != handsRef) { handsRef = hands; handsHidden = false; handRenderers = null; }
             bool show = wantHands && Vector3.Distance(smoothPos, naturalPos) < .15f;
-            if (handRenderers == null || Time.frameCount % 20 == 0) handRenderers = hands.GetComponentsInChildren<Renderer>(true);
+            if (handRenderers == null || Time.frameCount % 20 == 0) handRenderers = hands.GetComponentsInChildren<Renderer>(true).Where(r => r.name != "Expelled training obstruction").ToArray();   // the obstruction that leaves the mouth is a scene prop, not part of the doctor's hands
             if (!show && !handsHidden) { foreach (var r in handRenderers) if (r != null) r.enabled = false; handsHidden = true; }
             else if (show && handsHidden) { foreach (var r in handRenderers) if (r != null) r.enabled = true; handsHidden = false; }
             else if (!show) foreach (var r in handRenderers) if (r != null) r.enabled = false;
@@ -664,6 +674,108 @@ namespace EmergencyVR.Desktop
             yield return FetchAED(prefix, false);
             yield return Hold(2.6f, false);   // the AED down beside the patient, seen from the same plane
             lockedView = false; if (baseFov > 0) desktop.View.fieldOfView = baseFov;
+        }
+
+        /// <summary>
+        /// Choking recording: the real controller path. The assessment goes through the review session and every gesture is fed to
+        /// ChokingInteractionController.FeedHands (the same entry point the desktop drag and the VR grips use); the object leaves
+        /// only when the authored clinical timeline resolves the obstruction.
+        /// </summary>
+        IEnumerator RecChoking(string id, string seg)
+        {
+            nextSegment = seg;
+            yield return Begin(id);
+            var review = flow.Review; var choking = Rig.Choking;
+            if (choking == null || !choking.IsChokingCase) throw new InvalidOperationException("Not a choking case: " + id);
+            // The tour feeds the hands itself: the pointer-driven and controller-driven providers must not cancel its strokes.
+            var windowsInput = choking.GetComponent<WindowsChokingInput>(); var vrInput = choking.GetComponent<VRChokingInput>();
+            if (windowsInput != null) windowsInput.enabled = false;
+            if (vrInput != null) vrInput.enabled = false;
+            Cap("Atragantamiento: el paciente no puede hablar ni toser");
+            Vector3 Chest0() => Rig.Visuals.ChestRestPosition;
+            Vector3 Flat(Vector3 v) { v = Vector3.ProjectOnPlane(v, Vector3.up); return v.sqrMagnitude < .001f ? Vector3.forward : v.normalized; }
+            // Establishing plane: from the front and a little aside, the hands at the throat.
+            var ant = Flat(choking.Anterior); var side = Vector3.Cross(Vector3.up, ant);
+            View(Chest0() + ant * 2.1f + side * .9f + Vector3.up * .35f, Chest0() + Vector3.up * .22f);
+            yield return Hold(1.2f, false);
+            review.Submit("CheckSceneSafety"); review.Submit("CheckResponsiveness"); review.Submit("CheckBreathing");
+            yield return Hold(2.2f, false);
+            // Behind the patient, from the learner's shoulder: back, hand and face in profile.
+            Cap("5 golpes en la espalda entre los omóplatos");
+            if (!choking.CanAct) { Spd(4f); yield return WaitUntil(() => choking.CanAct, 40, "the back blows to become available"); Spd(1f); }
+            ant = Flat(choking.Anterior); side = Vector3.Cross(Vector3.up, ant);
+            var chest = Chest0();
+            View(chest - ant * 1.05f + side * 1.35f + Vector3.up * .6f, chest - ant * .1f + Vector3.up * .05f);
+            yield return Hold(.8f, false);
+            wantHands = true;
+            choking.SetWindowsEngaged(true);
+            if (!choking.WindowsEngaged) throw new InvalidOperationException("The back blows cannot be started.");
+            yield return ChokingBlock(choking, ChokingInteractionController.BackBlows);
+            // The abdominal thrusts become available once the authored prerequisite time has passed.
+            if (choking.PendingAction == ChokingInteractionController.AbdominalThrusts)
+            {
+                Cap("5 compresiones abdominales");
+                if (!choking.CanAct) { Spd(4f); yield return WaitUntil(() => choking.CanAct, 40, "the abdominal thrusts to become available"); Spd(1f); }
+                ant = Flat(choking.Anterior); side = Vector3.Cross(Vector3.up, ant); chest = Chest0();
+                View(chest - ant * 1.05f + side * 1.35f + Vector3.up * .55f, chest + ant * .02f - Vector3.up * .02f);
+                wantHands = true;
+                choking.SetWindowsEngaged(true);
+                yield return ChokingBlock(choking, ChokingInteractionController.AbdominalThrusts);
+            }
+            log.Add("info choking: back " + choking.BackBlowGestures + " abdominal " + choking.AbdominalGestures + " pending " + (choking.PendingAction ?? "none"));
+            // The object comes out when the clinical timeline says so; the picture waits for it.
+            ant = Flat(choking.Anterior); side = Vector3.Cross(Vector3.up, ant); chest = Chest0();
+            { var chin = Rig.Visuals.ChinAnchor.position; View(chin + ant * .85f + side * .5f + Vector3.up * .02f, chin + ant * .22f - Vector3.up * .1f); }
+            if (!choking.ObjectExpelled) { Spd(4f); yield return WaitUntil(() => choking.ObjectExpelled, 40, "the object to be expelled"); Spd(1f); }
+            Cap("El objeto sale: se reevalúa al paciente");
+            var flying = choking.transform.Find("Expelled training obstruction");
+            if (flying != null) { var flyingRenderer = flying.GetComponent<Renderer>(); if (flyingRenderer != null) flyingRenderer.enabled = true; }
+            for (int f = 0; f < 48; f++)
+            {
+                if (f % 6 == 0 && flying != null)
+                {
+                    var shown = flying.GetComponent<Renderer>(); var cam = desktop.View; var screen = cam.WorldToScreenPoint(flying.position);
+                    log.Add("info flying object f=" + f + " active=" + flying.gameObject.activeInHierarchy + " renderer=" + (shown != null && shown.enabled) + " pos=" + flying.position.ToString("0.00") + " chin=" + Rig.Visuals.ChinAnchor.position.ToString("0.00") + " screen=" + screen.ToString("0") + " camPos=" + cam.transform.position.ToString("0.00"));
+                }
+                yield return null;
+            }
+            View(chest + ant * 2.3f + side * .8f + Vector3.up * .35f, chest + ant * .1f + Vector3.up * .2f);
+            yield return Hold(3.4f, false);
+            if (windowsInput != null) windowsInput.enabled = true;
+            if (vrInput != null) vrInput.enabled = true;
+        }
+
+        /// <summary>Five strokes of the pending gesture block, hand out and back, fed to the controller frame by frame.</summary>
+        IEnumerator ChokingBlock(ChokingInteractionController choking, string action)
+        {
+            const float strokeSeconds = .75f;
+            Func<int> done = () => action == ChokingInteractionController.BackBlows ? choking.BackBlowGestures : choking.AbdominalGestures;
+            float end = Now + 40;
+            while (choking.PendingAction == action && Now < end)
+            {
+                float start = Now;
+                while (Now - start < strokeSeconds && choking.PendingAction == action)
+                {
+                    float p = (Now - start) / strokeSeconds;
+                    float travel = p < .2f || p > .9f ? 0 : .055f * Mathf.Sin((p - .2f) / .7f * Mathf.PI);
+                    FeedChoking(choking, travel);
+                    yield return null;
+                }
+                // A short pause at rest between strokes.
+                for (float t = Now + .15f; Now < t && choking.PendingAction == action;) { FeedChoking(choking, 0); yield return null; }
+            }
+            if (choking.PendingAction == action) throw new InvalidOperationException("The " + action + " block was not registered (" + done() + " gestures).");
+            yield return Wait(.4f);
+        }
+
+        void FeedChoking(ChokingInteractionController choking, float travel)
+        {
+            var hand = choking.RestPosition + choking.GestureDirection * travel;
+            Vector3 left, right;
+            if (choking.IsBackBlow) { left = hand; right = choking.SupportPosition; }
+            else { var across = Vector3.Cross(choking.GestureDirection, choking.HeadDirection).normalized; left = hand - across * .04f; right = hand + across * .04f; }
+            var learner = Rig.Visuals.ChestRestPosition - choking.Anterior * .65f + choking.HeadDirection * .2f;
+            choking.FeedHands(left, right, learner, true);
         }
 
         int debugBlocked; float baseFov;

@@ -25,7 +25,8 @@ La revisión de desobstrucción toma como referencia las
 La resolución programada de esta rama es una condición del ejercicio, no una
 garantía de resultado clínico.
 
-Daniel, Andrés y Camila se repiten en sus respectivas pruebas en los tres lugares.
+Desde el 16 de noviembre cada caso tiene su propio paciente con ropa acorde al lugar;
+solo Daniel se repite en el mareo (ver [pacientes](PATIENT_ROSTER.md)).
 Cambian el contexto, el entorno, los testigos y las referencias de ubicación;
 las reglas de cada ejercicio proceden de una definición compartida. Las nuevas
 respuestas de Daniel en exteriores usan subtítulos cuando no existe grabación.

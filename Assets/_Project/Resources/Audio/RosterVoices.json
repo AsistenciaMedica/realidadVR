@@ -854,6 +854,97 @@
                       "text":  "No le hemos metido nada en la boca. Puedo pedir ayuda.",
                       "resource":  "Audio/Roster/camila-121",
                       "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Sara",
+                      "text":  "Me llamo Sara. Tengo 26 años.",
+                      "resource":  "Audio/Roster/sara-122",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Sara",
+                      "text":  "Sara… 26 años…",
+                      "resource":  "Audio/Roster/sara-123",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Es Sara. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+                      "resource":  "Audio/Roster/sara-124",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Puedo pedir ayuda y buscar el DEA mientras te quedas con ella.",
+                      "resource":  "Audio/Roster/sara-125",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Lucía",
+                      "text":  "Me llamo Lucía. Tengo 28 años.",
+                      "resource":  "Audio/Roster/lucia-126",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Lucía",
+                      "text":  "Lucía… 28 años…",
+                      "resource":  "Audio/Roster/lucia-127",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "gym-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Lucía, acaba de llegar. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/lucia-128",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Javier",
+                      "text":  "Me llamo Javier. Tengo 36 años.",
+                      "resource":  "Audio/Roster/javier-129",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Javier",
+                      "text":  "Javier… 36 años…",
+                      "resource":  "Audio/Roster/javier-130",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "street-arrest",
+                      "speaker":  "Testigo",
+                      "text":  "Es Javier. Iba andando por aquí y se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+                      "resource":  "Audio/Roster/javier-131",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Elena",
+                      "text":  "Me llamo Elena. Tengo 34 años.",
+                      "resource":  "Audio/Roster/elena-132",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Elena",
+                      "text":  "Elena… 34 años…",
+                      "resource":  "Audio/Roster/elena-133",
+                      "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "street-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Elena. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/elena-134",
+                      "voice":  "Microsoft Sabina"
                   }
               ]
 }

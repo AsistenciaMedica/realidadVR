@@ -85,7 +85,7 @@
       "name": "2. Paro cardiorrespiratorio y RCP",
       "description": "Reconoce el paro cardiorrespiratorio, solicita ayuda y practica RCP con el equipo virtual y el DEA disponibles.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Andrés se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "incident": "Sara se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
       "position": "supine",
       "symptoms": [
         "El paciente no puede referir síntomas",
@@ -104,7 +104,7 @@
       "name": "3. Atragantamiento y desobstrucción",
       "description": "Reconoce el atragantamiento grave y practica las maniobras de desobstrucción en el paciente virtual, con expulsión del objeto y reevaluación.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Camila había venido al gimnasio a esperar a un amigo y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "incident": "Lucía acababa de llegar al gimnasio y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "position": "standing",
       "symptoms": [
         "El paciente no puede hablar ni toser eficazmente"
@@ -142,7 +142,7 @@
       "name": "2. Paro cardiorrespiratorio y RCP",
       "description": "Reconoce el paro cardiorrespiratorio, solicita ayuda y practica RCP con el equipo virtual y el DEA disponibles.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Andrés salió a correr y se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
+      "incident": "Javier iba andando por la acera y se ha desplomado en una zona despejada. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
       "position": "supine",
       "symptoms": [
         "El paciente no puede referir síntomas",
@@ -161,7 +161,7 @@
       "name": "3. Atragantamiento y desobstrucción",
       "description": "Reconoce el atragantamiento grave y practica las maniobras de desobstrucción en el paciente virtual, con expulsión del objeto y reevaluación.",
       "history": "Antecedentes no confirmados; recoger información del testigo.",
-      "incident": "Camila iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "incident": "Elena iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "position": "standing",
       "symptoms": [
         "El paciente no puede hablar ni toser eficazmente"

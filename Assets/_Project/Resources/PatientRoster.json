@@ -75,39 +75,39 @@
     },
     {
       "scenarioId": "gym-arrest",
-      "id": "Andres",
-      "displayName": "Andrés",
-      "age": 38,
-      "sex": "male",
-      "appearanceResource": "Visual/Appearances/Andres",
-      "role": "Usuario del gimnasio",
-      "context": "Andrés se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
+      "id": "Sara",
+      "displayName": "Sara",
+      "age": 26,
+      "sex": "female",
+      "appearanceResource": "Visual/Appearances/Sara",
+      "role": "Usuaria del gimnasio",
+      "context": "Sara se ha desplomado en el gimnasio, en la zona de cardio. No responde ni respira normalmente. Un testigo permanece cerca para pedir ayuda y buscar el DEA.",
       "presentingComplaint": "Colapso sin respuesta ni respiración normal",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Andrés. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
-        "Puedo pedir ayuda y buscar el DEA mientras te quedas con él."
+        "Es Sara. Se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+        "Puedo pedir ayuda y buscar el DEA mientras te quedas con ella."
       ],
-      "clothingDescription": "Equipación deportiva de Andrés."
+      "clothingDescription": "Camiseta gris de tirantes y pantalón deportivo oscuro."
     },
     {
       "scenarioId": "gym-choking",
-      "id": "Camila",
-      "displayName": "Camila",
-      "age": 31,
+      "id": "Lucia",
+      "displayName": "Lucía",
+      "age": 28,
       "sex": "female",
-      "appearanceResource": "Visual/Appearances/Camila",
-      "role": "Acompañante en el gimnasio",
-      "context": "Camila había venido al gimnasio a esperar a un amigo y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "appearanceResource": "Visual/Appearances/Lucia",
+      "role": "Visitante que llega al gimnasio",
+      "context": "Lucía acababa de llegar al gimnasio y estaba comiendo algo junto a la zona de cardio. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Camila, ha venido a esperar a un amigo. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+        "Es Lucía, acaba de llegar. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
         "No le hemos metido nada en la boca. Puedo pedir ayuda."
       ],
-      "clothingDescription": "Camisa rosa y vaqueros."
+      "clothingDescription": "Sudadera negra y verde, pantalón corto de denim y calzado informal."
     },
     {
       "scenarioId": "street-dizziness",
@@ -129,39 +129,39 @@
     },
     {
       "scenarioId": "street-arrest",
-      "id": "Andres",
-      "displayName": "Andrés",
-      "age": 38,
+      "id": "Javier",
+      "displayName": "Javier",
+      "age": 36,
       "sex": "male",
-      "appearanceResource": "Visual/Appearances/Andres",
-      "role": "Corredor en la calle",
-      "context": "Andrés salió a correr y se ha desplomado en la calle, en una zona despejada de la acera. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
+      "appearanceResource": "Visual/Appearances/Javier",
+      "role": "Peatón",
+      "context": "Javier iba andando por la acera y se ha desplomado en una zona despejada. No responde ni respira normalmente. Un transeúnte permanece cerca para pedir ayuda y buscar el DEA.",
       "presentingComplaint": "Colapso sin respuesta ni respiración normal",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Andrés. Estaba corriendo por aquí y se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
+        "Es Javier. Iba andando por aquí y se ha desplomado hace un momento, sin golpearse con nadie. No me contesta.",
         "Puedo pedir ayuda y buscar el DEA mientras te quedas con él."
       ],
-      "clothingDescription": "Equipación deportiva de Andrés."
+      "clothingDescription": "Gorra, sudadera azul y blanca y vaqueros."
     },
     {
       "scenarioId": "street-choking",
-      "id": "Camila",
-      "displayName": "Camila",
-      "age": 31,
+      "id": "Elena",
+      "displayName": "Elena",
+      "age": 34,
       "sex": "female",
-      "appearanceResource": "Visual/Appearances/Camila",
+      "appearanceResource": "Visual/Appearances/Elena",
       "role": "Peatona",
-      "context": "Camila iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "context": "Elena iba paseando y estaba comiendo algo en la calle, en una zona despejada de la acera. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Camila. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+        "Es Elena. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
         "No le hemos metido nada en la boca. Puedo pedir ayuda."
       ],
-      "clothingDescription": "Camisa rosa y vaqueros."
+      "clothingDescription": "Blusa morada y pantalón negro."
     }
   ]
 }

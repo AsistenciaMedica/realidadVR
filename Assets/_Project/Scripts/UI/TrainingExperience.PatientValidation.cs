@@ -198,14 +198,16 @@ namespace EmergencyVR.UI
             Require(HasExactReleaseCoverage(ids, report.patients.Select(patient => patient.scenarioId)),
                 "Patient captures must cover every release combination exactly once.");
             var patientGroups = report.patients.GroupBy(patient => patient.patientId).ToArray();
-            Require(patientGroups.Length == ReleaseCaseVariants.CaseTypes.Length,
-                "The release requires three shared patient identities.");
+            // 16/11/2026: each case has its own patient, dressed for its place. Only the dizziness patient
+            // (Daniel, with the recorded CASE 01 voice) repeats across environments.
             foreach (var group in patientGroups)
-                Require(group.Count() == ReleaseScope.EnvironmentCount &&
-                    group.Select(patient => Review.Scope.environments.Single(environment => environment.scenarioIds.Contains(patient.scenarioId)).id)
-                        .Distinct(StringComparer.Ordinal).Count() == ReleaseScope.EnvironmentCount &&
-                    group.Select(patient => patient.appearanceResource).Distinct(StringComparer.Ordinal).Count() == 1,
-                    "Patient identity must retain its appearance across all three environments: " + group.Key);
+            {
+                Require(group.Select(patient => patient.appearanceResource).Distinct(StringComparer.Ordinal).Count() == 1,
+                    "Patient identity must keep a single appearance: " + group.Key);
+                Require(group.Count() == 1 || group.All(patient =>
+                        Review.Catalog.entries.Single(entry => entry.medical?.id == patient.scenarioId).medical.clinicalV2 != null),
+                    "Only the dizziness patient may repeat across environments: " + group.Key);
+            }
         }
 
         IEnumerator CapturePatientPortrait(string directory, string name, bool side = false)

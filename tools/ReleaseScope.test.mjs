@@ -71,8 +71,9 @@ test('every environment repeats the same three exercises and preserves their mec
 
 test('public patient identity matches Unity authoring for all nine combinations', () => {
   const catalog = createReleaseCatalog(library, scope, [clinical], roster, variants);
-  assert.equal(new Set(catalog.scenarios.map(s => s.patientIdentity.id)).size, 3);
-  assert.equal(new Set(catalog.scenarios.map(s => s.patientIdentity.appearanceResource)).size, 3);
+  // 16/11/2026: un paciente propio por caso; Daniel repite solo en el mareo (voz grabada del caso 01).
+  assert.equal(new Set(catalog.scenarios.map(s => s.patientIdentity.id)).size, 7);
+  assert.equal(new Set(catalog.scenarios.map(s => s.patientIdentity.appearanceResource)).size, 7);
   for (const entry of catalog.scenarios) {
     assert.deepEqual(entry.patientIdentity, roster.profiles.find(p => p.scenarioId === entry.id));
     if (entry.catalogOnly) continue;

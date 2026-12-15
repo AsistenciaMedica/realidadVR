@@ -1,9 +1,17 @@
 # Pacientes y realismo del lanzamiento
 
 Alcance vigente del 13 de octubre: **cancha, gimnasio y calle × tres pruebas**.
-Daniel (mareo), Andrés (paro cardiorrespiratorio) y Camila (atragantamiento)
-se repiten con contexto propio en los tres lugares: nueve perfiles de caso y
-tres identidades. Véase [el alcance 3 × 3](LAUNCH_SCOPE.md).
+Desde el 16 de noviembre de 2026 **cada caso tiene su propio paciente, vestido según el lugar**,
+salvo el mareo, que conserva a Daniel en los tres lugares porque usa la voz grabada del caso 01:
+
+| Lugar | Mareo | Paro | Atragantamiento |
+| --- | --- | --- | --- |
+| Cancha | Daniel | Andrés (equipación) | Camila (espectadora) |
+| Gimnasio | Daniel | Sara (ropa deportiva) | Lucía (llega al gimnasio) |
+| Calle | Daniel | Javier (peatón) | Elena (peatona) |
+
+Son nueve perfiles de caso y siete identidades. Las voces nuevas se generan con
+`tools/Generate-RosterVoices.ps1`. Véase [el alcance 3 × 3](LAUNCH_SCOPE.md).
 
 El resto de este documento conserva el historial de la entrega del 1 de octubre.
 

@@ -19,8 +19,8 @@ Regenerar con `node tools/Sync-MedicalPortal.mjs`.
 | arrest-witnessed | Andrés, 38 | 2. Paro cardiorrespiratorio y RCP | Cancha | Inicial | CLIENT_REVIEW |
 | football-choking | Camila, 31 | 3. Atragantamiento y desobstrucción | Cancha | Inicial | CLIENT_REVIEW |
 | review-hypotension-v2 | Daniel, 40 | 1. Mareo y toma de síntomas | Gimnasio | Inicial | CLIENT_REVIEW |
-| gym-arrest | Andrés, 38 | 2. Paro cardiorrespiratorio y RCP | Gimnasio | Inicial | CLIENT_REVIEW |
-| gym-choking | Camila, 31 | 3. Atragantamiento y desobstrucción | Gimnasio | Inicial | CLIENT_REVIEW |
+| gym-arrest | Sara, 26 | 2. Paro cardiorrespiratorio y RCP | Gimnasio | Inicial | CLIENT_REVIEW |
+| gym-choking | Lucía, 28 | 3. Atragantamiento y desobstrucción | Gimnasio | Inicial | CLIENT_REVIEW |
 | street-dizziness | Daniel, 40 | 1. Mareo y toma de síntomas | Calle | Inicial | CLIENT_REVIEW |
-| street-arrest | Andrés, 38 | 2. Paro cardiorrespiratorio y RCP | Calle | Inicial | CLIENT_REVIEW |
-| street-choking | Camila, 31 | 3. Atragantamiento y desobstrucción | Calle | Inicial | CLIENT_REVIEW |
+| street-arrest | Javier, 36 | 2. Paro cardiorrespiratorio y RCP | Calle | Inicial | CLIENT_REVIEW |
+| street-choking | Elena, 34 | 3. Atragantamiento y desobstrucción | Calle | Inicial | CLIENT_REVIEW |
