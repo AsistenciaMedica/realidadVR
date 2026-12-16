@@ -945,6 +945,27 @@
                       "text":  "Es Elena. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
                       "resource":  "Audio/Roster/elena-134",
                       "voice":  "Microsoft Sabina"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Pablo",
+                      "text":  "Me llamo Pablo. Tengo 24 años.",
+                      "resource":  "Audio/Roster/pablo-135",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Pablo",
+                      "text":  "Pablo… 24 años…",
+                      "resource":  "Audio/Roster/pablo-136",
+                      "voice":  "Microsoft Raul"
+                  },
+                  {
+                      "scenarioId":  "football-choking",
+                      "speaker":  "Testigo",
+                      "text":  "Es Pablo, de nuestro equipo. Estaba comiendo una barrita en el descanso y de repente dejó de poder hablar o toser bien.",
+                      "resource":  "Audio/Roster/pablo-137",
+                      "voice":  "Microsoft Raul"
                   }
               ]
 }

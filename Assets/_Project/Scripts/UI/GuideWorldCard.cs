@@ -15,7 +15,7 @@ namespace EmergencyVR.UI
     /// </summary>
     public sealed class GuideWorldCard : MonoBehaviour
     {
-        const float Width = 900, Height = 250, Distance = 1.3f, Drop = 17f, Scale = .0009f;
+        const float Width = 900, Height = 250, Distance = 1.3f, Rise = 21f, Scale = .0009f;
         static bool hintShown;
         GuidedPracticeDirector director;
         TrainingExperience experience;
@@ -140,7 +140,8 @@ namespace EmergencyVR.UI
             float dt = Time.unscaledDeltaTime;
             yaw = Mathf.SmoothDampAngle(yaw, headYaw, ref yawVelocity, .55f, 120f, dt);
             pitch = Mathf.SmoothDampAngle(pitch, headPitch, ref pitchVelocity, .7f, 80f, dt);
-            var direction = Quaternion.Euler(pitch + Drop, yaw, 0) * Vector3.forward;
+            // Arriba de la vista (como el objetivo en un juego): abajo va la conversacion y en el centro el paciente; asi no se tapan.
+            var direction = Quaternion.Euler(Mathf.Max(pitch - Rise, -45f), yaw, 0) * Vector3.forward;
             position = eye + direction * Distance;
             placed = true;
             if (!canvas.gameObject.activeSelf) canvas.gameObject.SetActive(true);

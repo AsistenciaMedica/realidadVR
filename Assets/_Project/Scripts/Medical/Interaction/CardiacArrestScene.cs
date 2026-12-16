@@ -99,6 +99,11 @@ namespace EmergencyVR.Medical.Interaction
         PatientFootprint Footprint => PatientFootprint.Of(rig.Visuals);
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
         Vector3 Viewer => Camera.main != null ? Camera.main.transform.position : Flat(Footprint.Chest) + Vector3.left;
+        // Which side of the patient the rescuer is on: their body, a little behind the eyes. A rescuer leaning over the
+        // chest during CPR has the eyes past the midline, but the knees and hips stay on their own side.
+        Vector3 RescuerBody => Camera.main != null
+            ? Camera.main.transform.position - Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized * .35f
+            : Viewer;
         bool Female(Walker w) => w.idle.StartsWith("f_");
 
         // ---------------------------------------------------------------- requests
@@ -112,8 +117,8 @@ namespace EmergencyVR.Medical.Interaction
             {
                 switch (review.Manager.MedicalDefinition.environment)
                 {
-                    case "football": return "junto al banquillo";
-                    case "street": return "en la columna DEA de la acera";
+                    case "football": return "en el vestuario del club";
+                    case "street": return "en el armario DEA de la farmacia";
                     default: return "en el armario del fondo";
                 }
             }
@@ -295,7 +300,7 @@ namespace EmergencyVR.Medical.Interaction
                         carryFrom = new Pose(aed.transform.position, aed.transform.rotation); aed.BeginCarry();
                     }
                     if (stageTime < 1.25f) return;
-                    var fp = Footprint; float side = fp.SideOf(Viewer);
+                    var fp = Footprint; float side = fp.SideOf(RescuerBody);
                     dropPoint = fp.Chest + fp.Lateral * side * .55f + fp.HeadAxis * .1f;
                     var stand = SceneWalkPlanner.FreeSpot(dropPoint + fp.Lateral * side * .4f + fp.HeadAxis * .42f, fp);
                     witness.motion.Play(witness.idle, .3f);
@@ -306,7 +311,7 @@ namespace EmergencyVR.Medical.Interaction
                     if (witness.Moving) return;
                     {
                         // The learner may have moved meanwhile: set it down on their side of the patient now.
-                        var fp2 = Footprint; float side2 = fp2.SideOf(Viewer);
+                        var fp2 = Footprint; float side2 = fp2.SideOf(RescuerBody);
                         dropPoint = fp2.Chest + fp2.Lateral * side2 * .55f + fp2.HeadAxis * .1f;
                         if (!MedicalPhysicalTool.FindSurface(dropPoint + Vector3.up * .8f, 2f, out var surface)) surface = new Vector3(dropPoint.x, witness.root.position.y, dropPoint.z);
                         ground = new Pose(surface, Quaternion.LookRotation(-fp2.Lateral * side2, Vector3.up));
@@ -325,7 +330,7 @@ namespace EmergencyVR.Medical.Interaction
                         else rig.Hint = "El DEA está a tu lado. Antes de usarlo, llama al 112 con el teléfono.";
                     }
                     if (stageTime < 2f) return;
-                    var fp3 = Footprint; float side3 = fp3.SideOf(Viewer);
+                    var fp3 = Footprint; float side3 = fp3.SideOf(RescuerBody);
                     var standby = SceneWalkPlanner.FreeSpot(fp3.Chest + fp3.HeadAxis * 1.75f - fp3.Lateral * side3 * .7f, fp3);
                     witness.motion.Play(witness.idle, .3f);
                     Go(witness, standby, fp3.Chest);
@@ -343,7 +348,7 @@ namespace EmergencyVR.Medical.Interaction
             if (Aed.IsCarried) Aed.RestBelow();
             rig.HandsOn?.Announce(WitnessAskPoint() ?? Footprint.Chest, WitnessName + ": " + line);
             var fp = Footprint;
-            Go(witness, SceneWalkPlanner.FreeSpot(fp.Chest + fp.HeadAxis * 1.75f - fp.Lateral * fp.SideOf(Viewer) * .7f, fp), fp.Chest);
+            Go(witness, SceneWalkPlanner.FreeSpot(fp.Chest + fp.HeadAxis * 1.75f - fp.Lateral * fp.SideOf(RescuerBody) * .7f, fp), fp.Chest);
             Stage = ErrandStage.ToStandby; stageTime = 0;
         }
 
@@ -402,7 +407,7 @@ namespace EmergencyVR.Medical.Interaction
                 if (w.actor == null || w.clearing || (w == witness && Stage != ErrandStage.None && Stage != ErrandStage.Done)) continue;
                 var away = Flat(w.root.position - fp.Chest);
                 if (away.magnitude >= 1.3f && fp.Distance(w.root.position) > .9f) continue;
-                if (away.sqrMagnitude < .01f) away = -fp.Lateral * fp.SideOf(Viewer);
+                if (away.sqrMagnitude < .01f) away = -fp.Lateral * fp.SideOf(RescuerBody);
                 Direct(w, true); w.clearing = true; w.speed = .9f;
                 Go(w, SceneWalkPlanner.FreeSpot(fp.Chest + away.normalized * ClearDistance, fp), fp.Chest);
             }
@@ -459,7 +464,7 @@ namespace EmergencyVR.Medical.Interaction
         {
             var prefab = Resources.Load<GameObject>("Visual/Characters/Paramedic");
             if (prefab == null) return;
-            var fp = Footprint; float far = crewSide = -fp.SideOf(Viewer);
+            var fp = Footprint; float far = crewSide = -fp.SideOf(RescuerBody);
             var entrance = Entrance(review.Manager.MedicalDefinition.environment);
             var targets = new[]
             {

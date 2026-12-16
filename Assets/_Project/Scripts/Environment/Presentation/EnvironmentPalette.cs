@@ -88,6 +88,7 @@ namespace EmergencyVR.Environment.Presentation
             Add("accent", new Color(.60f, .15f, .13f), smooth: .17f);
             Add("safetyGreen", new Color(.025f, .38f, .13f), smooth: .15f);
             Add("lamp", new Color(.82f, .88f, .86f), emission: new Color(.32f, .36f, .34f));
+            Add("ambulanceBlue", new Color(.04f, .18f, .95f), smooth: .3f, emission: new Color(.5f, 1.6f, 6f));
             // Corporate signage has its own token; clinical furniture and surfaces retain their existing palette.
             Add("brandNavy", EmergencyVR.UI.VitalBrand.Navy);
             // Gym-only finishes: the rubber photograph has four tiles per 2 m repeat.

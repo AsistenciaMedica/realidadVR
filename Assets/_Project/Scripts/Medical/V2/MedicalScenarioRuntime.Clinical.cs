@@ -193,6 +193,7 @@ namespace EmergencyVR.Medical
                 default:return false;
             }
             AddObservation(new PhysicalObservation {type=type,description=description,source=source,quality="Valid",valid=true});
+            lastObservationText=description;
             var entry=Emit(eventType,source,type,"Valid");if(outcome.Length>0) RegisterOutcome(outcome,entry,guided);return true;
         }
         public bool RecordMeasurement(string type,bool valid,string quality,double time,string source,string attemptId=null)
@@ -275,7 +276,7 @@ namespace EmergencyVR.Medical
                (semantic=="TalkToPatient"&&!Capabilities.usesIntentDialogue)) return SubmitLegacy(id,time);
             if(!Allows(semantic)) return LogClinicalAction(id,action,"NotAllowed","Acción fuera del perfil de este entrenamiento.");
             if(accepted.ContainsKey(id)&&action.repeatPolicy==ActionRepeatPolicy.LegacySingleUse) return LogClinicalAction(id,action,"Duplicate","Acción ya registrada.");
-            bool success;
+            bool success; lastObservationText=null;
             switch(semantic)
             {
                 case "TalkToPatient":Emit("PatientContactStarted","Player","Contact","Valid");success=true;break;
@@ -290,8 +291,10 @@ namespace EmergencyVR.Medical
             }
             if(!success) return LogClinicalAction(id,action,"Unavailable","La acción no está disponible en este contexto.");
             if(!accepted.ContainsKey(id)) { accepted.Add(id,time);awarded[id]=0; }
-            return LogClinicalAction(id,action,"Accepted",action.feedback);
+            // What the learner just observed reads better than the generic "registered" acknowledgement.
+            return LogClinicalAction(id,action,"Accepted",string.IsNullOrEmpty(lastObservationText)?action.feedback:lastObservationText);
         }
+        string lastObservationText;
         string LogClinicalAction(string id,ActionRule rule,string disposition,string feedback)
         {
             LastFeedback=feedback;log.Add(new MedicalLogEntry {id=id,actionId=id,elapsedSeconds=elapsed,disposition=disposition,message=feedback,section=rule==null?"Decision Making":library[rule.action].section,patient=patient.Copy()});

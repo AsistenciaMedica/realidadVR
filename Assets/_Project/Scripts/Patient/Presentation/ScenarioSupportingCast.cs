@@ -12,6 +12,8 @@ namespace EmergencyVR.Patient.Presentation
         ReviewCaseSession review;
         readonly List<SupportingActor> actors = new List<SupportingActor>();
         string scenarioId;
+        EmergencyVR.Environment.Presentation.AmbulanceVehicle ambulance;
+        bool ambulanceTried;
         public SupportingActor Witness { get; private set; }
         public int Count => actors.Count;
         public IReadOnlyList<SupportingActor> Actors => actors;
@@ -27,8 +29,9 @@ namespace EmergencyVR.Patient.Presentation
         void Update()
         {
             if (review == null || !review.Manager.IsRunning || review.Selected.medical == null)
-            { if (actors.Count > 0) Clear(); return; }
+            { if (actors.Count > 0 || ambulance != null) Clear(); return; }
             var definition = review.Selected.medical;
+            UpdateAmbulance(definition);
             if (scenarioId == definition.id) return;
             Clear(); scenarioId = definition.id;
             string patient = definition.patientIdentity?.id;
@@ -52,9 +55,26 @@ namespace EmergencyVR.Patient.Presentation
                     break;
                 case "football":
                     Witness = Add(patient == "Pablo" ? "Sergio" : "Pablo", false, new Vector3(2.8f, 0, 2.6f), point);
-                    Add(patient == "Sergio" ? "Miguel" : "Sergio", false, new Vector3(-.7f, 0, 3f), point);
+                    Add(patient == "Sergio" || patient == "Pablo" ? "Miguel" : "Sergio", false, new Vector3(-.7f, 0, 3f), point);
                     break;
             }
+        }
+
+        /// <summary>The 112 ambulance exists from the moment its crew appears: the timeline event of the arrest cases, the
+        /// phone-call stage of Daniel's cases. The gym has none (the crew just comes in through the door).</summary>
+        void UpdateAmbulance(EmergencyVR.Medical.MedicalScenarioDefinition definition)
+        {
+            if (ambulance != null || ambulanceTried) return;
+            bool arrived;
+            if (definition.clinicalV2 != null)
+            {
+                var phone = review.GetComponent<EmergencyVR.Dialogue.PhoneCallController>();
+                arrived = phone != null && (phone.Stage == EmergencyVR.Dialogue.PhoneCallStage.Arrived || phone.Stage == EmergencyVR.Dialogue.PhoneCallStage.Done);
+            }
+            else arrived = review.Manager.MedicalSession != null && review.Manager.MedicalSession.HasFired("ems-arrival");
+            if (!arrived) return;
+            ambulanceTried = true;
+            ambulance = EmergencyVR.Environment.Presentation.AmbulanceVehicle.Create(definition.environment, null);
         }
 
         SupportingActor Add(string appearance, bool female, Vector3 position, Vector3 look)
@@ -69,6 +89,8 @@ namespace EmergencyVR.Patient.Presentation
         {
             foreach (var actor in actors) if (actor != null) { actor.gameObject.SetActive(false); Destroy(actor.gameObject); }
             actors.Clear(); Witness = null; scenarioId = null;
+            if (ambulance != null) Destroy(ambulance.gameObject);
+            ambulance = null; ambulanceTried = false;
         }
         void OnDestroy() { if (review != null) review.SelectionChanged -= Clear; Clear(); }
     }

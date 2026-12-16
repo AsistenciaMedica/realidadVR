@@ -107,7 +107,7 @@ namespace EmergencyVR.UI
         {
             var parts = new System.Collections.Generic.List<string>();
             if (controlName == "Pause training" || controlName == "Finish training") parts.Add("Gira la muñeca izquierda: botón resaltado");
-            else if (controlName != null) parts.Add("Elige la burbuja resaltada");
+            else if (controlName != null) parts.Add("Elige la respuesta resaltada");
             var cpr = Review.Procedures == null ? null : Review.Procedures.CPR;
             if (cpr != null && cpr.RecentlyCompressing)
             {

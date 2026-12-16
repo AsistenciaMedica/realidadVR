@@ -9,7 +9,7 @@
                   },
                   {
                       "id":  "d-greet",
-                      "text":  "Preséntate. Mira a Daniel. Elige con el gatillo la burbuja del saludo, junto a su cabeza.",
+                      "text":  "Preséntate. Mira a Daniel. Elige con el gatillo el saludo, en las respuestas de abajo.",
                       "resource":  "Audio/Guide/d-greet",
                       "voice":  "Microsoft Sabina"
                   },
@@ -27,43 +27,43 @@
                   },
                   {
                       "id":  "d-history",
-                      "text":  "Pregunta qué le pasa. Elige las burbujas junto a su cabeza: qué le pasa y cuándo empezó.",
+                      "text":  "Pregunta qué le pasa. Elige abajo las preguntas: qué le pasa y cuándo empezó.",
                       "resource":  "Audio/Guide/d-history",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-redflags",
-                      "text":  "Busca señales de alarma. Elige las burbujas: si se ha desmayado, si le duele el pecho y si le falta el aire.",
+                      "text":  "Busca señales de alarma. Elige abajo las preguntas: si se ha desmayado, si le duele el pecho y si le falta el aire.",
                       "resource":  "Audio/Guide/d-redflags",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-call",
-                      "text":  "Llama al 112. Saca el móvil: mano al bolsillo y grip. Elige la burbuja «Llamar al 112».",
+                      "text":  "Llama al 112. Saca el móvil: mano al bolsillo y grip. Elige «Llamar al 112».",
                       "resource":  "Audio/Guide/d-call",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-calltalk",
-                      "text":  "Habla con la operadora. Elige la burbuja iluminada para responder a la operadora.",
+                      "text":  "Habla con la operadora. Elige la respuesta iluminada para hablar con la operadora.",
                       "resource":  "Audio/Guide/d-calltalk",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-consent",
-                      "text":  "Pide permiso. Elige la burbuja: «¿Puedo ayudarte?».",
+                      "text":  "Pide permiso. Elige abajo: «¿Puedo ayudarte?».",
                       "resource":  "Audio/Guide/d-consent",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-liedown",
-                      "text":  "Ayúdale a tumbarse. Mantén el gatillo sobre la burbuja «Ayudarle a tumbarse» hasta llegar al cien por cien.",
+                      "text":  "Ayúdale a tumbarse. Mantén el gatillo sobre «Ayudarle a tumbarse» hasta llegar al cien por cien.",
                       "resource":  "Audio/Guide/d-liedown",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-reassess",
-                      "text":  "Vuelve a valorarle. Elige la burbuja «¿Cómo te encuentras ahora?» y toca su hombro con el gatillo.",
+                      "text":  "Vuelve a valorarle. Elige «¿Cómo te encuentras ahora?» y toca su hombro con el gatillo.",
                       "resource":  "Audio/Guide/d-reassess",
                       "voice":  "Microsoft Sabina"
                   },
@@ -75,13 +75,13 @@
                   },
                   {
                       "id":  "d-handover",
-                      "text":  "Entrega el relevo. Con el móvil en la mano, elige las burbujas para contar lo que has comprobado.",
+                      "text":  "Entrega el relevo. Con el móvil en la mano, elige abajo lo que has comprobado.",
                       "resource":  "Audio/Guide/d-handover",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "d-prevent",
-                      "text":  "¡Intenta levantarse!. Elige la burbuja: pídele que espere con apoyo.",
+                      "text":  "¡Intenta levantarse!. Elige abajo: pídele que espere con apoyo.",
                       "resource":  "Audio/Guide/d-prevent",
                       "voice":  "Microsoft Sabina"
                   },
@@ -93,7 +93,7 @@
                   },
                   {
                       "id":  "a-scene",
-                      "text":  "Escena segura. Mira a tu alrededor y elige la burbuja «Seguridad de escena», junto a la persona.",
+                      "text":  "Escena segura. Mira a tu alrededor y elige abajo «Seguridad de escena».",
                       "resource":  "Audio/Guide/a-scene",
                       "voice":  "Microsoft Sabina"
                   },
@@ -123,7 +123,7 @@
                   },
                   {
                       "id":  "a-askaed",
-                      "text":  "Pide el DEA. Mira al testigo y elige con el gatillo la burbuja «¡Trae el DEA!».",
+                      "text":  "Pide el DEA. Mira al testigo y elige con el gatillo «¡Trae el DEA!».",
                       "resource":  "Audio/Guide/a-askaed",
                       "voice":  "Microsoft Sabina"
                   },
@@ -207,7 +207,7 @@
                   },
                   {
                       "id":  "a-handover",
-                      "text":  "Relevo a los sanitarios. Mira a los sanitarios y elige la burbuja «Comunicar el relevo» para contarles lo ocurrido.",
+                      "text":  "Relevo a los sanitarios. Mira a los sanitarios y elige «Comunicar el relevo» para contarles lo ocurrido.",
                       "resource":  "Audio/Guide/a-handover",
                       "voice":  "Microsoft Sabina"
                   },
@@ -225,7 +225,7 @@
                   },
                   {
                       "id":  "c-scene",
-                      "text":  "Escena segura. Mira a tu alrededor y elige la burbuja «Seguridad de escena», junto a la persona.",
+                      "text":  "Escena segura. Mira a tu alrededor y elige abajo «Seguridad de escena».",
                       "resource":  "Audio/Guide/c-scene",
                       "voice":  "Microsoft Sabina"
                   },
@@ -279,13 +279,13 @@
                   },
                   {
                       "id":  "c-monitor",
-                      "text":  "Vigila hasta el relevo. Elige la burbuja «Vigilar continuamente» para seguir pendiente de su respiración.",
+                      "text":  "Vigila hasta el relevo. Elige abajo «Vigilar continuamente» para seguir pendiente de su respiración.",
                       "resource":  "Audio/Guide/c-monitor",
                       "voice":  "Microsoft Sabina"
                   },
                   {
                       "id":  "c-handover",
-                      "text":  "Entrega el relevo. Elige la burbuja «Comunicar hallazgos» y cuenta lo ocurrido.",
+                      "text":  "Entrega el relevo. Elige abajo «Comunicar hallazgos» y cuenta lo ocurrido.",
                       "resource":  "Audio/Guide/c-handover",
                       "voice":  "Microsoft Sabina"
                   },

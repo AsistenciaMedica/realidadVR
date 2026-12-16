@@ -95,9 +95,17 @@ namespace EmergencyVR.UI
             return true;
         }
 
+        static TrainingExperience fixedTextOwner;
+
         void UpdateBubbles()
         {
             bool active = !IsDesktop && Page == ExperiencePage.Training && viewer != null && Review.Manager.IsRunning && Review.Manager.AcceptsInput;
+            // Lo que el paciente responde al tocarle se lee fijo encima de la franja, no flotando sobre su cabeza.
+            if (fixedTextOwner != this)
+            {
+                fixedTextOwner = this;
+                HandsOnInteraction.FixedTextAnchor = () => this == null || IsDesktop || viewer == null ? (Vector3?)null : StripTop + StripRotation * Vector3.up * .06f;
+            }
             if (!active) { ClearBubbles(); SetPhoneProp(false); return; }
             UpdatePhoneGesture();
 

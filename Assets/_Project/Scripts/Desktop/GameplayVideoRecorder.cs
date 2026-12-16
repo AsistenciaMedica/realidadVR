@@ -29,6 +29,15 @@ namespace EmergencyVR.Desktop
         bool audioOn, finished;
 
         public static bool Active { get; private set; }
+        /// <summary>Frames written so far (1-based file index of the last frame); lets other tools log cut points.</summary>
+        public static int FramesWritten { get; private set; }
+        static float clockOrigin;
+        /// <summary>While recording, the clock of the video (frames / 30) instead of the wall clock. Scripted input (the
+        /// autopilot) and timing-sensitive gameplay (CPR rate, hand gestures) then agree with what the video shows even when
+        /// the machine renders well below 30 fps. Outside a recording it is exactly Time.unscaledTime.</summary>
+        public static float Clock => Active ? clockOrigin + FramesWritten / (float)Fps : Time.unscaledTime;
+        public static double ClockDouble => Active ? clockOrigin + FramesWritten / (double)Fps : Time.unscaledTimeAsDouble;
+        public static float ClockDelta => Active ? 1f / Fps : Time.unscaledDeltaTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -50,7 +59,7 @@ namespace EmergencyVR.Desktop
 
         void Start()
         {
-            Active = true;
+            clockOrigin = Time.unscaledTime; FramesWritten = 0; Active = true;
             framesDir = Path.Combine(root, "frames");
             Directory.CreateDirectory(framesDir);
             Time.captureFramerate = Fps;
@@ -91,7 +100,7 @@ namespace EmergencyVR.Desktop
                 if (w != width || h != height) { DrainAudio(); continue; }   // the window is still resizing: no frame yet
                 if (grab == null) grab = new Texture2D(w, h, TextureFormat.RGB24, false);
                 grab.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
-                File.WriteAllBytes(Path.Combine(framesDir, (++frame).ToString("00000") + ".jpg"), grab.EncodeToJPG(92));
+                File.WriteAllBytes(Path.Combine(framesDir, (++frame).ToString("00000") + ".jpg"), grab.EncodeToJPG(92)); FramesWritten = frame;
                 DrainAudio();
             }
         }

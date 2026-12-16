@@ -19,7 +19,7 @@ namespace EmergencyVR.Dialogue
     {
         public const string EmergencyNumber = "112";
         const float RingSeconds = 4.6f;
-        const double AmbulanceSeconds = 75;
+        const double AmbulanceSeconds = 40;   // simulación: llega cuando el alumno ha tumbado y revalorado, sin esperas muertas
 
         public sealed class Option
         {
@@ -419,6 +419,13 @@ namespace EmergencyVR.Dialogue
                     screen.transform.localRotation = Quaternion.Euler(0, 180, 0);
                     screen.fontSize = 64; screen.characterSize = .0021f; screen.anchor = TextAnchor.MiddleCenter;
                     screen.alignment = TextAlignment.Center; screen.color = new Color(.92f, .97f, 1f);
+                    // Keep "112 · Emergencias / 00:45" inside the glass (about 5.8 × 4 cm), whatever the model's import scale.
+                    float unit = Mathf.Max(handset.lossyScale.x, .0001f);
+                    EmergencyVR.Medical.Interaction.MedicalDeviceTextFit.Fit(screen, .056f / unit, .04f / unit);
+                    screen.text = "112";
+                    screen.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    screen.GetComponent<MeshRenderer>().sharedMaterial = screen.font.material;
+                    screen.gameObject.AddComponent<EmergencyVR.UI.WorldSignage>();
                 }
             }
             if (handset != null) handset.gameObject.SetActive(visible);

@@ -25,7 +25,7 @@ namespace EmergencyVR.Patient.Presentation
             {
                 switch (review?.Selected.medical?.environment)
                 {
-                    case "football": return new Vector3(-2f, 0, -15.2f);
+                    case "football": return EmergencyVR.Environment.DugoutStaging.Point(new Vector3(-2f, 0, -15.2f));
                     case "street": return new Vector3(3.5f, 0, -3f);
                     default: return new Vector3(0, 0, -2.75f);
                 }
@@ -90,7 +90,7 @@ namespace EmergencyVR.Patient.Presentation
             if (colleague == null)
             {
                 // Same Rocketbox appearances as the rest of the cast; all are male, so the m_* clips apply.
-                companion = SupportingActor.Create(transform, CompanionAppearance, false, new Vector3(1.45f, 0, 1.25f), body.HeadPosition);
+                companion = SupportingActor.Create(transform, CompanionAppearance, false, EmergencyVR.Environment.DugoutStaging.IsStaged ? new Vector3(2.0f, 0, .2f) : new Vector3(1.45f, 0, 1.25f), body.HeadPosition);
                 colleague = companion.Motion;
                 companion.gameObject.name = review.Selected.medical.environment == "gym" ? "Gym companion" :
                     review.Selected.medical.environment == "football" ? "Teammate companion" : "Passer-by companion";

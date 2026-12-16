@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace EmergencyVR.Environment.Presentation
 {
@@ -81,6 +81,7 @@ namespace EmergencyVR.Environment.Presentation
             g.Cluster("Neighbourhood signage");
             B(new Vector3(-5.94f, 3.35f, .25f), new Vector3(.06f, .30f, 1.1f), "roadSign");
             g.Text("CALLE MAYOR  /  12", new Vector3(-5.89f, 3.35f, .25f), .022f, -90, true);
+            StreetPharmacyAed();
             g.Cluster("Parked cars beyond patient area");
             StreetCar(new Vector3(10.9f, -.14f, 19), "carBlue");
             StreetCar(new Vector3(10.9f, -.14f, -10), "carWhite");
@@ -259,7 +260,7 @@ namespace EmergencyVR.Environment.Presentation
             if (cur < half) W(f, -.22f, 0, 0, 3.05f, cur, half, wall);
             // Fascia sign band across the shop, with its name.
             W(f, 0, .17f, 2.57f, 3.07f, -half + 1.2f, half - 1.2f, trim);
-            string shop = variant % 3 == 0 ? "CAFETERIA" : variant % 3 == 1 ? "LIBRERIA" : "MERCADO";
+            string shop = variant % 3 == 0 ? "CAFETERIA" : variant % 3 == 1 ? "LIBRERIA" : f.outward.x > 0 ? "FARMACIA" : "MERCADO";
             g.Text(shop, f.P(.19f, 2.82f, 0), .085f, f.outward.x > 0 ? -90 : 90, true);
             W(f, 0, .64f, 2.33f, 2.45f, -half + 1.2f, half - 1.2f, trim);
             if (variant % 3 == 0)
@@ -474,31 +475,28 @@ namespace EmergencyVR.Environment.Presentation
             g.Solid("Parked vehicle", position + Vector3.up * .76f, new Vector3(1.8f, 1.52f, 4.05f));
         }
 
-        // The medical kit rests at this height; a slim stainless trolley stands where the old bare table was.
-        void StreetAidTrolley()
+        // Public AED point of the street: the pharmacy (west side, the shop whose green trim and "FARMACIA" fascia are
+        // built in Facade) keeps a signed cabinet on the pier between its door and its right window. The shelf is where
+        // MedicalProcedureRig.StreetAEDColumn / StreetAEDShelf store the AED. Open front facing the pavement.
+        void StreetPharmacyAed()
         {
-            g.Cluster("Mobile first aid trolley");
-            var c = new Vector3(-1.68f, 0, 3.75f);
-            const float top = .92f;
-            B(c + new Vector3(0, top, 0), new Vector3(1.30f, .06f, .60f), "metal");
-            foreach (float z in new[] { -.29f, .29f }) B(c + new Vector3(0, top + .035f, z), new Vector3(1.30f, .015f, .02f), "metal");
-            foreach (float x in new[] { -.64f, .64f }) B(c + new Vector3(x, top + .035f, 0), new Vector3(.02f, .015f, .60f), "metal");
-            B(c + new Vector3(0, .30f, 0), new Vector3(1.22f, .03f, .52f), "metal");
-            foreach (float x in new[] { -.60f, .60f })
-                foreach (float z in new[] { -.25f, .25f })
-                {
-                    R(c + new Vector3(x, .47f, z), new Vector3(.04f, .86f, .04f), "metal");
-                    T(c + new Vector3(x, .13f, z), c + new Vector3(x, .07f, z), .012f, "ironwork");
-                    g.Shape("cylinder", c + new Vector3(x, .06f, z), new Vector3(.10f, .035f, .10f), "rubber", Quaternion.Euler(0, 0, 90));
-                }
-            // Push handle at the left end and a green cross on the front apron: this is the first-aid station.
-            T(c + new Vector3(-.68f, .55f, -.25f), c + new Vector3(-.68f, 1.12f, -.25f), .014f, "metal");
-            T(c + new Vector3(-.68f, .55f, .25f), c + new Vector3(-.68f, 1.12f, .25f), .014f, "metal");
-            T(c + new Vector3(-.68f, 1.12f, -.25f), c + new Vector3(-.68f, 1.12f, .25f), .014f, "metal");
-            B(c + new Vector3(0, .60f, -.305f), new Vector3(.62f, .34f, .012f), "safetyGreen");
-            B(c + new Vector3(0, .60f, -.313f), new Vector3(.22f, .06f, .006f), "white");
-            B(c + new Vector3(0, .60f, -.313f), new Vector3(.06f, .22f, .006f), "white");
-            g.Solid("First aid trolley", c + new Vector3(0, .475f, 0), new Vector3(1.3f, .95f, .6f));
-        }
-    }
+            g.Cluster("Pharmacy AED cabinet");
+            var f = new Wall { o = new Vector3(-6.0f, 0, 4.0f), outward = Vector3.right, along = Vector3.forward };
+            const float u = 1.01f; // z = 5.01: centre of the pier between the door (3.38..4.62) and the window (5.4..7.6)
+            W(f, 0, .06f, 1.04f, 1.77f, u - .34f, u + .34f, "white");
+            foreach (float s in new[] { -.31f, .31f }) W(f, 0, .36f, 1.07f, 1.75f, u + s - .018f, u + s + .018f, "white");
+            W(f, 0, .36f, 1.74f, 1.775f, u - .33f, u + .33f, "white");
+            W(f, .02f, .36f, 1.065f, 1.10f, u - .30f, u + .30f, "white");
+            g.Solid("AED cabinet shelf", f.P(.19f, 1.0825f, u), f.Z(.34f, .035f, .60f));
+            // Green sign panel above: "DEA" and the pharmacy cross hint (white plus on green).
+            W(f, 0, .08f, 1.80f, 2.32f, u - .33f, u + .33f, "safetyGreen");
+            g.Text("DEA", f.P(.12f, 2.10f, u), .10f, -90, true);
+            g.Text("DESFIBRILADOR", f.P(.12f, 1.90f, u), .022f, -90, true);
+            // Pharmacy flag sign: green panel with a white cross, projecting from the wall at the corner of the shop.
+            float fu = -3.0f;
+            W(f, 0, .70f, 2.30f, 2.90f, fu - .05f, fu + .05f, "safetyGreen");
+            W(f, .22f, .48f, 2.55f, 2.65f, fu - .06f, fu + .06f, "white");
+            W(f, .31f, .39f, 2.40f, 2.80f, fu - .06f, fu + .06f, "white");
+            T(f.P(.02f, 2.92f, fu), f.P(.02f, 2.30f, fu), .012f, "ironwork");
+        }    }
 }

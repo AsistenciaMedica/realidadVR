@@ -39,21 +39,21 @@
     },
     {
       "scenarioId": "football-choking",
-      "id": "Camila",
-      "displayName": "Camila",
-      "age": 31,
-      "sex": "female",
-      "appearanceResource": "Visual/Appearances/Camila",
-      "role": "Espectadora en la banda",
-      "context": "Camila había venido a ver el entrenamiento de su pareja y estaba comiendo algo en la banda, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
+      "id": "Pablo",
+      "displayName": "Pablo",
+      "age": 24,
+      "sex": "male",
+      "appearanceResource": "Visual/Appearances/Pablo",
+      "role": "Jugador en el entrenamiento",
+      "context": "Pablo estaba comiendo una barrita en el descanso del entrenamiento, en la banda, junto a la línea lateral. Permanece consciente, de pie, se lleva las manos al cuello y no puede hablar ni toser eficazmente.",
       "presentingComplaint": "Atragantamiento con tos ineficaz",
       "patientOpeningLine": "",
       "historyReply": "",
       "witnessLines": [
-        "Es Camila, la pareja de un compañero. Estaba comiendo y de repente dejó de poder hablar o toser bien.",
+        "Es Pablo, de nuestro equipo. Estaba comiendo una barrita en el descanso y de repente dejó de poder hablar o toser bien.",
         "No le hemos metido nada en la boca. Puedo pedir ayuda."
       ],
-      "clothingDescription": "Camisa rosa y vaqueros."
+      "clothingDescription": "Equipación del club."
     },
     {
       "scenarioId": "review-hypotension-v2",

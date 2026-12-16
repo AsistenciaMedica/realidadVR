@@ -16331,7 +16331,7 @@
         {
           "id": "obstruction-relieved",
           "kind": "recovery",
-          "message": "Obstrucción resuelta en esta rama simulada.",
+          "message": "Ha expulsado el objeto: vuelve a respirar y puede hablar. Quédate a su lado y vigila cómo respira.",
           "anchorAction": "ChokingAbdominalThrusts",
           "afterSeconds": 5,
           "requiresActions": [

@@ -210,6 +210,7 @@ namespace EmergencyVR.Patient.Presentation
                     return;
                 }
                 progress = next; CapturePoints(previousPoints);
+                if (!returning) Instruction = "Le bajas despacio al suelo, sujetándole por los hombros y la espalda.";
                 if (returning && progress <= 0)
                 {
                     if (review.Manager.PositionTransitions.Cancel("ReturnedToValidatedSeat")) { busy = returning = false; ticket = null; }
@@ -422,6 +423,8 @@ namespace EmergencyVR.Patient.Presentation
             for (int i = 0; i < count; i++)
             {
                 var c = overlaps[i]; if (c == null || !c.enabled || c.transform.IsChildOf(patient)) continue;
+                // El alumno no es un obstáculo: se aparta al tumbarle. Antes su propio rig bloqueaba la maniobra en silencio.
+                if (c.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() != null || c is CharacterController) continue;
                 // Floor is an authored support, but penetration below its surface is never accepted.
                 if (c == floor && Mathf.Min(from.y, to.y) - radius >= -.008f) continue;
                 if (c == seat && p < .12f && region == "manos" && Mathf.Min(from.y, to.y) >= .48f) continue;

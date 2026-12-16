@@ -54,7 +54,7 @@ namespace EmergencyVR.Medical.Interaction
             /// <summary>Action available now; re-evaluated at most 10 times per second (Quest garbage collector).</summary>
             public ZoneAction Current()
             {
-                if (Time.unscaledTime - cachedAt > .1f) { cached = Evaluate(); cachedAt = Time.unscaledTime; }
+                if (EmergencyVR.Desktop.GameplayVideoRecorder.Clock - cachedAt > .1f) { cached = Evaluate(); cachedAt = EmergencyVR.Desktop.GameplayVideoRecorder.Clock; }
                 return cached;
             }
             public void Invalidate() => cachedAt = -1;
@@ -94,6 +94,10 @@ namespace EmergencyVR.Medical.Interaction
         public bool HasFocus => hoveredAction != null;
         public float HoldProgress => hoveredAction == null || hoveredAction.HoldSeconds <= 0 ? 0 : Mathf.Clamp01(held / hoveredAction.HoldSeconds);
         public string LastObservation { get; private set; } = "";
+        /// <summary>VR: the observation shown in the subtitle strip while it is fresh (no second floating text over the strip).</summary>
+        public string ActiveObservation => EmergencyVR.Desktop.GameplayVideoRecorder.Clock < bubbleUntil && (rig?.Manager?.IsRunning ?? false) ? LastObservation : null;
+        /// <summary>VR: punto fijo de la vista (encima de la franja de respuestas) donde se lee la observacion, en lugar de flotar sobre el paciente. Lo pone la interfaz.</summary>
+        public static Func<Vector3?> FixedTextAnchor;
         /// <summary>Zone actions completed in this run (used by the first-steps coach).</summary>
         public int PerformedCount { get; private set; }
         public IReadOnlyList<Zone> Zones => zones;
@@ -508,13 +512,13 @@ namespace EmergencyVR.Medical.Interaction
         void Update()
         {
             if (rig == null) return;
-            if (Time.unscaledTime >= lookupAt)
+            if (EmergencyVR.Desktop.GameplayVideoRecorder.Clock >= lookupAt)
             {
                 desktop = FindFirstObjectByType<DesktopDemoController>();
                 experience = FindFirstObjectByType<TrainingExperience>();
                 if (desktop == null && origin == null) origin = FindFirstObjectByType<XROrigin>();
                 tools = rig.GetComponentsInChildren<MedicalPhysicalTool>(true);
-                lookupAt = Time.unscaledTime + .5f;
+                lookupAt = EmergencyVR.Desktop.GameplayVideoRecorder.Clock + .5f;
             }
             var session = rig.Manager?.MedicalSession;
             if (!ReferenceEquals(session, attempt)) { attempt = session; submitted.Clear(); }
@@ -662,7 +666,7 @@ namespace EmergencyVR.Medical.Interaction
         void Drive(bool started, bool pressed)
         {
             if (!pressed) { holding = false; held = 0; waitRelease = false; return; }
-            if (waitRelease || Time.unscaledTime < cooldownUntil) return;
+            if (waitRelease || EmergencyVR.Desktop.GameplayVideoRecorder.Clock < cooldownUntil) return;
             if (started && !holding)
             {
                 if (tooFar)
@@ -678,7 +682,7 @@ namespace EmergencyVR.Medical.Interaction
             held += Time.deltaTime;
             if (held < hoveredAction.HoldSeconds) return;
             var perform = hoveredAction.Perform;
-            holding = false; held = 0; waitRelease = true; cooldownUntil = Time.unscaledTime + .35f;
+            holding = false; held = 0; waitRelease = true; cooldownUntil = EmergencyVR.Desktop.GameplayVideoRecorder.Clock + .35f;
             perform?.Invoke();
             if (perform != null) PerformedCount++;
             foreach (var zone in zones) zone.Invalidate();
@@ -756,7 +760,7 @@ namespace EmergencyVR.Medical.Interaction
             LastObservation = text;
             bubbleAnchor = anchor;
             bubble.text = Wrap(text, 34); bubbleShadow.text = bubble.text;
-            bubbleUntil = Time.unscaledTime + BubbleSeconds;
+            bubbleUntil = EmergencyVR.Desktop.GameplayVideoRecorder.Clock + BubbleSeconds;
         }
 
         static string Wrap(string text, int width)
@@ -788,7 +792,7 @@ namespace EmergencyVR.Medical.Interaction
             if (showFocus)
             {
                 focusRing.sharedMaterial = tooFar ? warning : accent;
-                DrawCircle(focusRing, hoveredPoint, hovered.Radius * .85f, Facing(hoveredPoint, eye), 1f, .004f + .0012f * Mathf.Sin(Time.unscaledTime * 6));
+                DrawCircle(focusRing, hoveredPoint, hovered.Radius * .85f, Facing(hoveredPoint, eye), 1f, .004f + .0012f * Mathf.Sin(EmergencyVR.Desktop.GameplayVideoRecorder.Clock * 6));
             }
             bool showProgress = showFocus && holding && hoveredAction.HoldSeconds > 0;
             progressArc.enabled = showProgress;
@@ -796,7 +800,8 @@ namespace EmergencyVR.Medical.Interaction
 
             // Guided practice: discreet rings on everything the learner can do near them.
             int ring = 0;
-            if (active && rig.TrainingMode)
+            // VR: la guia ya resalta la zona del paso; los aros de todas las zonas a la vez saturaban la vista.
+            if (active && rig.TrainingMode && IsDesktop)
                 foreach (var zone in zones)
                 {
                     if (zone == hovered || ring >= hintRings.Count) continue;
@@ -821,7 +826,8 @@ namespace EmergencyVR.Medical.Interaction
             }
 
             // VR: the action name floats next to the touched zone.
-            bool showLabel = active && !IsDesktop && showFocus;
+            // VR: sin texto flotante junto a la zona; la barra fija ya explica el gesto (a Juan no le gustan los textos que flotan).
+            bool showLabel = false;
             label.gameObject.SetActive(showLabel);
             if (showLabel)
             {
@@ -833,9 +839,11 @@ namespace EmergencyVR.Medical.Interaction
 
             // Observation bubble above the patient (or the device that answered).
             var anchor = bubbleAnchor?.Invoke();
-            bool showBubble = view != null && Time.unscaledTime < bubbleUntil && anchor != null && (rig.Manager?.IsRunning ?? false);
+            // In VR the observation is read in the subtitle strip (ActiveObservation); only the desktop draws it here.
+            bool showBubble = IsDesktop && view != null && EmergencyVR.Desktop.GameplayVideoRecorder.Clock < bubbleUntil && anchor != null && (rig.Manager?.IsRunning ?? false);
             bubble.gameObject.SetActive(showBubble);
-            if (showBubble) Billboard(bubble, anchor.Value + Vector3.up * .3f, eye);
+            var fixedAnchor = !IsDesktop && FixedTextAnchor != null ? FixedTextAnchor() : null;
+            if (showBubble) Billboard(bubble, fixedAnchor ?? anchor.Value + Vector3.up * .3f, eye);
         }
 
         MedicalPhysicalTool HeldTool()

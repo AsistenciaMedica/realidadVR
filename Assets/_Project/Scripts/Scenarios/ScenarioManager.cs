@@ -108,6 +108,9 @@ namespace EmergencyVR.Scenarios
             if(medicalDefinition!=null)
             {
                 var submittedAction=actionId=="demo.inspect"?(medicalSession.Capabilities.usesObservedPatientData?"AssessResponsiveness":"CheckResponsiveness"):actionId;
+                // Touching the patient body (XR select) is a generic contact, not a new decision: once the check is recorded,
+                // further touches (hands resting on the chest during CPR, re-selects every frame) must not be scored as duplicates.
+                if(actionId=="demo.inspect"&&System.Array.IndexOf(medicalSession.Completed,submittedAction)>=0) return false;
                 if(submittedAction=="AssistPatient" && medicalSession.Capabilities.usesPhysicalPositionConfirmation)
                 {
                     var body=GetComponent<EmergencyVR.Patient.Presentation.Case01PatientPresentation>();

@@ -17,7 +17,7 @@ namespace EmergencyVR.UI
             var runtime = Review.Manager.MedicalSession;
             VrTitle("Tu práctica, paso a paso");
             Label(content, string.IsNullOrEmpty(notice) ? "Outcome" : "Export notice", !string.IsNullOrEmpty(notice) ? notice : objectives ? LearnerTitle(Review.Selected.medical) :
-                Review.Score.ToString("0") + " / 100 · " + (result == null ? "Práctica de controles" : Friendly(result.outcome)),
+                Review.Score.ToString("0") + " / 100 · " + (result == null ? "Práctica de controles" : "Paciente: " + Friendly(result.outcome).ToLowerInvariant()),
                 36, 210, 928, 77, 29, Accent, true);
             var tabs = objectives ? new[] { "Objetivos", "Cronología", "Información", "Siguiente vez" } :
                 new[] { "Resumen", "Acciones", "Cronología", "Métricas", "Fuentes" };

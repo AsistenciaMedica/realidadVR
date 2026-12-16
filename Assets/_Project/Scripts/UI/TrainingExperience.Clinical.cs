@@ -164,6 +164,8 @@ namespace EmergencyVR.UI
         public string DisplayClinicalText(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return text ?? "";
+            // Authoring note of the scenario library, meaningless to the learner.
+            text = text.Replace(" Registro simulado.", "").Replace("Registro simulado.", "").Trim();
             int separator = text.IndexOf(':');
             string id = separator < 0 ? "" : text.Substring(0, separator);
             if (Review.ActionIds.Contains(id) && text.IndexOf("omisión crítica", StringComparison.OrdinalIgnoreCase) >= 0)

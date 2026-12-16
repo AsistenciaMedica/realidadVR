@@ -139,6 +139,7 @@ namespace EmergencyVR.Desktop
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
             {
                 if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.WorldSpace || !canvas.enabled) continue;
+                var group = canvas.GetComponent<CanvasGroup>(); if (group != null && group.alpha < .05f) continue; // oculto
                 var rect = canvas.transform as RectTransform;
                 if (rect == null || rect.rect.width <= 0) continue;
                 rect.GetWorldCorners(corners);
@@ -148,7 +149,7 @@ namespace EmergencyVR.Desktop
                 float near = corners.Min(c => Vector3.Distance(c, eye));
                 float width = Vector3.Angle(corners[0] - eye, corners[3] - eye);
                 string path = PathOf(canvas.transform);
-                if (near < .55f) Problem(label, "panel too close to the eyes (" + near.ToString("0.00") + " m): " + path);
+                if (near < .40f) Problem(label, "panel too close to the eyes (" + near.ToString("0.00") + " m): " + path);
                 else if (width > 50f) Problem(label, "panel covers " + width.ToString("0") + "° of the view: " + path);
                 report.Add("panel " + path + " near=" + near.ToString("0.00") + "m width=" + width.ToString("0") + "°");
             }

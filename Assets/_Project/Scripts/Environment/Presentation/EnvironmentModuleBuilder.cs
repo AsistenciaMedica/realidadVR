@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace EmergencyVR.Environment.Presentation
@@ -30,29 +30,23 @@ namespace EmergencyVR.Environment.Presentation
 
         void FirstAidStation(string id)
         {
-            if (id == "dental") return; // The preserved technical dental room still owns its clinical furniture.
-            if (id == "street") { StreetAidTrolley(); return; } // The kit needs a surface; a bare table made no sense on the pavement.
-            g.Cluster(id == "street" ? "Portable street assistance table" : id == "football" ? "Organizer first aid station" : "Public first aid station");
-            var centre = new Vector3(-1.8f, 0, 3.75f);
-            float width = id == "football" || id == "street" ? 1.85f : 1.25f;
-            B(centre + new Vector3(0, .92f, 0), new Vector3(width, .06f, .55f), id == "gym" ? "gymWood" : "wood");
-            foreach (float x in new[] { -.43f * width, .43f * width })
-                foreach (float z in new[] { -.20f, .20f })
-                    B(centre + new Vector3(x, .445f, z), new Vector3(.045f, .89f, .045f), id == "gym" ? "gymSteel" : "metal");
-            g.Solid("First aid station shelf", centre + new Vector3(0, .92f, 0), new Vector3(width, .06f, .55f));
-            if (id == "football" || id == "street")
-            {
-                return;
-            }
+            // The rescuer arrives with their own bag and sets it on the ground: no environment keeps a table or "station"
+            // for it. What a real place does have is a signed AED point: a wall cabinet at reception (gym, mall), on the
+            // pharmacy facade (street) and on the club house (football ground), built with their environment.
+            if (id != "gym" && id != "mall") return;
+            AedWallCabinet(new Vector3(-2.48f, 1.40f, 4.77f), id == "gym" ? .055f : .095f);
+        }
+
+        // Open-front cabinet with its green "DEA" panel; the real, grabbable AED stands on the shelf collider.
+        void AedWallCabinet(Vector3 cabinet, float textSize)
+        {
             g.Cluster("Wall AED cabinet");
-            var cabinet = new Vector3(-2.48f, 1.40f, 4.77f);
             B(cabinet + new Vector3(0, 0, .115f), new Vector3(.62f, .64f, .045f), "white");
             foreach (float x in new[] { -.30f, .30f }) B(cabinet + new Vector3(x, 0, 0), new Vector3(.035f, .64f, .28f), "white");
             foreach (float y in new[] { -.31f, .31f }) B(cabinet + new Vector3(0, y, 0), new Vector3(.62f, .035f, .28f), "white");
-            // Open front lets the real XR-grabbable DEA be removed; no decorative duplicate inside.
             g.Solid("AED cabinet shelf", cabinet + new Vector3(0, -.31f, 0), new Vector3(.62f, .035f, .28f));
             B(cabinet + new Vector3(0, .59f, .115f), new Vector3(.62f, .28f, .035f), "safetyGreen");
-            g.Text("DEA", cabinet + new Vector3(0, .59f, .093f), id == "gym" ? .055f : .095f, light: true);
+            g.Text("DEA", cabinet + new Vector3(0, .59f, .093f), textSize, light: true);
         }
 
         void Interior(string id)
@@ -398,43 +392,74 @@ namespace EmergencyVR.Environment.Presentation
             Goal(new Vector3(0, 0, 34), 0);
             Goal(new Vector3(0, 0, -14), 180);
             g.Cluster("Near training equipment");
+            // Training cones are left tidily on the touchline, beside the drainage strip, not in the middle of the pitch.
             for (int i = 0; i < 4; i++)
             {
-                // A drill line off to one side: the learner starts near the origin and must not stand among the cones.
-                var c = new Vector3(-7.4f + i * 1.1f, 0, -3.2f);
+                var c = new Vector3(-16.25f, 0, -9.5f + i * .8f);
                 Soft(c + Vector3.up * .017f, new Vector3(.25f, .035f, .25f), "accent");
                 g.Shape("cone", c + Vector3.up * .16f, new Vector3(.15f, .29f, .15f), "accent");
                 R(c + Vector3.up * .17f, new Vector3(.088f, .045f, .088f), "white");
             }
-            Ball(new Vector3(2.8f, .115f, -.30f));
+            Ball(new Vector3(6.4f, .115f, -2.2f));
             Ball(new Vector3(-2.7f, .115f, 2.6f));
             g.Cluster("Team bench");
-            Bench(new Vector3(-5.1f, 0, 2.1f), 3.8f, 90);
-            foreach (float z in new[] { .2f, 4f })
+            // The substitutes' dugout stands on the touchline, between the pitch line and the rail, facing the play.
+            const float bx = -16.5f, bz = 5.0f;
+            DugoutSeats(bx, bz);
+            foreach (float dz in new[] { -1.9f, 1.9f })
             {
-                T(new Vector3(-5.68f, 0, z), new Vector3(-5.68f, 2.02f, z), .045f, "metal");
-                T(new Vector3(-5.68f, 2.02f, z), new Vector3(-4.65f, 2.17f, z), .04f, "metal");
+                T(new Vector3(bx - .58f, 0, bz + dz), new Vector3(bx - .58f, 2.02f, bz + dz), .045f, "metal");
+                T(new Vector3(bx - .58f, 2.02f, bz + dz), new Vector3(bx + .45f, 2.17f, bz + dz), .04f, "metal");
             }
-            B(new Vector3(-5.18f, 2.16f, 2.1f), new Vector3(1.29f, .07f, 4.13f), "blue");
-            B(new Vector3(-5.69f, 1.35f, 2.1f), new Vector3(.045f, 1.37f, 4.03f), "glass");
-            Bottle(new Vector3(-4.87f, .48f, .7f), "blue");
-            Soft(new Vector3(-4.94f, .50f, 1.5f), new Vector3(.25f, .045f, .45f), "white");
-            Soft(new Vector3(-4.62f, .22f, 4.6f), new Vector3(.55f, .42f, .42f), "blue");
-            Soft(new Vector3(-4.62f, .448f, 4.6f), new Vector3(.57f, .055f, .43f), "white");
-            g.Solid("Team cooler", new Vector3(-4.62f, .24f, 4.6f), new Vector3(.6f, .48f, .46f));
+            B(new Vector3(bx - .08f, 2.16f, bz), new Vector3(1.29f, .07f, 4.13f), "blue");
+            B(new Vector3(bx - .59f, 1.35f, bz), new Vector3(.045f, 1.37f, 4.03f), "glass");
+            Bottle(new Vector3(bx + .62f, 0, bz - 1.95f), "blue");
+            Soft(new Vector3(bx + .35f, .22f, bz + 2.55f), new Vector3(.55f, .42f, .42f), "blue");
+            Soft(new Vector3(bx + .35f, .448f, bz + 2.55f), new Vector3(.57f, .055f, .43f), "white");
+            g.Solid("Team cooler", new Vector3(bx + .35f, .24f, bz + 2.55f), new Vector3(.6f, .48f, .46f));
             g.Cluster("Pitch perimeter");
             foreach (float x in new[] { -17.6f, 17.6f })
             {
                 for (int z = -16; z <= 36; z += 4) T(new Vector3(x, 0, z), new Vector3(x, 1.35f, z), .035f, "metal");
-                foreach (float y in new[] { .4f, 1.2f }) T(new Vector3(x, y, -16), new Vector3(x, y, 36), .028f, "metal");
-                g.Solid("Perimeter", new Vector3(x, .8f, 10), new Vector3(.12f, 1.6f, 52));
+                if (x > 0)
+                {
+                    foreach (float y in new[] { .4f, 1.2f }) T(new Vector3(x, y, -16), new Vector3(x, y, 36), .028f, "metal");
+                    g.Solid("Perimeter", new Vector3(x, .8f, 10), new Vector3(.12f, 1.6f, 52));
+                }
+                else
+                {
+                    // Gate between the posts at z -4 and 0: the way out to the club house and its AED.
+                    foreach (float y in new[] { .4f, 1.2f })
+                    {
+                        T(new Vector3(x, y, -16), new Vector3(x, y, -4), .028f, "metal");
+                        T(new Vector3(x, y, 0), new Vector3(x, y, 36), .028f, "metal");
+                    }
+                    g.Solid("Perimeter", new Vector3(x, .8f, -10), new Vector3(.12f, 1.6f, 12));
+                    g.Solid("Perimeter", new Vector3(x, .8f, 18), new Vector3(.12f, 1.6f, 36));
+                }
             }
             foreach (float z in new[] { -15.75f, 35.75f })
             {
                 for (int x = -16; x <= 16; x += 4) T(new Vector3(x, 0, z), new Vector3(x, 1.35f, z), .035f, "metal");
-                foreach (float y in new[] { .4f, 1.2f }) T(new Vector3(-17.6f, y, z), new Vector3(17.6f, y, z), .028f, "metal");
-                g.Solid("End perimeter", new Vector3(0, .8f, z), new Vector3(35.4f, 1.6f, .12f));
+                if (z > 0)
+                {
+                    foreach (float y in new[] { .4f, 1.2f }) T(new Vector3(-17.6f, y, z), new Vector3(17.6f, y, z), .028f, "metal");
+                    g.Solid("End perimeter", new Vector3(0, .8f, z), new Vector3(35.4f, 1.6f, .12f));
+                }
+                else
+                {
+                    // Service gate between the posts at x -4 and 0, where the ambulance backs in from the access road.
+                    foreach (float y in new[] { .4f, 1.2f })
+                    {
+                        T(new Vector3(-17.6f, y, z), new Vector3(-4, y, z), .028f, "metal");
+                        T(new Vector3(0, y, z), new Vector3(17.6f, y, z), .028f, "metal");
+                    }
+                    g.Solid("End perimeter", new Vector3(-10.85f, .8f, z), new Vector3(13.7f, 1.6f, .12f));
+                    g.Solid("End perimeter", new Vector3(8.85f, .8f, z), new Vector3(17.7f, 1.6f, .12f));
+                }
             }
+            ClubHouse();
+            ServiceRoad();
             g.Cluster("Far club facilities");
             B(new Vector3(-11, .75f, 33.8f), new Vector3(8, 1.5f, 1.7f), "stone");
             B(new Vector3(-11, 1.58f, 33.8f), new Vector3(8.5f, .16f, 2.1f), "navy");
@@ -455,6 +480,55 @@ namespace EmergencyVR.Environment.Presentation
             SmallStand();
             FootballGroundDetails();
             FootballTreeLine();
+        }
+
+        // Changing rooms of the club behind the left rail, opposite the gate in the fence. Its facade carries the signed AED
+        // cabinet (storage point of the football cases, see MedicalProcedureRig.FootballAEDSpot).
+        void ClubHouse()
+        {
+            g.Cluster("Club house");
+            const float face = -19f, z0 = -3f;
+            B(new Vector3(face - 2.5f, 1.55f, z0), new Vector3(5f, 3.1f, 8f), "facadeCream", true);
+            B(new Vector3(face + .04f, .22f, z0), new Vector3(.08f, .44f, 8.1f), "stone");
+            B(new Vector3(face - 2.3f, 3.2f, z0), new Vector3(5.6f, .18f, 8.8f), "navy");
+            B(new Vector3(face - 2.3f, 3.34f, z0), new Vector3(5.6f, .10f, .12f), "metal");
+            // Forecourt between the rail and the building.
+            B(new Vector3(-18.3f, .012f, z0), new Vector3(1.4f, .02f, 9f), "footballStand");
+            // Door and two windows with painted frames.
+            B(new Vector3(face + .03f, 1.05f, -6.0f), new Vector3(.06f, 2.1f, 1.10f), "roomDark");
+            B(new Vector3(face + .06f, 1.05f, -6.0f), new Vector3(.04f, 2.16f, 1.22f), "windowFrame");
+            B(new Vector3(face + .05f, 1.0f, -6.0f), new Vector3(.03f, 1.96f, 1.0f), "navy");
+            T(new Vector3(face + .09f, .95f, -5.62f), new Vector3(face + .09f, 1.25f, -5.62f), .02f, "metal");
+            foreach (float z in new[] { -4.2f, 0f })
+            {
+                B(new Vector3(face + .03f, 1.55f, z), new Vector3(.06f, .9f, 1.2f), "streetGlass");
+                B(new Vector3(face + .05f, 1.55f, z), new Vector3(.03f, .96f, 1.28f), "windowFrame");
+                B(new Vector3(face + .065f, 1.55f, z), new Vector3(.03f, .9f, 1.2f), "streetGlass");
+                B(new Vector3(face + .08f, 1.55f, z), new Vector3(.02f, .9f, .04f), "windowFrame");
+                B(new Vector3(face + .09f, 1.0f, z), new Vector3(.16f, .05f, 1.4f), "stone");
+            }
+            // Name band above the openings.
+            B(new Vector3(face + .06f, 2.62f, z0), new Vector3(.08f, .46f, 7.4f), "navy");
+            g.Text("VESTUARIOS", new Vector3(face + .105f, 2.62f, z0), .075f, -90, true);
+            // Signed AED cabinet between the windows, opposite the gate in the rail: open front, shelf at 1.10 m.
+            const float cz = -2.0f;
+            B(new Vector3(face + .03f, 1.40f, cz), new Vector3(.04f, .70f, .66f), "white");
+            foreach (float s in new[] { -.31f, .31f }) B(new Vector3(face + .20f, 1.40f, cz + s), new Vector3(.34f, .70f, .035f), "white");
+            B(new Vector3(face + .20f, 1.755f, cz), new Vector3(.34f, .035f, .66f), "white");
+            B(new Vector3(face + .17f, 1.0825f, cz), new Vector3(.34f, .035f, .60f), "white");
+            g.Solid("AED cabinet shelf", new Vector3(face + .17f, 1.0825f, cz), new Vector3(.34f, .035f, .60f));
+            B(new Vector3(face + .05f, 2.07f, cz), new Vector3(.08f, .54f, .66f), "safetyGreen");
+            g.Text("DEA", new Vector3(face + .095f, 2.14f, cz), .10f, -90, true);
+            g.Text("DESFIBRILADOR", new Vector3(face + .095f, 1.90f, cz), .022f, -90, true);
+        }
+
+        // Tarmac behind the service gate of the end fence: where the ambulance parks, rear doors towards the pitch.
+        void ServiceRoad()
+        {
+            g.Cluster("Club access road");
+            B(new Vector3(-2f, -.094f, -32f), new Vector3(6.4f, .2f, 32.2f), "streetAsphalt");
+            foreach (float x in new[] { -5.3f, 1.3f }) B(new Vector3(x, -.03f, -32f), new Vector3(.14f, .1f, 32.2f), "stone");
+            B(new Vector3(-2f, -.008f, -16.2f), new Vector3(4.6f, .04f, .9f), "footballStand");
         }
 
         // Generic hoardings (no real brands) along the right touchline and behind the far goal, outside the pitch markings.
@@ -556,10 +630,10 @@ namespace EmergencyVR.Environment.Presentation
                 g.Model("Field/poplar", new Vector3(x, 0, z), index * 67 % 360, new Vector3(0, height, 0), Material);
                 index++;
             }
-            for (int i = 0; i < 5; i++) Tree(-22.5f - (i % 2) * 1.4f, -8 + i * 10.5f);
+            for (int i = 1; i < 5; i++) Tree(-22.5f - (i % 2) * 1.4f, -8 + i * 10.5f); // none beside the club house
             for (int i = 0; i < 4; i++) Tree(26.5f + (i % 2) * 1.6f, -9 + i * 13.5f);
             for (int i = 0; i < 5; i++) Tree(-14 + i * 7f, 40.5f + (i % 2) * 1.5f);
-            for (int i = 0; i < 3; i++) Tree(-13 + i * 12.5f, -20.5f - (i % 2) * 1.5f);
+            for (int i = 0; i < 3; i++) if (i != 1) Tree(-13 + i * 12.5f, -20.5f - (i % 2) * 1.5f); // the middle one would stand on the access road
         }
 
         void FootballGroundDetails()
@@ -623,6 +697,28 @@ namespace EmergencyVR.Environment.Presentation
             for (int i = 0; i < 4; i++) Soft(P(0, .465f, -.185f + i * .12f), new Vector3(length, .05f, .10f), "wood", rotation);
             for (int i = 0; i < 3; i++) Soft(P(0, .64f + i * .13f, .225f), new Vector3(length, .10f, .045f), "wood", rotation);
             g.Solid("Bench", P(0, .46f, 0), new Vector3(length, .92f, .53f), rotation);
+        }
+
+        /// <summary>Substitutes' seats of a pitch dugout: a row of moulded plastic bucket seats (club colour, no timber) bolted to a
+        /// steel beam on legs, back towards the glass, seat top at 50 cm. Facing +X (the pitch). No colliders at all: the learner
+        /// kneels and walks right there when Daniel (seated on the middle seat, which brings its own support collider) is helped down.</summary>
+        void DugoutSeats(float bx, float bz)
+        {
+            const float pitch = .70f;
+            T(new Vector3(bx - .02f, .31f, bz - 1.9f), new Vector3(bx - .02f, .31f, bz + 1.9f), .04f, "metal");
+            foreach (float dz in new[] { -1.75f, 0f, 1.75f })
+            {
+                T(new Vector3(bx - .02f, .05f, bz + dz), new Vector3(bx - .02f, .31f, bz + dz), .03f, "metal");
+                T(new Vector3(bx - .22f, .02f, bz + dz), new Vector3(bx + .20f, .02f, bz + dz), .03f, "metal");
+            }
+            for (int k = -2; k <= 2; k++)
+            {
+                float z = bz + k * pitch;
+                Soft(new Vector3(bx, .475f, z), new Vector3(.44f, .05f, .46f), "blue");
+                Soft(new Vector3(bx + .13f, .42f, z), new Vector3(.17f, .06f, .44f), "blue");
+                Soft(new Vector3(bx - .245f, .70f, z), new Vector3(.05f, .36f, .46f), "blue");
+                Soft(new Vector3(bx - .235f, .50f, z), new Vector3(.07f, .10f, .20f), "blue");
+            }
         }
 
         void Dumbbell(Vector3 c, float width)

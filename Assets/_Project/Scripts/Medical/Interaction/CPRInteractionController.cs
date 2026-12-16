@@ -21,7 +21,7 @@ namespace EmergencyVR.Medical.Interaction
         public const int CompressionsPerCycle=30;
         public const float MetronomeRate=110;
         /// <summary>The rhythm panel is shown while the patient needs CPR and the learner has hands on or near the chest (and for 8 s after).</summary>
-        public bool FeedbackVisible => CanCompress&&(manualContact||proximityContact||Time.unscaledTime-lastContactAt<8f);
+        public bool FeedbackVisible => CanCompress&&(manualContact||proximityContact||EmergencyVR.Desktop.GameplayVideoRecorder.Clock-lastContactAt<8f);
         public bool Touching => manualContact||proximityContact;
         public bool HasManualContact => manualContact;
         public string LastSource => lastSource;
@@ -32,7 +32,7 @@ namespace EmergencyVR.Medical.Interaction
         /// <summary>The depth comes from controller travel, not from a mouse drag, so it is shown to the learner as a measure.</summary>
         public bool DepthIsMeasured => lastSource!="WINDOWS_POINTER"&&lastSource!="NONE";
         // Real time, like the metronome the learner follows (the simulation clock can be accelerated by the scenario).
-        double Clock => Time.unscaledTimeAsDouble;
+        double Clock => EmergencyVR.Desktop.GameplayVideoRecorder.ClockDouble;
         /// <summary>Compressions per minute over the last compressions; 0 while there is no recent rhythm.</summary>
         public float LiveRate
         {
@@ -48,7 +48,7 @@ namespace EmergencyVR.Medical.Interaction
         /// <summary>The learner has hands on the chest and is allowed to compress: the metronome sounds. It stops in the pauses
         /// (hands lifted for more than 1.2 s, AED analysis or shock, patient no longer needing CPR, paused session).</summary>
         public bool CompressionActive =>
-            rig!=null&&CanCompress&&!DeviceRequiresNoContact&&!rig.Manager.IsPaused&&(manualContact||Time.unscaledTime-lastContactAt<1.2f);
+            rig!=null&&CanCompress&&!DeviceRequiresNoContact&&!rig.Manager.IsPaused&&(manualContact||EmergencyVR.Desktop.GameplayVideoRecorder.Clock-lastContactAt<1.2f);
         public bool WindowsEngaged {get;private set;}
         public CPRMetrics Metrics => evaluator.Metrics;
         public Transform ChestAnchor => visuals.ChestAnchor;
@@ -82,7 +82,7 @@ namespace EmergencyVR.Medical.Interaction
         public bool DeviceRequiresNoContact => rig!=null&&rig.AED!=null&&rig.AED.RequiresNoContact;
         float lastCompressionAt=-10;
         /// <summary>A compression cycle was completed in the last 1.6 s (real time): the learner is doing CPR now.</summary>
-        public bool RecentlyCompressing => Time.unscaledTime-lastCompressionAt<1.6f;
+        public bool RecentlyCompressing => EmergencyVR.Desktop.GameplayVideoRecorder.Clock-lastCompressionAt<1.6f;
         public void SetProximityContact(bool touching) {proximityContact=touching;}
         public void SetWindowsEngaged(bool enabled){WindowsEngaged=enabled;if(!enabled)ReleaseContact();}
         public void Feed(float depth,float error,float angle,bool bothHands,string source)
@@ -95,7 +95,7 @@ namespace EmergencyVR.Medical.Interaction
                 rig.Hint="Retira las manos durante el análisis y antes de una descarga.";return;
             }
             shownDepth=Mathf.Clamp(depth,0,.075f);visuals.SetCompressionDepth(shownDepth);
-            lastContactAt=Time.unscaledTime;cyclePeak=Mathf.Max(cyclePeak,shownDepth);
+            lastContactAt=EmergencyVR.Desktop.GameplayVideoRecorder.Clock;cyclePeak=Mathf.Max(cyclePeak,shownDepth);
             lastError=error;lastAngle=angle;lastBothHands=bothHands;lastSource=source;hasSample=true;
             if(evaluator.Sample(rig.Manager.SimulationClock,shownDepth,error,angle,bothHands,source))CompletedCycle();
             if(rig.TrainingMode)rig.Hint=error>rig.Settings.maximumHandError?"Centra ambas manos sobre el tórax.":$"Compresiones: {Metrics.compressions} · recorrido virtual {shownDepth*100:0.0} cm";
@@ -117,7 +117,7 @@ namespace EmergencyVR.Medical.Interaction
             // Both pointer recoil and physical release pass through the same completion path.
             // Evaluator emits once per cycle, so a Feed(0) followed by ReleaseContact cannot double-count.
             if(!CanCompress||DeviceRequiresNoContact)return;
-            lastCompressionAt=Time.unscaledTime;
+            lastCompressionAt=EmergencyVR.Desktop.GameplayVideoRecorder.Clock;
             RegisterBeat();
             rig.SubmitNext("StartCPR");rig.SubmitNext("ChestCompression");rig.SubmitNext("ContinueCPR");
             rig.Audio.Pulse(.045f,180);MedicalHaptics.Pulse(.2f,.035f);

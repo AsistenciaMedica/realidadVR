@@ -25,8 +25,13 @@ namespace EmergencyVR.XR
             if (interactable != null) interactable.selectEntered.RemoveListener(OnSelected);
         }
 
+        float lastSubmit = -10f;
+
         void OnSelected(SelectEnterEventArgs args)
         {
+            // A hand resting on the body can re-enter selection every frame; one contact is one action.
+            if (Time.unscaledTime - lastSubmit < 1.5f) return;
+            lastSubmit = Time.unscaledTime;
             if (scenarioManager != null) scenarioManager.SubmitAction(actionId);
         }
     }

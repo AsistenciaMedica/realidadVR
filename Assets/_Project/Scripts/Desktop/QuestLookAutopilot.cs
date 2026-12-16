@@ -28,7 +28,7 @@ namespace EmergencyVR.Desktop
     ///   -vital-vr-autopilot &lt;dir&gt;            activa el piloto y guarda capturas PNG y result.txt en &lt;dir&gt;
     ///   -vital-vr-autopilot-case &lt;id&gt;        una sola prueba (street-dizziness, gym-arrest, football-choking...)
     ///   -vital-vr-autopilot-from-start        empieza en la pantalla inicial con el tutorial de controles
-    /// Todo el ritmo usa Time.unscaledDeltaTime (compatible con Time.captureFramerate); no acelera el tiempo clinico.
+    /// Todo el ritmo usa GameplayVideoRecorder.ClockDelta (compatible con Time.captureFramerate); no acelera el tiempo clinico.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class QuestLookAutopilot : MonoBehaviour
@@ -45,6 +45,7 @@ namespace EmergencyVR.Desktop
             public Vector3 Pos, Vel, TargetPos;
             public Quaternion Rot = Quaternion.identity, TargetRot = Quaternion.identity;
             public bool Rest = true, Direct;
+            public float Roll;
         }
 
         public static bool Requested => System.Environment.GetCommandLineArgs().Contains(Argument);
@@ -60,8 +61,9 @@ namespace EmergencyVR.Desktop
         // Pose del alumno (suavizada): cabeza y dos mandos.
         Vector3 headPos, headVel, headTarget;
         Quaternion headRot = Quaternion.identity, headRotTarget = Quaternion.identity;
-        readonly Limb left = new Limb { Node = XRNode.LeftHand, Offset = new Vector3(-.24f, -.38f, .35f) };
-        readonly Limb right = new Limb { Node = XRNode.RightHand, Offset = new Vector3(.24f, -.38f, .35f) };
+        // Reposo relajado: manos bajas a los lados (antes iban estiradas delante y abrian el menu de muñeca sin querer).
+        readonly Limb left = new Limb { Node = XRNode.LeftHand, Offset = new Vector3(-.21f, -.55f, .16f), Roll = 12 };
+        readonly Limb right = new Limb { Node = XRNode.RightHand, Offset = new Vector3(.21f, -.55f, .16f), Roll = -12 };
         bool poseReady, ok;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -170,7 +172,7 @@ namespace EmergencyVR.Desktop
 
         void Log(string message)
         {
-            string line = "[" + Time.unscaledTime.ToString("0.0") + "] " + message;
+            string line = "[" + GameplayVideoRecorder.Clock.ToString("0.0") + "]" + (GameplayVideoRecorder.Active ? "[v" + GameplayVideoRecorder.FramesWritten + "]" : "") + " " + message;
             log.Add(line); Debug.Log("AUTOPILOT " + line);
             try { File.AppendAllText(Path.Combine(output, "autopilot.log"), line + "\n"); } catch (IOException) { }
         }
@@ -196,10 +198,10 @@ namespace EmergencyVR.Desktop
 
         IEnumerator Boot()
         {
-            float t0 = Time.unscaledTime;
+            float t0 = GameplayVideoRecorder.Clock;
             while ((sim = QuestLookSimulation.Instance) == null || (flow = FindFirstObjectByType<TrainingExperience>()) == null || flow.Review == null)
             {
-                if (Time.unscaledTime - t0 > 40) throw new TimeoutException("No arranca la vista Quest o el flujo de entrenamiento.");
+                if (GameplayVideoRecorder.Clock - t0 > 40) throw new TimeoutException("No arranca la vista Quest o el flujo de entrenamiento.");
                 yield return null;
             }
             sim.ManualControlsEnabled = false; Focus();
@@ -249,8 +251,8 @@ namespace EmergencyVR.Desktop
             yield return LookAtPoint(tutorial.TouchTarget.position);
             yield return Seconds(1.2f);
             yield return Capture("tutorial-2-tocar");
-            float t0 = Time.unscaledTime;
-            while (tutorial.Step == XRIntroStep.Touch && Time.unscaledTime - t0 < 14)
+            float t0 = GameplayVideoRecorder.Clock;
+            while (tutorial.Step == XRIntroStep.Touch && GameplayVideoRecorder.Clock - t0 < 14)
             {
                 AimHand(right, tutorial.TouchTarget.position, HandRotation(tutorial.TouchTarget.position));
                 yield return HandArrive(right, 3);
@@ -266,15 +268,15 @@ namespace EmergencyVR.Desktop
             yield return LookAtPoint(pad);
             yield return Seconds(1.2f);
             yield return Capture("tutorial-3-empujar");
-            t0 = Time.unscaledTime;
-            while (tutorial.Step == XRIntroStep.Push && Time.unscaledTime - t0 < 14)
+            t0 = GameplayVideoRecorder.Clock;
+            while (tutorial.Step == XRIntroStep.Push && GameplayVideoRecorder.Clock - t0 < 14)
             {
                 var up = pad + Vector3.up * .09f; var down = pad + Vector3.up * .02f;
                 AimHand(left, up + Vector3.left * .06f, HandRotation(pad)); AimHand(right, up + Vector3.right * .06f, HandRotation(pad));
                 yield return HandArrive(left, 3); yield return HandArrive(right, 3);
                 sim.SetGrip(XRNode.LeftHand, true); sim.SetGrip(XRNode.RightHand, true); yield return Seconds(.3f);
                 left.Direct = right.Direct = true;
-                for (float s = 0; s < .6f; s += Time.unscaledDeltaTime)
+                for (float s = 0; s < .6f; s += GameplayVideoRecorder.ClockDelta)
                 {
                     float k = Mathf.SmoothStep(0, 1, s / .6f);
                     left.TargetPos = Vector3.Lerp(up, down, k) + Vector3.left * .06f; right.TargetPos = Vector3.Lerp(up, down, k) + Vector3.right * .06f;
@@ -293,10 +295,10 @@ namespace EmergencyVR.Desktop
 
         IEnumerator NavigateToTraining(string id, string environment)
         {
-            float t0 = Time.unscaledTime; var seen = new HashSet<ExperiencePage>();
+            float t0 = GameplayVideoRecorder.Clock; var seen = new HashSet<ExperiencePage>();
             while (flow.Page != ExperiencePage.Training)
             {
-                if (Time.unscaledTime - t0 > 90) throw new TimeoutException("El menu no llega al entrenamiento desde " + flow.Page);
+                if (GameplayVideoRecorder.Clock - t0 > 90) throw new TimeoutException("El menu no llega al entrenamiento desde " + flow.Page);
                 if (flow.IsTransitioning) { yield return null; continue; }
                 string target = null;
                 switch (flow.Page)
@@ -357,10 +359,10 @@ namespace EmergencyVR.Desktop
         {
             var guide = flow.Guide;
             if (guide == null) throw new InvalidOperationException("No hay guia.");
-            float caseStart = Time.unscaledTime; finishSeen = false; lastId = lastKey = ""; int count = 0;
+            float caseStart = GameplayVideoRecorder.Clock; finishSeen = false; lastId = lastKey = ""; int count = 0;
             while (flow.Page == ExperiencePage.Training || flow.Page == ExperiencePage.Pause)
             {
-                if (Time.unscaledTime - caseStart > 1500) throw new TimeoutException("La prueba supera 25 min sin llegar al final.");
+                if (GameplayVideoRecorder.Clock - caseStart > 1500) throw new TimeoutException("La prueba supera 25 min sin llegar al final.");
                 if (flow.Page == ExperiencePage.Pause)
                 {
                     // El visor pausa el caso si la ventana pierde el foco: se reanuda como lo haria el alumno.
@@ -370,16 +372,16 @@ namespace EmergencyVR.Desktop
                     yield return Seconds(.5f); continue;
                 }
                 pauseLogged = false;
-                if (Time.unscaledTime >= nextFocusAt) { nextFocusAt = Time.unscaledTime + 1.5f; if (!Application.isFocused) { Log("Sin foco; ventana activa: " + ForegroundTitle()); Focus(); } }
+                if (GameplayVideoRecorder.Clock >= nextFocusAt) { nextFocusAt = GameplayVideoRecorder.Clock + 1.5f; if (!Application.isFocused) { Log("Sin foco; ventana activa: " + ForegroundTitle()); Focus(); } }
                 var step = guide.Current;
                 if (step == null) { yield return Seconds(.3f); continue; }
                 if (step.Id == "finish") { finishSeen = true; break; }
-                if (step.Id != lastId) { lastId = step.Id; stepStart = Time.unscaledTime; count++; Log("Paso " + guide.StepNumber + "/" + guide.StepCount + " [" + step.Id + "] " + step.Title); }
+                if (step.Id != lastId) { lastId = step.Id; stepStart = GameplayVideoRecorder.Clock; count++; Log("Paso " + guide.StepNumber + "/" + guide.StepCount + " [" + step.Id + "] " + step.Title); }
                 bool changedKey = step.Key != lastKey; lastKey = step.Key;
                 if (changedKey) yield return ReadCard(step);
                 if (guide.Current != step && guide.Current != null && guide.Current.Id != step.Id) continue;
                 float limit = IsWaiting(step) ? 900 : 150;
-                if (Time.unscaledTime - stepStart > limit) throw new TimeoutException("Paso atascado: " + step.Id + " (" + step.Key + ")");
+                if (GameplayVideoRecorder.Clock - stepStart > limit) throw new TimeoutException("Paso atascado: " + step.Id + " (" + step.Key + ")");
                 yield return Perform(step);
             }
             if (!finishSeen && (flow.Page == ExperiencePage.Training || flow.Page == ExperiencePage.Pause)) throw new InvalidOperationException("Fin sin llegar al paso final.");
@@ -393,7 +395,7 @@ namespace EmergencyVR.Desktop
         {
             // La barra de la guia esta fija abajo en la vista: se lee con los ojos, sin mover la cabeza. Se mira al paciente.
             var point = PatientPoint();
-            if (point.HasValue) { var d = point.Value - headTarget; if (d.sqrMagnitude > .0004f) headRotTarget = Quaternion.LookRotation(d, Vector3.up); }
+            if (point.HasValue) { var d = point.Value - headTarget; if (d.sqrMagnitude > .0004f) headRotTarget = HeadLook(d); }
             yield return Seconds(2.4f);
             yield return Capture(step.Id + "-leer");
         }
@@ -414,10 +416,10 @@ namespace EmergencyVR.Desktop
             if (step.Gesture == GuideGesture.LeanIn) { yield return LeanIn(step, stop); yield break; }
             if (!string.IsNullOrEmpty(step.Zone) && step.Gesture != GuideGesture.None)
             {
-                float t0 = Time.unscaledTime;
+                float t0 = GameplayVideoRecorder.Clock;
                 yield return ZoneGesture(step, stop);
                 // Sin respuesta tras el gesto: la misma accion existe en el panel y llega al mismo sitio.
-                if (!stop() && step.Controls != null && Time.unscaledTime - t0 > 6) { Log("Respaldo por el panel: " + step.Id); yield return PressControl(step); }
+                if (!stop() && step.Controls != null && GameplayVideoRecorder.Clock - t0 > 6) { Log("Respaldo por el panel: " + step.Id); yield return PressControl(step); }
                 yield break;
             }
             if (step.Key == "a-hands-off" || step.Key == "a-handover-wait" || step.Key == "c-wait" || step.Key == "d-wait")
@@ -448,11 +450,11 @@ namespace EmergencyVR.Desktop
         IEnumerator ZoneBubble(GuidedPracticeDirector.Step step, Func<bool> stop)
         {
             var hands = flow.Guide.Rig.HandsOn;
-            float t0 = Time.unscaledTime; Vector3 p;
-            while (!hands.TryGetZonePoint(step.Zone, out p, out _) || !hands.ZoneActionable(step.Zone)) { if (stop() || Time.unscaledTime - t0 > 8) yield break; yield return null; }
+            float t0 = GameplayVideoRecorder.Clock; Vector3 p;
+            while (!hands.TryGetZonePoint(step.Zone, out p, out _) || !hands.ZoneActionable(step.Zone)) { if (stop() || GameplayVideoRecorder.Clock - t0 > 8) yield break; yield return null; }
             RestHand(left); RestHand(right);
             yield return Approach(p, 2.4f, 1.6f);
-            var look = p + Vector3.up * .2f - headTarget; headRotTarget = Quaternion.LookRotation(look, Vector3.up);
+            var look = p + Vector3.up * .2f - headTarget; headRotTarget = HeadLook(look);
             yield return HeadArrive(6, positionToo: false);
             yield return WaitFor(() => flow.BubbleNames.Contains("Zone " + step.Zone), 4);
             yield return Seconds(.8f);
@@ -489,7 +491,12 @@ namespace EmergencyVR.Desktop
             var guide = flow.Guide;
             if (step.Controls == null) yield break;
             if (step.Controls.Any(n => n.StartsWith("Phone") || n.StartsWith("Call option")) && !flow.PhoneRaised && !flow.Review.Procedures.Manager.IsPaused) yield return TakePhone();
-            if (!flow.PhoneRaised && phoneGripHeld) { sim.SetGrip(XRNode.LeftHand, false); phoneGripHeld = false; RestHand(left); }            string name = null;
+            if (!flow.PhoneRaised && phoneGripHeld) { sim.SetGrip(XRNode.LeftHand, false); phoneGripHeld = false; RestHand(left); }
+            // Arrodillado pegado a un paciente en el suelo, la franja queda baja y el rayo choca con su cuerpo: para hablar o
+            // esperar, el rescatador se incorpora y da medio paso atras, como haria cualquiera.
+            var patient = PatientPoint();
+            if (headTarget.y < 1.2f && patient.HasValue && patient.Value.y < .6f) yield return Approach(patient.Value, .75f, 1.5f);
+            string name = null;
             yield return Press(() => { var b = flow.ControlPath(step.Controls); name = b == null ? null : b.name; return b; }, "guia:" + step.Id,
                 hold: false, holdWhile: null);
             if (name == null) { yield return Seconds(.4f); yield break; }
@@ -505,12 +512,12 @@ namespace EmergencyVR.Desktop
             if (body == null) yield break;
             var button = flow.ControlPath(new[] { "Action AssistPatient" });
             // El primer toque ya inicio la ayuda: se vuelve a apuntar al boton y se mantiene el gatillo.
-            float t0 = Time.unscaledTime;
-            while (button == null && Time.unscaledTime - t0 < 3) { button = flow.ControlPath(new[] { "Action AssistPatient" }); yield return null; }
+            float t0 = GameplayVideoRecorder.Clock;
+            while (button == null && GameplayVideoRecorder.Clock - t0 < 3) { button = flow.ControlPath(new[] { "Action AssistPatient" }); yield return null; }
             if (button == null || body.FinalPositionValidated) yield break;
             float nextLog = 0;
             yield return Press(() => flow.ControlPath(new[] { "Action AssistPatient" }), "AssistPatient",
-                hold: true, holdWhile: () => { if (Time.unscaledTime > nextLog) { nextLog = Time.unscaledTime + 2; Log("Ayuda a tumbarse: asistiendo=" + body.IsAssisting + ", progreso=" + body.Progress.ToString("0.00") + ", " + body.Instruction); } return !body.FinalPositionValidated && flow.Page == ExperiencePage.Training && Time.unscaledTime - t0 < body.assistanceSeconds + 14; });
+                hold: true, holdWhile: () => { if (GameplayVideoRecorder.Clock > nextLog) { nextLog = GameplayVideoRecorder.Clock + 2; Log("Ayuda a tumbarse: asistiendo=" + body.IsAssisting + ", progreso=" + body.Progress.ToString("0.00") + ", " + body.Instruction); } return !body.FinalPositionValidated && flow.Page == ExperiencePage.Training && GameplayVideoRecorder.Clock - t0 < body.assistanceSeconds + 14; });
         }
 
         Button Find(string name)
@@ -527,15 +534,15 @@ namespace EmergencyVR.Desktop
             sim.SetTrigger(XRNode.RightHand, false);
             var rays = FindObjectsByType<NearFarInteractor>(FindObjectsSortMode.None)
                 .Where(r => r.handedness == InteractorHandedness.Right && r.enableUIInteraction).ToArray();
-            Button button = null; int stable = 0; float t0 = Time.unscaledTime; bool straight = false;
+            Button button = null; int stable = 0; float t0 = GameplayVideoRecorder.Clock; bool straight = false;
             bool wrist = false; // solo Pausa, Finalizar, Guia y Repetir estan en la muñeca izquierda; lo demas son burbujas
-            while (Time.unscaledTime - t0 < 8 && stable < 3)
+            while (GameplayVideoRecorder.Clock - t0 < 8 && stable < 3)
             {
                 if (flow.IsTransitioning) { stable = 0; yield return null; continue; }
                 var current = get();
                 if (current != button) { button = current; stable = 0; }
                 // El panel de la muñeca esta oculto con la mano baja: se gira para que aparezca antes de buscar el boton.
-                if (button == null && (label == "Finish training" || label == "Pause training" || label == "Toggle guide" || label == "Repeat instruction")) RaiseWrist();
+                if (button == null && left.Rest && (label == "Finish training" || label == "Pause training" || label == "Toggle guide" || label == "Repeat instruction")) RaiseWrist();
                 if (button == null) { yield return null; continue; }
                 Canvas.ForceUpdateCanvases();
                 var center = button.transform.TransformPoint(((RectTransform)button.transform).rect.center);
@@ -544,14 +551,14 @@ namespace EmergencyVR.Desktop
                 bool strip = flow.BubbleNames.Contains(button.name);
                 right.Rest = false; right.Direct = false;
                 wrist = flow.UsesSidePanel && (button.name == "Pause training" || button.name == "Finish training" || button.name == "Toggle guide" || button.name == "Repeat instruction");
-                if (wrist) RaiseWrist();
+                if (wrist && left.Rest) RaiseWrist();   // una sola vez: si se recalcula con la cabeza girando, el panel nunca se queda quieto
                 Vector3 position;
                 if (straight) position = center - forward * .8f;
                 else position = headTarget + Quaternion.Euler(0, headRot.eulerAngles.y, 0) * new Vector3(.22f, -.26f, .36f);
                 right.TargetPos = position;
                 right.TargetRot = straight ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.LookRotation(center - position, Vector3.up);
                 // La franja de dialogo y la muñeca no se persiguen con la cabeza: la franja sigue a la vista y se alcanza con la mano.
-                if (!strip) headRotTarget = Quaternion.LookRotation(center - headTarget, Vector3.up);
+                if (!strip && !wrist) headRotTarget = HeadLook(center - headTarget);
                 yield return null;
                 if (flow.IsTransitioning || button == null || !button.gameObject.activeInHierarchy || get() != button) { stable = 0; continue; }
                 bool hovered = false;
@@ -562,8 +569,12 @@ namespace EmergencyVR.Desktop
                     var hitButton = hit.gameObject == null ? null : hit.gameObject.GetComponentInParent<Button>();
                     if (ray.TryGetCurveEndPoint(out _) == EndPointType.UI && hitButton == button) { hovered = true; break; }
                 }
-                stable = hovered ? stable + 1 : 0;
-                if (!straight && Time.unscaledTime - t0 > 3.5f) straight = true;
+                // Solo cuenta con las dos manos quietas: si la mano (o el panel de la muñeca que lleva encima) aun se esta
+                // colocando, el sistema de interfaz toma el gatillo por un arrastre y no hay clic (pasaba al grabar el video).
+                bool settled = (right.Pos - right.TargetPos).sqrMagnitude < .004f * .004f && right.Vel.sqrMagnitude < .02f * .02f &&
+                    (!wrist || (left.Pos - left.TargetPos).sqrMagnitude < .004f * .004f && left.Vel.sqrMagnitude < .02f * .02f);
+                stable = hovered && settled ? stable + 1 : 0;
+                if (!straight && GameplayVideoRecorder.Clock - t0 > 3.5f) straight = true;
             }
             if (stable < 3 || button == null)
             {
@@ -583,8 +594,8 @@ namespace EmergencyVR.Desktop
             sim.SetTrigger(XRNode.RightHand, true);
             if (hold)
             {
-                float h0 = Time.unscaledTime;
-                while ((holdWhile == null || holdWhile()) && Time.unscaledTime - h0 < 30) yield return null;
+                float h0 = GameplayVideoRecorder.Clock;
+                while ((holdWhile == null || holdWhile()) && GameplayVideoRecorder.Clock - h0 < 30) yield return null;
             }
             else yield return Seconds(.12f);
             sim.SetTrigger(XRNode.RightHand, false);
@@ -621,6 +632,14 @@ namespace EmergencyVR.Desktop
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
+        /// <summary>Mirada sin alabeo: yaw y cabeceo limitados (una persona no mira en vertical ni tumba la cabeza). LookRotation con una direccion casi vertical daba vistas giradas 90 grados en el video.</summary>
+        Quaternion HeadLook(Vector3 d)
+        {
+            var flat = Flat(d); float yaw = flat.sqrMagnitude > .0001f ? Mathf.Atan2(flat.x, flat.z) * Mathf.Rad2Deg : headRot.eulerAngles.y;
+            float pitch = -Mathf.Atan2(d.y, Mathf.Max(flat.magnitude, .0001f)) * Mathf.Rad2Deg;
+            return Quaternion.Euler(Mathf.Clamp(pitch, -50f, 72f), yaw, 0);
+        }
+
         /// <summary>Camina (suave) hasta quedar a esa distancia horizontal del punto, mirando hacia el.</summary>
         IEnumerator Approach(Vector3 point, float distance, float height = -1)
         {
@@ -632,35 +651,61 @@ namespace EmergencyVR.Desktop
                 headTarget = new Vector3(pos.x, height > 0 ? height : headTarget.y, pos.z);
             }
             else if (height > 0) headTarget = new Vector3(headTarget.x, height, headTarget.z);
-            headRotTarget = Quaternion.LookRotation(point - headTarget, Vector3.up);
+            headRotTarget = HeadLook(point - headTarget);
             yield return HeadArrive(14);
         }
 
         IEnumerator LookAtPoint(Vector3 point)
         {
             var d = point - headTarget; if (d.sqrMagnitude < .0004f) yield break;
-            headRotTarget = Quaternion.LookRotation(d, Vector3.up);
+            headRotTarget = HeadLook(d);
             yield return HeadArrive(4, positionToo: false);
         }
 
         IEnumerator ZoneGesture(GuidedPracticeDirector.Step step, Func<bool> stop)
         {
             var hands = flow.Guide.Rig.HandsOn;
-            float t0 = Time.unscaledTime; Vector3 p; float radius;
+            float t0 = GameplayVideoRecorder.Clock; Vector3 p; float radius;
             while (!hands.TryGetZonePoint(step.Zone, out p, out radius) || !hands.ZoneActionable(step.Zone))
             {
-                if (stop() || Time.unscaledTime - t0 > 6) yield break;
+                if (stop() || GameplayVideoRecorder.Clock - t0 > 6) yield break;
                 yield return null;
             }
-            float height = Mathf.Clamp(p.y + .75f, 1.05f, 1.6f);
-            float distance = step.Zone == "witness" || step.Zone == "paramedic" ? 1.1f : (step.Zone.StartsWith("aed") || step.Zone.StartsWith("tool") ? .75f : .6f);
+            // Paciente en el suelo: arrodillado cerca (con .6 m los brazos no llegaban sin estirarse). Sentado o de pie: a un paso,
+            // de frente, sin meter la cabeza en la suya.
+            bool floor = p.y < .55f;
+            float height = floor ? Mathf.Clamp(p.y + .65f, .95f, 1.6f) : Mathf.Clamp(p.y + .45f, 1.35f, 1.65f);
+            float distance = step.Zone == "witness" || step.Zone == "paramedic" ? 1.1f : (step.Zone.StartsWith("aed") || step.Zone.StartsWith("tool") ? .75f : floor ? .3f : .62f);
+            // Atragantamiento: tras las maniobras se reevalua DE FRENTE (la guia dice «Ponte delante»), no desde la espalda.
+            var choke = flow.Guide.Rig.Choking;
+            if (choke != null && choke.IsChokingCase && step.Zone == "shoulders" && !floor)
+            {
+                var front = Flat(choke.Anterior);
+                if (front.sqrMagnitude > 1e-4f && Vector3.Dot(Flat(headTarget - p), front) < .1f)
+                {
+                    // La rodea por su costado (sin atravesarla) y queda delante.
+                    front.Normalize(); var aside = Vector3.Cross(Vector3.up, front).normalized;
+                    if (Vector3.Dot(aside, Flat(headTarget - p)) < 0) aside = -aside;
+                    headTarget = new Vector3(p.x, height, p.z) + aside * .85f; headRotTarget = HeadLook(p - headTarget);
+                    yield return HeadArrive(8);
+                    headTarget = new Vector3(p.x, height, p.z) + front * (distance + .6f);
+                }
+            }
             yield return Approach(p, distance, height);
             sim.SetGrip(XRNode.LeftHand, false); sim.SetGrip(XRNode.RightHand, false);
             // La mano llega al punto con la palma hacia el paciente.
             right.Rest = false; right.Direct = false;
-            Func<Vector3> pointNow = () => hands.TryGetZonePoint(step.Zone, out var q, out _) ? q : p;
+            // La mano se apoya SOBRE la ropa: el punto de la zona esta en la superficie del cuerpo, asi que se para unos cm antes,
+            // del lado del rescatador (el contacto se acepta dentro del margen de HandsOnInteraction).
+            Func<Vector3> pointNow = () =>
+            {
+                var q = hands.TryGetZonePoint(step.Zone, out var z, out _) ? z : p;
+                if (step.Zone == "witness" || step.Zone == "paramedic" || step.Zone.StartsWith("aed") || step.Zone.StartsWith("tool")) return q;
+                var toward = headTarget - q; toward.y = Mathf.Max(toward.y, 0);
+                return toward.sqrMagnitude < 1e-4f ? q : q + toward.normalized * .045f;
+            };
             right.TargetPos = pointNow(); right.TargetRot = HandRotation(pointNow());
-            for (float s = 0; s < 3 && !HandNear(right, pointNow(), .05f) && !stop(); s += Time.unscaledDeltaTime) { right.TargetPos = pointNow(); yield return null; }
+            for (float s = 0; s < 3 && !HandNear(right, pointNow(), .05f) && !stop(); s += GameplayVideoRecorder.ClockDelta) { right.TargetPos = pointNow(); yield return null; }
             Log("Zona " + step.Zone + ": mano a " + Vector3.Distance(right.Pos, pointNow()).ToString("0.00") + " m del punto " + pointNow().ToString("0.00") + ", cabeza " + headTarget.ToString("0.00") + ", accion=" + (hands.ZoneLabel(step.Zone) ?? "ninguna") + ", actuable=" + hands.ZoneActionable(step.Zone));
             yield return Capture(step.Id + "-mano");
             var side = Vector3.Cross(Vector3.up, Flat(p - headTarget)).normalized;
@@ -668,20 +713,20 @@ namespace EmergencyVR.Desktop
             switch (step.Gesture)
             {
                 case GuideGesture.Shake:
-                    sim.SetTrigger(XRNode.RightHand, true); right.Direct = true; end = Time.unscaledTime + 4.5f;
-                    for (float s = 0; Time.unscaledTime < end && !stop(); s += Time.unscaledDeltaTime)
+                    sim.SetTrigger(XRNode.RightHand, true); right.Direct = true; end = GameplayVideoRecorder.Clock + 4.5f;
+                    for (float s = 0; GameplayVideoRecorder.Clock < end && !stop(); s += GameplayVideoRecorder.ClockDelta)
                     { right.TargetPos = pointNow() + side * Mathf.Sin(s * 18f) * .03f; yield return null; }
                     break;
                 case GuideGesture.Hold:
-                    sim.SetTrigger(XRNode.RightHand, true); end = Time.unscaledTime + 9f;
-                    while (Time.unscaledTime < end && !stop()) { right.TargetPos = pointNow(); yield return null; }
+                    sim.SetTrigger(XRNode.RightHand, true); end = GameplayVideoRecorder.Clock + 9f;
+                    while (GameplayVideoRecorder.Clock < end && !stop()) { right.TargetPos = pointNow(); yield return null; }
                     break;
                 default: // Press
                     for (int attempt = 0; attempt < 3 && !stop(); attempt++)
                     {
                         sim.SetTrigger(XRNode.RightHand, true);
-                        end = Time.unscaledTime + (step.Zone == "aed-shock" ? 1.2f : .5f);
-                        while (Time.unscaledTime < end && !stop()) { right.TargetPos = pointNow(); yield return null; }
+                        end = GameplayVideoRecorder.Clock + (step.Zone == "aed-shock" ? 1.2f : .5f);
+                        while (GameplayVideoRecorder.Clock < end && !stop()) { right.TargetPos = pointNow(); yield return null; }
                         sim.SetTrigger(XRNode.RightHand, false);
                         yield return Seconds(.7f);
                     }
@@ -696,21 +741,21 @@ namespace EmergencyVR.Desktop
         IEnumerator LeanIn(GuidedPracticeDirector.Step step, Func<bool> stop)
         {
             var hands = flow.Guide.Rig.HandsOn;
-            float t0 = Time.unscaledTime; Vector3 p;
-            while (!hands.TryGetZonePoint(step.Zone, out p, out _)) { if (stop() || Time.unscaledTime - t0 > 6) yield break; yield return null; }
+            float t0 = GameplayVideoRecorder.Clock; Vector3 p;
+            while (!hands.TryGetZonePoint(step.Zone, out p, out _)) { if (stop() || GameplayVideoRecorder.Clock - t0 > 6) yield break; yield return null; }
             RestHand(left); RestHand(right);
             var away = Flat(headTarget - p); away = away.sqrMagnitude < .01f ? Vector3.back : away.normalized;
             // Tumbado: la cabeza queda encima de la cara; de pie: frente a frente.
             headTarget = p.y < .8f ? p + Vector3.up * .3f + away * .12f : p + away * .3f + Vector3.up * .08f;
-            headRotTarget = Quaternion.LookRotation(p - headTarget, Vector3.up);
+            headRotTarget = HeadLook(p - headTarget);
             yield return HeadArrive(10);
             yield return Capture(step.Id + "-cara");
-            float end = Time.unscaledTime + 9f;
-            while (Time.unscaledTime < end && !stop()) yield return null;
+            float end = GameplayVideoRecorder.Clock + 9f;
+            while (GameplayVideoRecorder.Clock < end && !stop()) yield return null;
             if (stop()) yield return Seconds(.5f);
             // Se incorpora de nuevo.
             headTarget += Vector3.up * .25f + away * .35f;
-            headRotTarget = Quaternion.LookRotation(p - headTarget, Vector3.up);
+            headRotTarget = HeadLook(p - headTarget);
             yield return HeadArrive(4);
         }
 
@@ -725,8 +770,9 @@ namespace EmergencyVR.Desktop
             var side = Vector3.Cross(n, headDir).normalized;
             if (Vector3.Dot(side, Flat(headTarget - rest)) < 0) side = -side;
             // De rodillas junto al pecho.
-            headTarget = rest + side * .5f + n * .55f; headTarget.y = Mathf.Max(headTarget.y, .85f);
-            headRotTarget = Quaternion.LookRotation(rest - headTarget, Vector3.up);
+            // Hombros encima de las manos: la cabeza queda sobre el pecho, como en la RCP real (brazos rectos y verticales).
+            headTarget = rest - side * .08f + n * .68f;   // ojos algo pasada la linea media; el juego decide el lado por el cuerpo, no por los ojos
+            headRotTarget = HeadLook(rest - side * .3f - headTarget);
             yield return HeadArrive(14);
             var rotation = Quaternion.LookRotation(headDir, n);
             left.Rest = right.Rest = false; left.Direct = right.Direct = false;
@@ -738,20 +784,20 @@ namespace EmergencyVR.Desktop
             yield return Seconds(.35f);
             yield return Capture("rcp-manos");
             left.Direct = right.Direct = true;
-            // Ritmo fijo de 110/min: un ciclo cada 0,545 s del reloj sin escala (Time.unscaledTime). La fase sale del reloj, no se
+            // Ritmo fijo de 110/min: un ciclo cada 0,545 s del reloj sin escala (GameplayVideoRecorder.Clock). La fase sale del reloj, no se
             // acumula fotograma a fotograma: sin aleatoriedad y con Time.captureFramerate sigue siendo el reloj de simulacion.
             const float period = .545f;
-            float captured = 0, started = Time.unscaledTime;
+            float captured = 0, started = GameplayVideoRecorder.Clock;
             while (!stop() && cpr.CanCompress)
             {
-                float phase = (Time.unscaledTime - started) / period;
+                float phase = (GameplayVideoRecorder.Clock - started) / period;
                 float depth = .0275f * (1 - Mathf.Cos(phase * Mathf.PI * 2));
                 float e = .04f - depth;
                 var n2 = cpr.ChestAnchor.up;
                 left.TargetPos = cpr.ChestRestPosition + n2 * e - side * .04f; right.TargetPos = cpr.ChestRestPosition + n2 * e + side * .04f;
                 left.TargetRot = right.TargetRot = Quaternion.LookRotation(headDir, n2);
                 // Una sola captura (guardar el PNG detiene un instante las compresiones): despues de unos segundos de ritmo estable.
-                if (captured == 0 && Time.unscaledTime - started > 6f && depth > .05f) { captured = 1; yield return Capture("rcp-comprimiendo"); }
+                if (captured == 0 && GameplayVideoRecorder.Clock - started > 6f && depth > .05f) { captured = 1; yield return Capture("rcp-comprimiendo"); }
                 yield return null;
             }
             // Retira las manos hacia arriba (analisis del DEA o fin de las compresiones).
@@ -760,6 +806,10 @@ namespace EmergencyVR.Desktop
             left.TargetPos = mid(.3f) - side * .1f; right.TargetPos = mid(.3f) + side * .1f;
             yield return Seconds(.5f);
             RestHand(left); RestHand(right);
+            // Se incorpora sobre sus rodillas, en su lado: para analizar, descargar o pasar al siguiente paso.
+            headTarget = rest + side * .45f + n * .5f; headTarget.y = Mathf.Max(headTarget.y, .85f);
+            headRotTarget = HeadLook(rest - headTarget);
+            yield return HeadArrive(6);
         }
 
         /// <summary>Golpes en la espalda o compresiones abdominales detras del paciente.</summary>
@@ -769,9 +819,13 @@ namespace EmergencyVR.Desktop
             if (choking == null || visuals == null) { yield return Seconds(.5f); yield break; }
             var chest = visuals.ChestRestPosition;
             // Detras del paciente, algo por encima del pecho para mirar por encima del hombro.
-            Func<Vector3> behind = () => chest - choking.Anterior * .5f + Vector3.up * .32f;
+            // Pegado a la espalda del paciente, asomado por encima de su hombro: los brazos le rodean sin atravesarle.
+            var chokeSide = Vector3.Cross(choking.Anterior, choking.HeadDirection).normalized;
+            Func<Vector3> behind = () => gesture == GuideGesture.BackBlow
+                ? chest - choking.Anterior * .42f + chokeSide * .3f + Vector3.up * .36f
+                : chest - choking.Anterior * .42f + chokeSide * .22f + Vector3.up * .38f;   // ojos por encima del hombro, nunca dentro del pelo
             headTarget = behind(); headTarget.y = Mathf.Max(headTarget.y, 1.3f);
-            headRotTarget = Quaternion.LookRotation(chest - headTarget + Vector3.down * .1f, Vector3.up);
+            headRotTarget = HeadLook(chest - headTarget + Vector3.down * .1f);
             yield return HeadArrive(14);
             left.Rest = right.Rest = false; left.Direct = right.Direct = false;
             bool back = gesture == GuideGesture.BackBlow;
@@ -786,14 +840,14 @@ namespace EmergencyVR.Desktop
             {
                 // Un gesto: reposo, empujar unos 5 cm y volver al reposo.
                 const float down = .25f, up = .3f, pause = .22f;
-                for (float s = 0; s < down; s += Time.unscaledDeltaTime)
+                for (float s = 0; s < down; s += GameplayVideoRecorder.ClockDelta)
                 { PoseChoking(choking, back, .055f * Mathf.SmoothStep(0, 1, s / down), false); yield return null; }
                 PoseChoking(choking, back, .055f, false);
                 if (!shot && done == 2) { shot = true; yield return Capture(back ? "golpes-golpe" : "abdominal-empuje"); }
                 yield return null;
-                for (float s = 0; s < up; s += Time.unscaledDeltaTime)
+                for (float s = 0; s < up; s += GameplayVideoRecorder.ClockDelta)
                 { PoseChoking(choking, back, .055f * (1 - Mathf.SmoothStep(0, 1, s / up)), false); yield return null; }
-                for (float s = 0; s < pause; s += Time.unscaledDeltaTime) { PoseChoking(choking, back, 0, false); yield return null; }
+                for (float s = 0; s < pause; s += GameplayVideoRecorder.ClockDelta) { PoseChoking(choking, back, 0, false); yield return null; }
                 done++;
             }
             left.Direct = right.Direct = false;
@@ -827,7 +881,7 @@ namespace EmergencyVR.Desktop
             var tool = rig.GetComponentsInChildren<MedicalPhysicalTool>(true).FirstOrDefault(t => t.Kind == MedicalToolKind.Phone && t.gameObject.activeInHierarchy);
             if (tool == null) { Log("Movil: no hay herramienta del telefono en la escena"); yield return FallbackCall(step); yield break; }
             Log("Movil: herramienta en " + tool.transform.position.ToString("0.00") + ", cabeza en " + headTarget.ToString("0.00"));
-            yield return Approach(tool.transform.position, .7f, 1.4f);
+            yield return Approach(tool.transform.position, .35f, tool.transform.position.y + .7f);
             for (int attempt = 0; attempt < 3 && !stop(); attempt++)
             {
                 right.Rest = false; right.Direct = false;
@@ -841,8 +895,8 @@ namespace EmergencyVR.Desktop
                 yield return Seconds(.8f);
                 yield return Capture("movil-en-mano");
                 sim.SetTrigger(XRNode.RightHand, true); yield return Seconds(.3f); sim.SetTrigger(XRNode.RightHand, false);
-                float t0 = Time.unscaledTime;
-                while (!stop() && Time.unscaledTime - t0 < 4) yield return null;
+                float t0 = GameplayVideoRecorder.Clock;
+                while (!stop() && GameplayVideoRecorder.Clock - t0 < 4) yield return null;
                 break;
             }
             sim.SetGrip(XRNode.RightHand, false);
@@ -906,9 +960,9 @@ namespace EmergencyVR.Desktop
                 var delta = anchor.rotation * Quaternion.Inverse(tool.transform.rotation);
                 var handRotation = delta * hand.Rot;
                 var from = hand.Pos; var target = anchor.position;
-                yield return Approach(target, .65f, 1.2f);
+                yield return Approach(target, .35f, target.y + .7f);
                 hand.TargetRot = handRotation;
-                for (float s = 0; s < 1.4f; s += Time.unscaledDeltaTime)
+                for (float s = 0; s < 1.4f; s += GameplayVideoRecorder.ClockDelta)
                 {
                     hand.TargetPos = Vector3.Lerp(from, target, Mathf.SmoothStep(0, 1, s / 1.4f)) + Vector3.up * .05f * Mathf.Sin(Mathf.Clamp01(s / 1.4f) * Mathf.PI);
                     yield return null;
@@ -929,9 +983,15 @@ namespace EmergencyVR.Desktop
         IEnumerator Finish(string id)
         {
             yield return Capture("final-paso");
-            yield return Press(() => Find("Finish training"), "Finish training");
-            yield return WaitFor(() => flow.Page == ExperiencePage.Finish, 6);
+            for (int attempt = 0; attempt < 3 && flow.Page != ExperiencePage.Finish; attempt++)
+            {
+                yield return Press(() => Find("Finish training"), "Finish training");
+                Log("Finalizar intento " + (attempt + 1) + ": clic=" + ok + ", pagina=" + flow.Page);
+                yield return WaitFor(() => flow.Page == ExperiencePage.Finish, 4);
+            }
+            yield return Seconds(.6f);
             yield return Press(() => Find("Confirm finish"), "Confirm finish");
+            Log("Confirmar: clic=" + ok + ", pagina=" + flow.Page);
             yield return WaitFor(() => flow.Page == ExperiencePage.Results, 15);
             if (!ok) throw new InvalidOperationException("No se llega a la pantalla de resultados.");
             yield return Seconds(1.2f);
@@ -975,20 +1035,25 @@ namespace EmergencyVR.Desktop
         void LateUpdate()
         {
             if (!poseReady || sim == null) return;
-            float dt = Time.unscaledDeltaTime; if (dt <= 0) return;
+            float dt = GameplayVideoRecorder.ClockDelta; if (dt <= 0) return;
             headPos = Vector3.SmoothDamp(headPos, headTarget, ref headVel, .45f, 1.25f, dt);
             float turn = 1 - Mathf.Exp(-4.5f * dt);
             headRot = Quaternion.RotateTowards(headRot, Quaternion.Slerp(headRot, headRotTarget, turn), 140f * dt);
             // Un balanceo minimo de la cabeza: se nota que hay una persona, no una camara fija.
-            float t = Time.unscaledTime;
+            float t = GameplayVideoRecorder.Clock;
             var sway = new Vector3(Mathf.Sin(t * .9f) * .0025f, Mathf.Sin(t * 1.3f) * .003f, Mathf.Sin(t * .7f) * .002f);
             var yaw = Quaternion.Euler(0, headRot.eulerAngles.y, 0);
             foreach (var limb in new[] { left, right })
             {
                 if (limb.Rest)
                 {
-                    limb.TargetPos = headPos + yaw * limb.Offset;
-                    limb.TargetRot = yaw * Quaternion.Euler(25, 0, 0);
+                    // Mientras el DEA analiza o va a descargar nadie toca al paciente: el rescatador levanta las manos
+                    // y se aparta (en reposo bajo, arrodillado sobre un paciente en el suelo, las manos quedaban encima de el).
+                    var aedNow = flow != null && flow.Guide != null && flow.Guide.Rig != null ? flow.Guide.Rig.AED : null;
+                    bool handsOff = aedNow != null && aedNow.RequiresNoContact;
+                    var offset = handsOff ? new Vector3(Mathf.Sign(limb.Offset.x) * .26f, -.2f, .06f) : limb.Offset;
+                    limb.TargetPos = headPos + yaw * offset;
+                    limb.TargetRot = handsOff ? yaw * Quaternion.Euler(-55, 0, limb.Roll) : yaw * Quaternion.Euler(35, 0, limb.Roll);
                 }
                 if (limb.Direct) { limb.Pos = limb.TargetPos; limb.Rot = limb.TargetRot; limb.Vel = Vector3.zero; }
                 else
@@ -1004,8 +1069,8 @@ namespace EmergencyVR.Desktop
 
         IEnumerator HeadArrive(float timeout, bool positionToo = true)
         {
-            float t0 = Time.unscaledTime;
-            while (Time.unscaledTime - t0 < timeout)
+            float t0 = GameplayVideoRecorder.Clock;
+            while (GameplayVideoRecorder.Clock - t0 < timeout)
             {
                 bool near = (!positionToo || (headPos - headTarget).sqrMagnitude < .0009f) && Quaternion.Angle(headRot, headRotTarget) < 4f;
                 if (near) break;
@@ -1016,16 +1081,16 @@ namespace EmergencyVR.Desktop
 
         IEnumerator HandArrive(Limb limb, float timeout)
         {
-            float t0 = Time.unscaledTime;
-            while (Time.unscaledTime - t0 < timeout && ((limb.Pos - limb.TargetPos).sqrMagnitude > .0004f || Quaternion.Angle(limb.Rot, limb.TargetRot) > 6)) yield return null;
+            float t0 = GameplayVideoRecorder.Clock;
+            while (GameplayVideoRecorder.Clock - t0 < timeout && ((limb.Pos - limb.TargetPos).sqrMagnitude > .0004f || Quaternion.Angle(limb.Rot, limb.TargetRot) > 6)) yield return null;
         }
 
-        static IEnumerator Seconds(float seconds) { for (float s = 0; s < seconds; s += Time.unscaledDeltaTime) yield return null; }
+        static IEnumerator Seconds(float seconds) { for (float s = 0; s < seconds; s += GameplayVideoRecorder.ClockDelta) yield return null; }
 
         IEnumerator WaitFor(Func<bool> condition, float timeout)
         {
-            float t0 = Time.unscaledTime; ok = false;
-            while (Time.unscaledTime - t0 < timeout) { if (condition()) { ok = true; yield break; } yield return null; }
+            float t0 = GameplayVideoRecorder.Clock; ok = false;
+            while (GameplayVideoRecorder.Clock - t0 < timeout) { if (condition()) { ok = true; yield break; } yield return null; }
             ok = condition();
         }
 

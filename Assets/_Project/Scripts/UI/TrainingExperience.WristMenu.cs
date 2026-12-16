@@ -16,7 +16,7 @@ namespace EmergencyVR.UI
     /// </summary>
     public sealed partial class TrainingExperience
     {
-        const float WristPanelWidth = .26f, WristLookAngle = 55f, WristMaxDistance = .65f;
+        const float WristPanelWidth = .21f, WristLookAngle = 55f, WristMaxDistance = .65f;
         CanvasGroup wristGroup;
         XROrigin wristOrigin;
         float wristAlpha = 1, wristLookupAt, wristLastLook = -10;
@@ -36,7 +36,10 @@ namespace EmergencyVR.UI
         {
             var toHand = hand - head;
             if (toHand.magnitude > WristMaxDistance || Vector3.Angle(headForward, toHand) > WristLookAngle) return false;
-            return Vector3.Dot(handRotation * Vector3.up, (head - hand).normalized) > .35f;
+            // A deliberate "look at the watch": the hand raised in front of the chest with the back of the controller towards
+            // the eyes. Hands resting low or reaching for the patient must not pop the panel open (it flickered at rest).
+            if (head.y - hand.y > .45f) return false;
+            return Vector3.Dot(handRotation * Vector3.up, (head - hand).normalized) > .7f;
         }
 
         void UpdateWristMenu()
@@ -58,8 +61,14 @@ namespace EmergencyVR.UI
 
             var head = viewer.transform.position;
             // Entering training: show the panel for a few seconds so the learner learns where it is.
-            if (!wristFollowing) wristLastLook = Time.unscaledTime + 3f;
-            if (WristRaised(head, viewer.transform.forward, hand, handRotation)) wristLastLook = Time.unscaledTime;
+            if (!wristFollowing) wristLastLook = Time.unscaledTime + 1.2f;
+            // Hands on the patient (CPR on the sternum, choking manoeuvre) turn the wrist towards the eyes without meaning to
+            // open the menu: it would pop up upside down over the chest.
+            var procedures = Review != null ? Review.Procedures : null;
+            bool handsBusy = procedures != null && (procedures.CPR != null && (procedures.CPR.Touching || procedures.CPR.RecentlyCompressing) ||
+                procedures.Choking != null && procedures.Choking.HasContact);
+            if (handsBusy) wristLastLook = -10f;
+            else if (WristRaised(head, viewer.transform.forward, hand, handRotation)) wristLastLook = Time.unscaledTime;
             // A short grace period keeps it up while the other hand reaches for a button.
             bool show = Time.unscaledTime - wristLastLook < .9f;
             wristAlpha = Mathf.MoveTowards(wristAlpha, show ? 1 : 0, Time.unscaledDeltaTime * 6f);

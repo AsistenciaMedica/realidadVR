@@ -208,6 +208,7 @@ namespace EmergencyVR.Medical.Interaction
                             controllerModels[node.name.StartsWith("Left")?XRNode.LeftHand:XRNode.RightHand]=models;
                             foreach(var model in models)originalRendering[model]=model.forceRenderingOff;
                         }
+                chokingCase=rig.Choking!=null&&rig.Choking.IsChokingCase;
                 lookupTime=Time.unscaledTime+1;
             }
             actionTime+=Time.deltaTime;
@@ -217,11 +218,16 @@ namespace EmergencyVR.Medical.Interaction
             if(!rig.Manager.IsRunning)ResetPose();
             if(desktop==null)
             {
+                CprHandsActive=CprWanted();if(!CprHandsActive)cprSideKnown=false;
                 Track(left,XRNode.LeftHand);Track(right,XRNode.RightHand);
-                if(HeldProp!=null&&right.gameObject.activeSelf)
-                    HeldProp.SetPositionAndRotation(right.transform.TransformPoint(new Vector3(0,.03f,.07f)),right.transform.rotation*Quaternion.Euler(-90,0,0));
+                if(CprHandsActive){PoseCprHands();holdTool[0]=holdTool[1]=null;holdBlend[0]=holdBlend[1]=0;}
+                else{HoldInstrument(left,0);HoldInstrument(right,1);}
+                KeepOutOfPatient(left,0);KeepOutOfPatient(right,1);
+                if(HeldProp!=null&&right.gameObject.activeSelf)HoldPhone();else phoneBlend=0;
+                PoseBody();
                 return;
             }
+            if(body!=null&&body.gameObject.activeSelf)body.gameObject.SetActive(false);
             var camera=desktop.View.transform;
             bool compress=rig.CPR.HasManualContact;
             if(compress)action=null;
@@ -314,6 +320,354 @@ namespace EmergencyVR.Medical.Interaction
                     Quaternion.Slerp(hand.transform.rotation,rotation,1-Mathf.Exp(-Time.deltaTime*rate)));
                 hand.SetPose(pose);
             }
+        }
+        // Headset only: the learner's arms under the gloves (two-bone IK from shoulders that hang from the eyes).
+        EmergencyVR.XR.RescuerBody body;
+        bool bodyFailed;
+        public EmergencyVR.XR.RescuerBody Body => body;
+        /// <summary>True while the gloves are held in the CPR position (both hands on the chest in the headset).</summary>
+        public bool CprHandsActive {get;private set;}
+        Vector3 cprPoint,cprAcross;
+        void PoseBody()
+        {
+            var eye=origin!=null&&origin.Camera!=null?origin.Camera.transform:null;
+            if(eye==null)return;
+            if(body==null&&!bodyFailed){body=EmergencyVR.XR.RescuerBody.Create(transform,left,right);bodyFailed=body==null;}
+            if(body==null)return;
+            if(!body.gameObject.activeSelf)body.gameObject.SetActive(true);
+            float floor=origin.transform.position.y;
+            patientShape.Bind(rig.Visuals);body.Solve(eye,floor,left.gameObject.activeSelf,right.gameObject.activeSelf,patientShape,chokingCase,CprHandsActive,cprPoint,cprAcross);
+        }
+
+        // ---- CPR hand position (ERC/AHA): heel of the lower hand on the lower half of the sternum, the other hand on top with
+        // the fingers interlocked and lifted off the ribs, both hands across the body (fingers away from the learner), going
+        // down with the chest on every stroke. The gloves take this pose whatever the controllers' exact angle is.
+        readonly Vector3[] gloveFinger=new Vector3[2],glovePalm=new Vector3[2],gloveHeel=new Vector3[2],glovePinch=new Vector3[2],gloveRadial=new Vector3[2];
+        readonly bool[] gloveFrame=new bool[2];
+        bool CprWanted() => desktop==null&&rig.CPR!=null&&rig.CPR.HasManualContact&&rig.Visuals!=null&&rig.Visuals.ChestAnchor!=null&&
+            left.gameObject.activeSelf&&right.gameObject.activeSelf&&origin!=null&&origin.Camera!=null;
+        /// <summary>Lower-sternum point where the gloves were put last frame (headset CPR).</summary>
+        public Vector3 CprPoint => cprPoint;
+        // The patient's CPR contact anchor sits high on the sternum; the hands go on the centre of the chest, the lower half of the
+        // sternum, about this far from the chin along the body (at most CprShiftMax further toward the feet than the anchor).
+        const float CprChinDistance=.21f,CprShiftMax=.09f;
+        bool cprSideKnown;float cprSide=1;
+        void PoseCprHands()
+        {
+            var anchor=rig.Visuals.ChestAnchor;var n=anchor.up;
+            var chest=rig.CPR.ChestRestPosition-n*rig.Visuals.CompressionDepthMetres;
+            var toChin=rig.Visuals.ChinAnchor!=null?Vector3.ProjectOnPlane(rig.Visuals.ChinAnchor.position-chest,n):anchor.forward*.1f;
+            var headAxis=toChin.sqrMagnitude>1e-4f?toChin.normalized:anchor.forward;
+            chest-=headAxis*Mathf.Clamp(CprChinDistance-toChin.magnitude,0,CprShiftMax);
+            var across=Vector3.Cross(n,headAxis).normalized;
+            // Fingers point to the far side of the patient, away from the learner. Which side the learner kneels on is decided
+            // once per contact from the hips (behind the eyes, which lean out over the sternum), so it never flips mid-stroke.
+            if(!cprSideKnown)
+            {
+                var eye=origin.Camera.transform;
+                var facing=eye.forward.y<0?eye.forward+eye.up:eye.forward-eye.up;facing.y=0;
+                var hips=eye.position-(facing.sqrMagnitude>1e-4f?facing.normalized:Vector3.zero)*.4f;
+                cprSide=Vector3.Dot(across,chest-hips)<0?-1:1;cprSideKnown=true;
+            }
+            across*=cprSide;
+            cprPoint=chest;cprAcross=across;
+            // Lower hand: heel of the hand on the sternum, fingers straight and lifted off the ribs.
+            PlaceGlove(left,0,chest+n*.004f,(across+n*.16f).normalized,n,.03f);
+            // Upper hand: heel on the back of the lower hand, a few degrees across, fingers hooked down between the lower fingers.
+            PlaceGlove(right,1,chest+n*.034f-across*.006f+headAxis*.006f,Quaternion.AngleAxis(-7,n)*across,n,.03f);
+            left.SetPose(MedicalHandPose.Compression,0);
+            right.SetPose(MedicalHandPose.Grip,.78f);
+        }
+        /// <summary>Puts the glove so that the heel of its palm is at <paramref name="heel"/>, fingers along <paramref name="fingers"/>
+        /// and the back of the hand toward <paramref name="back"/>.</summary>
+        void PlaceGlove(ArticulatedHand glove,int side,Vector3 heel,Vector3 fingers,Vector3 back,float along)
+        {
+            if(GlovePose(glove,side,heel,fingers,back,along,out var position,out var rotation))glove.transform.SetPositionAndRotation(position,rotation);
+        }
+        /// <summary>Glove root pose that puts the palm surface point <paramref name="along"/> metres from the wrist (0.03 = heel of
+        /// the hand, 0.055 = middle of the palm) at <paramref name="point"/>, fingers along <paramref name="fingers"/>, back of the
+        /// hand toward <paramref name="back"/>.</summary>
+        bool GlovePose(ArticulatedHand glove,int side,Vector3 point,Vector3 fingers,Vector3 back,float along,out Vector3 position,out Quaternion rotation)
+        {
+            position=glove.transform.position;rotation=glove.transform.rotation;
+            if(!GloveFrame(glove,side))return false;
+            var local=Quaternion.LookRotation(gloveFinger[side],-glovePalm[side]);
+            rotation=Quaternion.LookRotation(fingers,back)*Quaternion.Inverse(local);
+            position=point-rotation*(gloveHeel[side]+gloveFinger[side]*(along-.03f));
+            return true;
+        }
+        bool GloveFrame(ArticulatedHand glove,int side)
+        {
+            if(gloveFrame[side])return true;
+            // Hand frame from the glove's own skeleton (glove-root space): wrist, index, middle and little finger roots.
+            string s=side==0?"Bip01 L ":"Bip01 R ";
+            var wrist=FindBone(glove.transform,s+"Hand");var index=FindBone(glove.transform,s+"Finger1");
+            var middle=FindBone(glove.transform,s+"Finger2");var little=FindBone(glove.transform,s+"Finger4");
+            if(wrist==null||index==null||middle==null||little==null)return false;
+            var w=glove.transform.InverseTransformPoint(wrist.position);
+            var f=(glove.transform.InverseTransformPoint(middle.position)-w).normalized;
+            var acrossPalm=glove.transform.InverseTransformPoint(index.position)-glove.transform.InverseTransformPoint(little.position);
+            var palm=Vector3.Cross(f,acrossPalm).normalized*(side==1?1:-1);
+            gloveFinger[side]=f;glovePalm[side]=palm;gloveHeel[side]=w+f*.03f+palm*.02f;gloveFrame[side]=true;
+            gloveRadial[side]=Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(acrossPalm,f),palm).normalized;
+            // Where thumb and index meet in a pinch: in front of the index root, a little toward the palm.
+            glovePinch[side]=glove.transform.InverseTransformPoint(index.position)+f*.035f+palm*.03f;
+            return true;
+        }
+
+        // ---- Holding instruments in the headset. The controller grabs with XRI (dynamic attach, so the instrument keeps where it
+        // was taken); the glove then closes on it instead of floating where the controller is: a pinch for the oximeter clip and
+        // the AED pads, the whole hand round the phone, glucometer, cuff monitor, chest piece and AED handle. It eases onto the
+        // instrument in 0.15 s and back to the controller in 0.18 s; an instrument that snaps onto the patient on release is
+        // followed for a moment first, so the hand is seen putting it in place.
+        const float HoldIn=.15f,HoldOut=.18f,PlaceDwell=.22f,HoldMaxOffset=.16f;
+        readonly List<UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor> handInteractors=new List<UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor>();
+        readonly MedicalPhysicalTool[] holdTool=new MedicalPhysicalTool[2];
+        readonly float[] holdBlend=new float[2],holdDwell=new float[2],holdCurl=new float[2];
+        readonly bool[] holdGrip=new bool[2],holdReleased=new bool[2];
+        readonly Vector3[] holdLocalPosition=new Vector3[2],holdReleasePosition=new Vector3[2];
+        readonly Quaternion[] holdLocalRotation=new Quaternion[2],holdReleaseRotation=new Quaternion[2];
+        float interactorLookup;
+        /// <summary>The instrument a headset glove is closing on or has just let go of (null when free).</summary>
+        public MedicalPhysicalTool HeldInstrument(int side) => holdTool[side]!=null&&!holdReleased[side]?holdTool[side]:null;
+        MedicalPhysicalTool SelectedTool(int side)
+        {
+            if(origin==null)return null;
+            if(Time.unscaledTime>=interactorLookup||handInteractors.Count==0)
+            {
+                handInteractors.Clear();
+                foreach(var found in origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.XRBaseInteractor>(true))
+                    if(found.handedness!=UnityEngine.XR.Interaction.Toolkit.Interactors.InteractorHandedness.None)handInteractors.Add(found);
+                interactorLookup=Time.unscaledTime+2;
+            }
+            var wanted=side==0?UnityEngine.XR.Interaction.Toolkit.Interactors.InteractorHandedness.Left:UnityEngine.XR.Interaction.Toolkit.Interactors.InteractorHandedness.Right;
+            for(int i=0;i<handInteractors.Count;i++)
+            {
+                var interactor=handInteractors[i];
+                if(interactor==null||interactor.handedness!=wanted||!interactor.hasSelection||interactor.firstInteractableSelected==null)continue;
+                var tool=interactor.firstInteractableSelected.transform.GetComponent<MedicalPhysicalTool>();
+                if(tool!=null)return tool;
+            }
+            return null;
+        }
+        void HoldInstrument(ArticulatedHand glove,int side)
+        {
+            if(!glove.gameObject.activeSelf){holdTool[side]=null;holdBlend[side]=0;return;}
+            var selected=SelectedTool(side);
+            if(selected!=null&&(selected!=holdTool[side]||holdReleased[side]))
+            {
+                // New grip: work out once, in the instrument's own space, where the glove closes on it.
+                if(GripOn(selected,glove,side,out holdLocalPosition[side],out holdLocalRotation[side],out holdGrip[side],out holdCurl[side]))
+                {
+                    if(selected!=holdTool[side])holdBlend[side]=0;
+                    holdTool[side]=selected;holdReleased[side]=false;holdDwell[side]=0;
+                }
+            }
+            else if(selected==null&&holdTool[side]!=null&&!holdReleased[side])
+            {
+                holdReleased[side]=true;holdDwell[side]=holdTool[side].IsAttached?PlaceDwell:0;
+                holdReleasePosition[side]=holdTool[side].transform.TransformPoint(holdLocalPosition[side]);
+                holdReleaseRotation[side]=holdTool[side].transform.rotation*holdLocalRotation[side];
+            }
+            var tool=holdTool[side];
+            if(tool==null)return;
+            float dt=Time.deltaTime;
+            Vector3 position;Quaternion rotation;
+            if(!holdReleased[side])
+            {
+                holdBlend[side]=Mathf.MoveTowards(holdBlend[side],1,dt/HoldIn);
+                position=tool.transform.TransformPoint(holdLocalPosition[side]);rotation=tool.transform.rotation*holdLocalRotation[side];
+            }
+            else
+            {
+                bool placed=tool.IsAttached&&holdDwell[side]>0;
+                if(placed){holdDwell[side]-=dt;position=tool.transform.TransformPoint(holdLocalPosition[side]);rotation=tool.transform.rotation*holdLocalRotation[side];}
+                else{holdBlend[side]=Mathf.MoveTowards(holdBlend[side],0,dt/HoldOut);position=holdReleasePosition[side];rotation=holdReleaseRotation[side];}
+                if(placed){holdReleasePosition[side]=position;holdReleaseRotation[side]=rotation;}
+                if(holdBlend[side]<=0){holdTool[side]=null;return;}
+            }
+            // Never pull the glove far from the real hand (a grip worked out on a moving instrument, an odd release).
+            float gap=Vector3.Distance(position,glove.transform.position);
+            float t=Mathf.SmoothStep(0,1,holdBlend[side])*Mathf.Clamp01((HoldMaxOffset*1.5f-gap)/(HoldMaxOffset*.5f));
+            glove.transform.SetPositionAndRotation(Vector3.Lerp(glove.transform.position,position,t),Quaternion.Slerp(glove.transform.rotation,rotation,t));
+            float curl=holdReleased[side]?holdCurl[side]*holdBlend[side]:holdCurl[side];
+            glove.SetPose(holdGrip[side]?MedicalHandPose.Grip:MedicalHandPose.Pinch,Mathf.Max(.15f,curl));
+        }
+        /// <summary>Where the glove closes on the instrument, in the instrument's space. The hand keeps the angle the learner
+        /// holds the controller at (no twisting of the real wrist); only its position moves, at most a few centimetres: the palm
+        /// slides along its own normal until it rests on the instrument (whole-hand grip), or the pinch between thumb and index
+        /// moves onto the nearest point of the instrument (oximeter clip, AED pads).</summary>
+        bool GripOn(MedicalPhysicalTool tool,ArticulatedHand glove,int side,out Vector3 localPosition,out Quaternion localRotation,out bool wrap,out float curl)
+        {
+            localPosition=default;localRotation=Quaternion.identity;
+            bool pinch=tool.Kind==MedicalToolKind.Oximeter||tool.IsPad;
+            wrap=!pinch;
+            curl=tool.Kind switch{MedicalToolKind.Oximeter=>1f,MedicalToolKind.RightPad=>.85f,MedicalToolKind.LeftPad=>.85f,MedicalToolKind.Phone=>.55f,
+                MedicalToolKind.Glucose=>.6f,MedicalToolKind.Stethoscope=>.45f,MedicalToolKind.AutoInjector=>.85f,MedicalToolKind.AED=>.8f,_=>.5f};
+            if(!GloveFrame(glove,side))return false;
+            var collider=tool.GetComponent<Collider>();
+            if(collider==null||!collider.enabled)return false;
+            var g=glove.transform;
+            var palmDir=g.TransformDirection(glovePalm[side]);
+            var gp=g.TransformPoint(pinch?glovePinch[side]:gloveHeel[side]+gloveFinger[side]*.03f+glovePalm[side]*.005f);
+            Vector3 target;
+            if(pinch)target=collider.ClosestPoint(gp);
+            else if(collider.Raycast(new Ray(gp-palmDir*.2f,palmDir),out var hit,.4f))target=hit.point-palmDir*.006f;
+            else{var closest=collider.ClosestPoint(gp);var away=gp-closest;target=closest+(away.sqrMagnitude>1e-8f?away.normalized:-palmDir)*.006f;}
+            var offset=target-gp;
+            if(offset.magnitude>HoldMaxOffset)return false;
+            localPosition=tool.transform.InverseTransformPoint(g.position+offset);
+            localRotation=Quaternion.Inverse(tool.transform.rotation)*g.rotation;
+            return true;
+        }
+        // ---- The gloves never sink into the patient (headset, presentation only: zones, triggers and scoring keep reading the
+        // controllers). When the real hand goes into his body the glove stays on the clothes: pushed out along the shortest way,
+        // and turned palm-onto-the-surface when the palm already faces it. The correction grows at once and fades in about a
+        // quarter of a second, so the glove comes away smoothly. A held instrument is kept out too (its visible parts move with
+        // the glove; the instrument's own transform, which placement reads, is left alone). CPR keeps its fixed pose.
+        const float SurfaceGap=.008f,ToolGap=.003f,ContactFade=12,ContactGrow=40;
+        readonly EmergencyVR.XR.RescuerBodyContact patientShape=new EmergencyVR.XR.RescuerBodyContact();
+        /// <summary>The patient's body shape the gloves and the learner's forearms are kept out of.</summary>
+        public EmergencyVR.XR.RescuerBodyContact PatientShape => patientShape;
+        readonly Vector3[] contactPush=new Vector3[2];
+        readonly Quaternion[] contactTurn={Quaternion.identity,Quaternion.identity};
+        readonly float[] contactDepth=new float[2];
+        readonly MedicalPhysicalTool[] shiftedTool=new MedicalPhysicalTool[2];
+        readonly Transform[][] shiftedParts=new Transform[2][];
+        readonly Vector3[][] shiftedRest=new Vector3[2][];
+        readonly Vector3[] shiftedOffset=new Vector3[2];
+        bool chokingCase;
+        /// <summary>How far the real hand was inside the patient this frame (metres, 0 when outside); for verification.</summary>
+        public float GloveContactDepth(int side) => contactDepth[side];
+        /// <summary>Middle of the palm in the glove's own space (the glove root is the controller pose); for verification.</summary>
+        public Vector3 PalmCentreLocal(int side) => GloveFrame(side==0?left:right,side)?gloveHeel[side]+gloveFinger[side]*.03f:Vector3.zero;
+        /// <summary>How deep the visible glove (heel, palm, finger tips, back) still is inside the patient; for verification.</summary>
+        public float GloveInside(int side)
+        {
+            var glove=side==0?left:right;
+            if(glove==null||!glove.gameObject.activeSelf||!patientShape.IsBound||!GloveFrame(glove,side))return 0;
+            float worst=0;
+            for(int i=0;i<4;i++)
+            {
+                var local=i==0?gloveHeel[side]:i==1?gloveHeel[side]+gloveFinger[side]*.03f:i==2?gloveHeel[side]+gloveFinger[side]*.13f-glovePalm[side]*.01f:gloveHeel[side]+gloveFinger[side]*.03f-glovePalm[side]*.045f;
+                worst=Mathf.Max(worst,patientShape.Penetration(glove.transform.TransformPoint(local),0,chokingCase,out _,out _));
+            }
+            return worst;
+        }
+        void KeepOutOfPatient(ArticulatedHand glove,int side)
+        {
+            var tool=holdTool[side]!=null&&!holdReleased[side]?holdTool[side]:null;
+            contactDepth[side]=0;
+            if(!glove.gameObject.activeSelf||rig.Visuals==null||CprHandsActive||!GloveFrame(glove,side)){ContactReset(side);return;}
+            patientShape.Bind(rig.Visuals);
+            if(!patientShape.IsBound){ContactReset(side);return;}
+            float dt=Time.deltaTime;
+            var g=glove.transform;
+            // 1. Palm onto the surface.
+            var palmPoint=g.TransformPoint(gloveHeel[side]+gloveFinger[side]*.03f);
+            float depth=patientShape.Penetration(palmPoint,SurfaceGap,chokingCase,out _,out var n);
+            var turn=Quaternion.identity;
+            if(depth>0&&tool==null)
+            {
+                var palmDir=g.TransformDirection(glovePalm[side]);
+                float facing=Vector3.Dot(palmDir,-n);
+                if(facing>.2f)turn=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(palmDir,-n),Mathf.Clamp01(depth/.05f)*Mathf.Clamp01((facing-.2f)/.3f));
+            }
+            bool growing=Quaternion.Angle(Quaternion.identity,turn)>=Quaternion.Angle(Quaternion.identity,contactTurn[side]);
+            contactTurn[side]=Quaternion.Slerp(contactTurn[side],turn,1-Mathf.Exp(-dt*(growing?ContactGrow:ContactFade)));
+            g.SetPositionAndRotation(palmPoint+contactTurn[side]*(g.position-palmPoint),contactTurn[side]*g.rotation);
+            // 2. Out of the body: the deepest of the glove's points (heel, palm, finger tips, back of the hand) and the
+            // instrument's corners; again while some point is still inside (a push out of one part can go into another).
+            var total=Vector3.zero;
+            var box=tool!=null?tool.GetComponent<BoxCollider>():null;
+            for(int pass=0;pass<4;pass++)
+            {
+                float worst=0;var worstPush=Vector3.zero;
+                for(int i=0;i<4;i++)
+                {
+                    var local=i==0?gloveHeel[side]:i==1?gloveHeel[side]+gloveFinger[side]*.03f:i==2?gloveHeel[side]+gloveFinger[side]*.13f-glovePalm[side]*.01f:gloveHeel[side]+gloveFinger[side]*.03f-glovePalm[side]*.045f;
+                    float d=patientShape.Penetration(g.TransformPoint(local)+total,SurfaceGap,chokingCase,out var push,out _);
+                    if(d>worst){worst=d;worstPush=push;}
+                }
+                if(box!=null)
+                    for(int c=0;c<8;c++)
+                    {
+                        var corner=box.center+Vector3.Scale(box.size*.5f,new Vector3((c&1)==0?-1:1,(c&2)==0?-1:1,(c&4)==0?-1:1));
+                        float d=patientShape.Penetration(tool.transform.TransformPoint(corner)+total,ToolGap,chokingCase,out var push,out _);
+                        if(d>worst){worst=d;worstPush=push;}
+                    }
+                if(worst<=0)break;
+                total+=worstPush;
+                if(pass==0)contactDepth[side]=worst;
+            }
+            contactPush[side]=total.sqrMagnitude>=contactPush[side].sqrMagnitude?Vector3.Lerp(contactPush[side],total,1-Mathf.Exp(-dt*ContactGrow*4)):
+                Vector3.Lerp(contactPush[side],total,1-Mathf.Exp(-dt*ContactFade));
+            g.position+=contactPush[side];
+            ShiftTool(side,tool,contactPush[side]);
+        }
+        void ContactReset(int side)
+        {
+            contactPush[side]=Vector3.zero;contactTurn[side]=Quaternion.identity;
+            ShiftTool(side,null,Vector3.zero);
+        }
+        /// <summary>Moves the visible parts of a held instrument with the glove's correction; restores them when it ends.</summary>
+        void ShiftTool(int side,MedicalPhysicalTool tool,Vector3 push)
+        {
+            if(shiftedTool[side]!=null&&(shiftedTool[side]!=tool||push.sqrMagnitude<1e-10f))
+            {
+                var parts=shiftedParts[side];var rest=shiftedRest[side];
+                // Only parts still where this left them: the instrument may have moved a part itself (cuff wrapped on release).
+                for(int i=0;i<parts.Length;i++)
+                    if(parts[i]!=null&&parts[i].parent==shiftedTool[side].transform&&(parts[i].localPosition-(rest[i]+shiftedOffset[side])).sqrMagnitude<1e-8f)parts[i].localPosition=rest[i];
+                shiftedTool[side]=null;
+            }
+            if(tool==null||push.sqrMagnitude<1e-10f)return;
+            var root=tool.transform;
+            if(shiftedTool[side]!=tool)
+            {
+                // Once per grip: the instrument's direct children and where they sit.
+                if(shiftedParts[side]==null||shiftedParts[side].Length!=root.childCount){shiftedParts[side]=new Transform[root.childCount];shiftedRest[side]=new Vector3[root.childCount];}
+                for(int i=0;i<root.childCount;i++){shiftedParts[side][i]=root.GetChild(i);shiftedRest[side][i]=shiftedParts[side][i].localPosition;}
+                shiftedTool[side]=tool;
+            }
+            var offset=root.InverseTransformVector(push);shiftedOffset[side]=offset;
+            for(int i=0;i<shiftedParts[side].Length;i++)if(shiftedParts[side][i]!=null)shiftedParts[side][i].localPosition=shiftedRest[side][i]+offset;
+        }
+
+        // ---- Phone call (headset): held like a real phone. The handset lies in the right palm with its back on the palm and
+        // its top toward the index, the fingers round its far edge and the thumb on the near one; the wrist turns the screen
+        // toward the eyes, upright. The hand stays where the controller is; only its roll and tilt are those of someone
+        // reading a phone. Eases in over 0.2 s when the call starts.
+        float phoneBlend;
+        void HoldPhone()
+        {
+            const int side=1;
+            var glove=right;var g=glove.transform;
+            if(!GloveFrame(glove,side)||origin==null||origin.Camera==null)
+            {
+                HeldProp.SetPositionAndRotation(g.TransformPoint(new Vector3(0,.03f,.07f)),g.rotation*Quaternion.Euler(-90,0,0));
+                glove.SetPose(MedicalHandPose.Grip,.6f);return;
+            }
+            phoneBlend=Mathf.MoveTowards(phoneBlend,1,Time.deltaTime/.2f);
+            var palmLocal=gloveHeel[side]+gloveFinger[side]*.03f;
+            var centre=g.TransformPoint(palmLocal);
+            var eye=origin.Camera.transform;
+            var screen=eye.position-centre;screen=screen.sqrMagnitude>1e-4f?screen.normalized:-eye.forward;
+            // Upright on screen, leaning back a little like a phone being read.
+            var up=Vector3.ProjectOnPlane(Vector3.up,screen);up=up.sqrMagnitude>1e-4f?up.normalized:eye.up;
+            var held=Quaternion.LookRotation(screen,up)*Quaternion.Inverse(Quaternion.LookRotation(glovePalm[side],gloveRadial[side]));
+            var rotation=Quaternion.Slerp(g.rotation,held,Mathf.SmoothStep(0,1,phoneBlend));
+            g.SetPositionAndRotation(centre-rotation*palmLocal,rotation);
+            var phoneUp=rotation*gloveRadial[side];var phoneFace=rotation*glovePalm[side];var fingers=rotation*gloveFinger[side];
+            // Handset origin is the middle of its bottom edge; screen on +Z, top on +Y, 12 mm thick.
+            HeldProp.SetPositionAndRotation(centre+phoneFace*.011f+fingers*.012f-phoneUp*.07f,Quaternion.LookRotation(phoneFace,phoneUp));
+            glove.SetPose(MedicalHandPose.Grip,.55f);
+        }
+        static Transform FindBone(Transform root,string name)
+        {
+            if(root.name==name)return root;
+            for(int i=0;i<root.childCount;i++){var found=FindBone(root.GetChild(i),name);if(found!=null)return found;}
+            return null;
         }
         float contactTime;
         /// <summary>While a body zone is being held on Windows, one hand rests there: two fingers on the radial pulse,
@@ -423,6 +777,9 @@ namespace EmergencyVR.Medical.Interaction
                 device.TryGetFeatureValue(CommonUsages.grip,out grip);
                 device.TryGetFeatureValue(CommonUsages.trigger,out trigger);
             }
+            // CPR, a held instrument and the phone call set their own finger poses.
+            int side=node==XRNode.LeftHand?0:1;
+            if(CprHandsActive||holdTool[side]!=null||(side==1&&HeldProp!=null))return;
             hand.SetPose(rig.CPR.HasManualContact?MedicalHandPose.Compression:rig.Choking.HasContact?(rig.Choking.IsBackBlow?MedicalHandPose.Support:MedicalHandPose.Grip):grip>.15f?MedicalHandPose.Grip:trigger>.15f?MedicalHandPose.Pinch:MedicalHandPose.Relaxed,Mathf.Max(.2f,Mathf.Max(grip,trigger)));
         }
         void OnDisable()
@@ -430,6 +787,8 @@ namespace EmergencyVR.Medical.Interaction
             foreach(var pair in originalRendering)if(pair.Key!=null)pair.Key.forceRenderingOff=pair.Value;
             if(left!=null)left.gameObject.SetActive(false);
             if(right!=null)right.gameObject.SetActive(false);
+            if(body!=null)body.gameObject.SetActive(false);
+            ShiftTool(0,null,Vector3.zero);ShiftTool(1,null,Vector3.zero);
         }
         void OnDestroy()
         {

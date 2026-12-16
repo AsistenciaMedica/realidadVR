@@ -191,7 +191,10 @@ namespace EmergencyVR.UI
                 UiOverlay.Apply(root);
             }
             string text = DisplayClinicalText(Review.Manager.Feedback);
+            // What the learner just observed with their hands (responds? breathes?) is read here, in the one subtitle strip.
+            string observed = Review.Procedures != null && Review.Procedures.HandsOn != null ? Review.Procedures.HandsOn.ActiveObservation : null;
             if (Phone != null && Phone.InCall) text = Phone.Subtitle;
+            else if (!string.IsNullOrEmpty(observed)) text = observed;
             else if (UsesObservedData && Review.Manager.Dialogue?.LastResponse != null)
                 text = Review.Manager.Dialogue.LastResponse.subtitle ?? Review.Manager.Dialogue.LastResponse.text;
             else if (PatientConversation?.Lines.Length > 0) text = PatientConversation.Lines.Last().ToString();

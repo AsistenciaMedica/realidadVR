@@ -25,12 +25,8 @@ namespace EmergencyVR.Patient.Presentation
         Quaternion seatedOrientation;
         bool seatedCalibrated;
         PatientPosture calibratedPosture;
-        float lateralWeight, lateralFloor;
-        bool lateralSettled; float lateralTimer; int lateralPasses;
         SkinnedMeshRenderer[] bodySkins;
         Mesh lateralSample;
-        // Recovery position: roll about the body's long axis (z of the parent frame) until the lower side lies on the floor.
-        const float LateralRoll = 85f;
         readonly RaycastHit[] seatedFloorHits = new RaycastHit[32];
         Transform leftMiddleFinger, leftIndexFinger, leftLittleFinger;
         Transform rightMiddleFinger, rightIndexFinger, rightLittleFinger;
@@ -68,18 +64,16 @@ namespace EmergencyVR.Patient.Presentation
             cough = Mathf.MoveTowards(cough, 0, Time.deltaTime * .5f);
             var state = visual.VisualState;
             var posture = visual.EffectivePosture;
-            foreach(var pair in rest)pair.Key.localRotation=pair.Value;
-            foreach(var pair in positions)pair.Key.localPosition=pair.Value;
+            ResetToRest();
             bool useClip=posture==PatientPosture.Standing&&state.Consciousness!=PatientConsciousness.Unresponsive&&!state.Seizure;
             var clip=standingBreath;   // the cough itself is posed in ApplyGestures, identical for every character
             if(useClip&&clip!=null)CharacterAnimationLibrary.Sample(clip,skeleton.GetChild(0).gameObject,Mathf.Repeat(phase,clip.length));
             float blend = 1 - Mathf.Exp(-Time.deltaTime * 5);
-            var rotation = posture == PatientPosture.Recovery ? Quaternion.Euler(0,0,LateralRoll) :
-                posture == PatientPosture.Seated ? Quaternion.Euler(-85,0,0) :
+            // The recovery position starts from lying on the back and is played by UpdateRecovery below.
+            var rotation = posture == PatientPosture.Seated ? Quaternion.Euler(-85,0,0) :
                 posture == PatientPosture.Standing ? Quaternion.Euler(-90,0,0) : Quaternion.identity;
-            bool floorBound = posture == PatientPosture.Seated || posture == PatientPosture.Recovery;
+            bool floorBound = posture == PatientPosture.Seated;
             if (!floorBound || calibratedPosture != posture) seatedCalibrated = false;
-            lateralWeight = Mathf.MoveTowards(lateralWeight, posture == PatientPosture.Recovery ? 1 : 0, Time.deltaTime * 2);
             bool calibrateSeat = floorBound && (!seatedCalibrated || seatedMesh != rig.face.sharedMesh ||
                 (seatedOrigin - transform.position).sqrMagnitude > .000001f || Quaternion.Angle(seatedOrientation, transform.rotation) > .1f);
             var previousPosition = skeleton.localPosition;
@@ -88,6 +82,8 @@ namespace EmergencyVR.Patient.Presentation
             var targetPosition = rootPosition + Vector3.up *
                 (posture == PatientPosture.Standing ? .9f : posture == PatientPosture.Seated ? .49f : 0);
             if (floorBound && !calibrateSeat) targetPosition += seatedCorrection;
+            // Recovery position: a timed roll towards the rescuer (no exponential chase, which would snap most of it in half a second).
+            if (UpdateRecovery(posture == PatientPosture.Recovery, ref targetRotation, ref targetPosition)) blend = 1 - Mathf.Exp(-Time.deltaTime * 20);
             // Measure the final pose once, then return to normal interpolation in this same frame.
             skeleton.localRotation = calibrateSeat ? targetRotation : Quaternion.Slerp(previousRotation, targetRotation, blend);
             skeleton.localPosition = calibrateSeat ? targetPosition : Vector3.Lerp(previousPosition, targetPosition, blend);
@@ -105,17 +101,6 @@ namespace EmergencyVR.Patient.Presentation
                     armDirection = new Vector3(sign*.24f,-.75f,.45f);
                     forearmDirection = new Vector3(-sign*.38f,.65f,.25f);
                 }
-                bool lateral = posture == PatientPosture.Recovery;
-                // Side lying uppermost (decided from the final orientation, so it does not flip while the body rolls).
-                float upX = (Quaternion.Inverse(skeleton.parent.rotation * targetRotation) * Vector3.up).x;
-                bool top = lateral && upX * sign > 0;
-                float medial = -sign;   // +medial = towards the other side of the body
-                if (lateral && !useClip && !state.Seizure)
-                {
-                    // Bottom arm reaches forward along the floor with the hand by the face; top arm rests in front of the chest.
-                    armDirection = top ? new Vector3(medial * .6f, -.1f, .8f) : new Vector3(-medial * .12f, .35f, .9f);
-                    forearmDirection = top ? new Vector3(medial * .8f, .2f, .55f) : new Vector3(0, .8f, .5f);
-                }
                 float seizure = state.Seizure ? Mathf.Sin(phase * 17 + side * 2) : 0;
                 if(!useClip)
                 {
@@ -130,12 +115,6 @@ namespace EmergencyVR.Patient.Presentation
                     thighDirection = legs * new Vector3(0, -.45f, .9f);
                     calfDirection = legs * new Vector3(0, -.95f, -.3f);
                 }
-                if (lateral)
-                {
-                    // Top leg bent forward with the knee down on the floor; bottom leg almost straight, slightly flexed.
-                    thighDirection = top ? new Vector3(medial * .72f, -.2f, .66f) : new Vector3(-medial * .28f, -.9f, .25f);
-                    calfDirection = top ? new Vector3(0, -.95f, -.25f) : new Vector3(0, -.9f, -.3f);
-                }
                 if(!useClip)
                 {
                     Aim(thighs[side], calves[side], frame.TransformDirection(thighDirection + Vector3.right * seizure * .1f));
@@ -143,13 +122,7 @@ namespace EmergencyVR.Patient.Presentation
                 }
             }
             if (!state.Seizure && state.Consciousness != PatientConsciousness.Unresponsive && (posture == PatientPosture.Standing || posture == PatientPosture.Seated)) ApplyGestures();
-            // Head tilted back to keep the airway open while the cheek rests on the floor.
-            if (lateralWeight > .001f && neck != null)
-            {
-                // Chin up a little, and the head bent sideways towards the lower shoulder so the cheek reaches the floor.
-                float lowerSide = Mathf.Sign((Quaternion.Inverse(skeleton.parent.rotation * targetRotation) * Vector3.up).x);
-                neck.rotation = Quaternion.AngleAxis(lowerSide * 38f * lateralWeight, frame.forward) * Quaternion.AngleAxis(-14f * lateralWeight, frame.right) * neck.rotation;
-            }
+            ApplyRecoveryBlend();
             if(cough>0 && !useClip && state.Consciousness!=PatientConsciousness.Unresponsive)
                 spine.rotation=Quaternion.AngleAxis(Mathf.Sin(phase*16)*cough*4,frame.right)*spine.rotation;
             if (posture == PatientPosture.Seated && state.Consciousness != PatientConsciousness.Unresponsive && !state.Seizure &&
@@ -163,23 +136,9 @@ namespace EmergencyVR.Patient.Presentation
             }
             if (calibrateSeat)
             {
-                if (posture == PatientPosture.Seated) CalibrateSeatedHeight(); else CalibrateLateralHeight();
+                CalibrateSeatedHeight();
                 skeleton.localRotation = Quaternion.Slerp(previousRotation, targetRotation, blend);
                 skeleton.localPosition = Vector3.Lerp(previousPosition, targetPosition + seatedCorrection, blend);
-            }
-            // Once the roll has finished, measure the real final pose again and absorb any difference (arms and legs included).
-            if (posture == PatientPosture.Recovery && seatedCalibrated && !lateralSettled && !calibrateSeat && Quaternion.Angle(skeleton.localRotation, targetRotation) < .5f && (lateralTimer -= Time.deltaTime) <= 0)
-            {
-                lateralTimer = .15f;
-                if (++lateralPasses >= 8) lateralSettled = true;
-                float low = LowestSkinY();
-                if (!float.IsPositiveInfinity(low))
-                {
-                    if (Mathf.Abs(lateralFloor + .004f - low) < .003f) lateralSettled = true;
-                    var fix = skeleton.parent.InverseTransformVector(Vector3.up * (lateralFloor + .004f - low));
-                    seatedCorrection += fix; skeleton.localPosition += fix;
-                    Debug.Log("[Lateral] settle: lowest " + low.ToString("0.000") + " fix " + fix.y.ToString("0.000"));
-                }
             }
             foreach (var renderer in deformingMeshes)
             {
@@ -241,7 +200,7 @@ namespace EmergencyVR.Patient.Presentation
         }
         void CalibrateSeatedHeight()
         {
-            seatedCalibrated = true; seatedMesh = rig.face.sharedMesh;
+            seatedCalibrated = true; calibratedPosture = PatientPosture.Seated; seatedMesh = rig.face.sharedMesh;
             seatedOrigin = transform.position; seatedOrientation = transform.rotation; seatedCorrection = Vector3.zero;
             if (seatedMesh == null || ankles == null || ankles.Length < 2 || ankles[0] == null || ankles[1] == null) return;
             Physics.SyncTransforms();
@@ -277,31 +236,6 @@ namespace EmergencyVR.Patient.Presentation
             if (!float.IsPositiveInfinity(sole))
                 seatedCorrection = skeleton.parent.InverseTransformVector(Vector3.up * (floor + .005f - sole));
         }
-        // Lowers the lying body so its lowest skinned vertex touches the floor (computed, so it holds for any environment floor).
-        void CalibrateLateralHeight()
-        {
-            seatedCalibrated = true; calibratedPosture = PatientPosture.Recovery; seatedMesh = rig.face.sharedMesh;
-            seatedOrigin = transform.position; seatedOrientation = transform.rotation; seatedCorrection = Vector3.zero;
-            Physics.SyncTransforms();
-            float floor = transform.position.y;
-            int count = Physics.RaycastNonAlloc(pelvis.position + Vector3.up * .6f, Vector3.down, seatedFloorHits, 3f, ~0, QueryTriggerInteraction.Ignore);
-            if (count < seatedFloorHits.Length)
-            {
-                float best = float.NegativeInfinity;
-                for (int i = 0; i < count; i++)
-                {
-                    var hit = seatedFloorHits[i];
-                    if (hit.normal.y < .95f || hit.collider.transform.IsChildOf(visual.transform) || hit.point.y > pelvis.position.y) continue;
-                    best = Mathf.Max(best, hit.point.y);
-                }
-                if (!float.IsNegativeInfinity(best)) floor = best;
-            }
-            float lowest = LowestSkinY();
-            if (!float.IsPositiveInfinity(lowest))
-                seatedCorrection = skeleton.parent.InverseTransformVector(Vector3.up * (floor + .004f - lowest));
-            lateralFloor = floor; lateralSettled = false; lateralTimer = .3f; lateralPasses = 0;
-            Debug.Log("[Lateral] floorY=" + floor.ToString("0.000") + " lowestY=" + lowest.ToString("0.000") + " correction=" + seatedCorrection.ToString("0.000"));
-        }
         public string SkinReport()
         {
             if (bodySkins == null) bodySkins = transform.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -335,7 +269,7 @@ namespace EmergencyVR.Patient.Presentation
             }
             return lowest;
         }
-        void OnDestroy() { if (seatedSample != null) Destroy(seatedSample); if (lateralSample != null) Destroy(lateralSample); }
+        void OnDestroy() { if (seatedSample != null) Destroy(seatedSample); if (lateralSample != null) Destroy(lateralSample); if (recoverySample != null) Destroy(recoverySample); }
         static void Aim(Transform bone, Transform child, Vector3 direction)
         {
             if (bone == null || child == null || direction.sqrMagnitude < .00001f) return;
